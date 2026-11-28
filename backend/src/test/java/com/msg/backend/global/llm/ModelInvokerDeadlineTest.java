@@ -15,7 +15,7 @@ class ModelInvokerDeadlineTest {
 
 	private final LlmProperties properties = new LlmProperties(Duration.ofSeconds(60), 3, Duration.ofMillis(1), null,
 			null, null);
-	private final ModelInvoker invoker = new ModelInvoker(properties, Clock.systemUTC(), AiCallQuota.UNLIMITED);
+	private final ModelInvoker invoker = new ModelInvoker(properties, Clock.systemUTC(), AiCallQuota.UNLIMITED, AiCallStats.NONE);
 
 	@AfterEach
 	void tearDown() {
@@ -29,7 +29,7 @@ class ModelInvokerDeadlineTest {
 			calls.incrementAndGet();
 			return new LlmResponse("{}", 1, 1);
 		});
-		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quotaAllowing(0));
+		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quotaAllowing(0), AiCallStats.NONE);
 		try {
 			ModelInvoker.Outcome outcome = limited.invoke(null, client, new LlmRequest("s", "u", 10), null);
 
@@ -48,7 +48,7 @@ class ModelInvokerDeadlineTest {
 			calls.incrementAndGet();
 			throw new LlmException(LlmException.Code.SERVER_ERROR, "실패");
 		});
-		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quotaAllowing(2));
+		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quotaAllowing(2), AiCallStats.NONE);
 		try {
 			ModelInvoker.Outcome outcome = limited.invoke(null, failing, new LlmRequest("s", "u", 10), null);
 
@@ -86,7 +86,7 @@ class ModelInvokerDeadlineTest {
 				return userId == 7L && userLeft.getAndDecrement() > 0;
 			}
 		};
-		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quota);
+		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quota, AiCallStats.NONE);
 		try {
 			// 첫 호출은 몫 안이라 부르고, 다시 부를 때 몫이 없어 멈춘다
 			ModelInvoker.Outcome outcome = limited.invoke(7L, failing, new LlmRequest("s", "u", 10), null);
@@ -129,7 +129,7 @@ class ModelInvokerDeadlineTest {
 				released.incrementAndGet();
 			}
 		};
-		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quota);
+		ModelInvoker limited = new ModelInvoker(properties, Clock.systemUTC(), quota, AiCallStats.NONE);
 		try {
 			ModelInvoker.Outcome outcome = limited.invoke(7L, client, new LlmRequest("s", "u", 10), null);
 

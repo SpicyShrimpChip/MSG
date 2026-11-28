@@ -113,7 +113,8 @@ public class AnswerGradingService {
 		clients.forEach(client -> {
 			byProvider.put(client.provider(), client);
 			calls.put(client.provider(),
-					modelInvoker.invokeAsync(userId, client, request, ModelInvoker.Lane.QUIZ, deadline));
+					modelInvoker.invokeAsync(userId, client, request, ModelInvoker.Lane.QUIZ, deadline,
+							QuizAiCall.GRADING));
 		});
 		List<ModelJudgments> judged = new ArrayList<>();
 		calls.forEach((provider, call) -> {
