@@ -46,6 +46,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -75,6 +76,8 @@ class AnalysisApiTest {
 	private Clock clock;
 	@Autowired
 	private AnalysisRunRecovery recovery;
+	@Autowired
+	private ApplicationContext applicationContext;
 	@Autowired
 	private AnalysisQueryService queryService;
 	@Autowired
@@ -575,6 +578,12 @@ class AnalysisApiTest {
 				.andExpect(jsonPath("$.data.run.id").value(good))
 				.andExpect(jsonPath("$.data.lastAttempt.status").value("failed"))
 				.andExpect(jsonPath("$.data.lastAttempt.message").value("분석이 제시간에 끝나지 않아 결과를 받지 못했어요."));
+	}
+
+	@Test
+	void 분석_실행기는_스프링_기본_실행기를_대신하지_않는다() {
+		// 대신하면 나중에 @Async 같은 일이 분석 자리(run-threads)를 몰래 차지해 분석이 503으로 거절될 수 있다
+		assertThat(applicationContext.containsBean("applicationTaskExecutor")).isTrue();
 	}
 
 	@Test

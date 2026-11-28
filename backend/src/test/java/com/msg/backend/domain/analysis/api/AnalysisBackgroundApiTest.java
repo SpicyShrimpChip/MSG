@@ -14,6 +14,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.msg.backend.domain.analysis.application.MasteryHistoryService;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
+import com.msg.backend.global.llm.ModelInvoker;
 import com.msg.backend.global.llm.LlmProvider;
 import com.msg.backend.global.llm.LlmResponse;
 import com.msg.backend.support.FakeLlmClients;
@@ -71,6 +72,8 @@ class AnalysisBackgroundApiTest {
 	private TaskExecutor runExecutor;
 	@MockitoSpyBean
 	private MasteryHistoryService masteryHistoryService;
+	@MockitoSpyBean
+	private ModelInvoker modelInvoker;
 
 	// 모델이 답하기 전에 멈춰 서는 문
 	private CountDownLatch entered;
@@ -99,6 +102,22 @@ class AnalysisBackgroundApiTest {
 		release.countDown();
 		// 다음 테스트가 회원을 지우기 전에 백그라운드 실행(숙련도 기록까지)이 끝나야 한다
 		awaitIdle();
+	}
+
+	@Test
+	void 실행_중_심각한_오류가_나도_분석을_진행_중으로_두지_않고_실패로_남긴다() throws Exception {
+		// 메모리 부족 같은 Error는 RuntimeException이 아니라 따로 잡아야 한다 (안 잡으면 재시작할 때까지 "분석 중")
+		doThrow(new StackOverflowError("테스트")).when(modelInvoker).invokeAsync(any(), any(), any(), any(), any());
+		String token = signup("me@example.com");
+		long courseId = courseWithConversation(token);
+
+		String body = start(token, courseId).andExpect(status().isAccepted())
+				.andReturn().getResponse().getContentAsString();
+		long runId = ((Number) JsonPath.read(body, "$.data.runId")).longValue();
+		awaitFinished(runId);
+
+		assertThat(jdbcTemplate.queryForObject("select status from analysis_run where id = ?", String.class, runId))
+				.isEqualTo("FAILED");
 	}
 
 	@Test

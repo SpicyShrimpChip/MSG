@@ -16,9 +16,11 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 class AnalysisRunExecutorConfig {
 
-	@Bean
+	// 분석 전용이라 기본 후보에서 뺀다. 빼지 않으면 스프링 기본 실행기(applicationTaskExecutor)가 만들어지지 않고,
+	// 나중에 @Async 같은 일이 이 실행기를 가져다 써 분석 자리를 차지한다. 쓰는 곳은 @Qualifier("analysisRunExecutor")로 받는다
+	@Bean(defaultCandidate = false)
 	TaskExecutor analysisRunExecutor(@Value("${app.analysis.background:true}") boolean background,
-			@Value("${app.analysis.run-threads:4}") int threads, @Value("${app.analysis.run-queue:20}") int queue) {
+			@Value("${app.analysis.run-threads:2}") int threads, @Value("${app.analysis.run-queue:20}") int queue) {
 		// 테스트는 같은 스레드에서 돌려 시작 응답 때 이미 끝나 있게 한다(TestLlm)
 		if (!background) {
 			return new SyncTaskExecutor();

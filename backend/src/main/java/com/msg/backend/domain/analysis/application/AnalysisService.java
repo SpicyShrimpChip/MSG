@@ -179,6 +179,11 @@ public class AnalysisService {
 		} catch (RuntimeException e) {
 			log.error("분석을 끝내지 못했다 (run {})", prepared.runId(), e);
 			markFailed(prepared.runId());
+		} catch (Error e) {
+			// 메모리 부족 같은 심각한 오류도 분석을 "진행 중"으로 남기지 않는다. 오류는 삼키지 않고 다시 던진다
+			log.error("분석 중 심각한 오류 (run {})", prepared.runId(), e);
+			markFailed(prepared.runId());
+			throw e;
 		}
 	}
 
