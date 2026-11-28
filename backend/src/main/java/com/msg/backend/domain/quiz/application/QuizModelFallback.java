@@ -110,7 +110,7 @@ public class QuizModelFallback {
 			tracker.last = client;
 			ModelInvoker.Outcome outcome = modelInvoker.await(
 					modelInvoker.invokeAsync(call.userId(), client, call.request(), ModelInvoker.Lane.QUIZ,
-							call.deadline()),
+							call.deadline(), call.purpose()),
 					call.deadline());
 			tracker.attempts += outcome.billedAttempts();
 			if (outcome.timedOut()) {
