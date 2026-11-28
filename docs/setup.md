@@ -187,7 +187,8 @@ mv backend/.env ~/lms-env.bak     # 스크립트는 .env가 이미 있으면 덮
 
 - **레포로 같이 오는 것(할 일 없음):** 규칙(`CLAUDE.md`), 권한·훅(`.claude/settings.json`), 에이전트 `api-contract-checker`·`privacy-reviewer`("계약 확인해 줘", "개인정보 점검해 줘"라고 하면 불러요), 스킬 `/wiki-lesson`, `/pre-merge-check`(머지 전에 직접 쳐요)
 - **context7(`.mcp.json`):** 이 폴더를 처음 열 때 켤지 물으면 허용해요. 최신 라이브러리 문서를 찾아 줘요.
-- **각자 고르는 것:** superpowers(Claude Code 플러그인), graphify(코드 그래프). graphify를 설치하면 `frontend/.husky`에 커밋 훅이 생기는데, 내 컴퓨터 경로가 들어 있어 커밋하지 않아요.
+- **graphify(코드 그래프):** 스킬(`.claude/skills/graphify/`)은 레포로 오지만 명령은 컴퓨터마다 설치해요. "이거 바꾸면 어디가 깨져?" 같은 구조 질문을 하면 Claude가 설치할지 묻고, 허락하면 설치와 그래프 만들기까지 해요.
+- **각자 고르는 것:** superpowers(Claude Code 플러그인).
 
 ## 그다음 읽을 것
 
