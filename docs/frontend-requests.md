@@ -251,7 +251,7 @@ GPT·Claude·Gemini가 과목 하나의 가져온 대화를 **같은 기준으�
 | 메서드 | 경로                                           | 요청 본문                                         | 응답 `data`                                                 |
 | ------ | ---------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
 | GET    | `/api/analysis/providers`                      | -                                                 | `ProviderStatus[]` (모델별 설정 여부, 키는 안 줌)           |
-| POST   | `/api/analysis/courses/{courseId}/runs`        | -                                                 | `AnalysisRun` (201). 모델을 기다리므로 수십 초 걸릴 수 있다 |
+| POST   | `/api/analysis/courses/{courseId}/runs`        | -                                                 | `{ runId, status: "running", startedAt }` (202). 모델은 서버가 백그라운드에서 부른다 |
 | GET    | `/api/analysis/courses/{courseId}/runs/latest` | -                                                 | `LatestAnalysis` (아래, 분석한 적이 없으면 404)             |
 | GET    | `/api/analysis/runs/{runId}`                   | -                                                 | `AnalysisRun`                                               |
 | GET    | `/api/analysis/courses/{courseId}/feedback`    | -                                                 | `ConceptFeedback[]`                                         |
@@ -293,7 +293,8 @@ LatestAnalysis = {
 }
 ```
 
-- **모델이 모두 실패한 분석은 이전 결과를 덮지 않는다.** `POST runs`는 그대로 `status: "failed"`인 `AnalysisRun`(201)을 돌려주지만, `runs/latest`의 `run`은 이전에 모델이 판단한 분석이고 실패는 `lastAttempt.status: "failed"`로만 알린다. 실패한 시도도 24시간 분석 횟수에는 센다(제공사가 시간 초과에도 요금을 매길 수 있다). 판단한 모델이 없는 분석은 숙련도 기록(`concept_mastery`)을 남기지 않고, 일부 모델이 실패한 분석(`partial`)은 대화 쪽 근거만 바뀌었으면 기록하지 않는다(모델이 빠져 생긴 변화와 구분할 수 없다. 퀴즈·산식이 바뀌었거나 첫 기록이면 남긴다).
+- **분석은 백그라운드에서 돈다.** `POST runs`는 동의·소유·횟수만 확인하고 분석 행을 만든 뒤 바로 202를 돌려준다. 화면은 `runs/latest`의 `lastAttempt.status: "running"`이 끝날 때까지 다시 확인한다(대시보드는 3초마다). 모델을 기다리는 시간 예산은 `app.analysis.deadline`(180초, 모델 한 번은 60초에서 끊기므로 길어도 약 2분)이고, 서버의 실행 자리(`run-threads`)와 대기열(`run-queue`)이 모두 차면 503이다(서버 사정이라 분석을 남기지 않고 24시간 분석 횟수도 세지 않는다). 서버가 재시작하면 그 전에 시작해 끝나지 못한 분석은 `failed`가 된다.
+- **모델이 모두 실패한 분석은 이전 결과를 덮지 않는다.** 분석은 `status: "failed"`로 끝나지만, `runs/latest`의 `run`은 이전에 모델이 판단한 분석이고 실패는 `lastAttempt.status: "failed"`로만 알린다. 실패한 시도도 24시간 분석 횟수에는 센다(제공사가 시간 초과에도 요금을 매길 수 있다). 판단한 모델이 없는 분석은 숙련도 기록(`concept_mastery`)을 남기지 않고, 일부 모델이 실패한 분석(`partial`)은 대화 쪽 근거만 바뀌었으면 기록하지 않는다(모델이 빠져 생긴 변화와 구분할 수 없다. 퀴즈·산식이 바뀌었거나 첫 기록이면 남긴다).
 - **분석 중이면 `lastAttempt.status: "running"`.** 새로고침해도 대시보드가 처음부터 "분석 중"을 보여 주고 끝날 때까지 다시 확인한다. 시작한 지 `app.analysis.running-timeout`(10분)이 지나도 끝나지 않은 분석(서버가 중간에 멈춤)은 `failed`로 준다. 진행 중 표시는 과목 단위다(새 분석을 막는 409는 사용자 단위).
 - 동의를 철회하면 대화와 함께 분석 결과도 지운다. 대화 한 건을 지우면 그 대화를 쓴 분석도 지운다. 학습 피드백은 사용자가 쓴 기록이라 남긴다.
 
@@ -306,7 +307,7 @@ LatestAnalysis = {
 - `reportedStatus`와 `status`가 다르면 `adjustedReason`(예: 사용자가 쓴 메시지 근거가 없어 판단 근거 부족으로 봤어요)을 함께 보여 주기.
 - 모델이 `not_configured`면 "연결 안 됨"으로 보여 주기(연결된 척하지 않는다). 키가 하나도 없으면 분석 시작이 503이다.
 - **피드백은 AI 판단을 바꾸지 않는다.** `already_know` → 확인 퀴즈 권함(`recommendConfirmQuiz`), `want_to_study` → 추천 순서 맨 앞. 피드백을 남겨도 `comparison`·`judgments`는 그대로다. 같은 개념에 다시 PUT하면 바뀌고, DELETE하면 취소된다. 메모(`comment`)는 200자까지. 화면은 학습 대시보드 모델별 판단 아래 "이 판단, 내 생각과 맞나요?"(이미 알아요 / 더 공부할래요 / 선택 취소)이고, 저장·취소 뒤 `runs/latest`를 다시 불러 순서를 받는다. 메모 입력 칸은 없다.
-- 오류: 미동의 403, 남의 과목·분석 404, 과목 키워드 없음·분석할 대화 없음 400, 이미 분석 중 409, 24시간에 10번 넘음 429, 설정된 모델 없음 503, 분석 중 동의 철회·대화 삭제 409.
+- 오류: 미동의 403, 남의 과목·분석 404, 과목 키워드 없음·분석할 대화 없음 400, 이미 분석 중 409, 24시간에 10번 넘음 429, 설정된 모델 없음·실행할 자리 없음 503. 분석 중 동의를 철회하거나 대화를 지우면 결과를 저장하지 않는다(시작 응답은 이미 202로 끝났으므로 오류가 아니라 분석이 지워지거나 `failed`로 남는다).
 - 개념은 과목 키워드다. 키워드가 없는 과목은 분석할 수 없다(과목 화면에서 키워드를 넣도록 안내).
 
 ### 퀴즈 — 구현됨 (확정: Swagger `퀴즈`)
@@ -538,7 +539,7 @@ layout = {
 
 - 계산: `analysis/application/MasteryCalculator`(+`MasteryProperties`, 단위 테스트가 아래 계산 예시와 같은 값을 확인). 기록·흐름은 `docs/backend-guide.md` 8절.
 - 응답: 분석 응답 `concepts[].mastery`(프론트 타입 `ConceptMastery`) = `level`·`score`·`evidenceWeight`·`quizGradedCount`·`quizRate`·`conversationCount`·`conversationStatus`·`formulaVersion`·`quizNeeded`(근거 부족일 때 단계가 나오려면 더 풀 퀴즈 문제 수, 충분하면 null)·`history`.
-- `history`: `recordedAt`·`level`·`quizGradedCount`·`quizRate`·`conversationCount`·`conversationStatus`·`formulaVersion`, 오래된 것부터 최근 30개. 분석 실행·`runs/latest` 때 마지막 기록과 단계·근거가 다르면 `concept_mastery`에 한 줄 남기고, `runs/{id}`는 기록하지 않는다.
+- `history`: `recordedAt`·`level`·`quizGradedCount`·`quizRate`·`conversationCount`·`conversationStatus`·`formulaVersion`, 오래된 것부터 최근 30개. 분석이 끝날 때·`runs/latest` 때 마지막 기록과 단계·근거가 다르면 `concept_mastery`에 한 줄 남기고, `runs/{id}`는 기록하지 않는다.
 - 퀴즈 근거는 채점이 끝난 문제마다 s = 그 문제 점수 ÷ 그 문제 만점으로 센다(만점이 0인 답은 뺀다). 그래서 `quizRate`는 문제별 평균 득점률이고 퀴즈 결과의 점수 합 비율(`score ÷ maxScore`)과 다를 수 있다. 개념별 퀴즈 결과(`ConceptQuizStats`)의 `ratedCount`·`rateSum`이 이 계산에 쓰는 문제 수와 득점률 합이다.
 - 화면은 대시보드 개념 목록과 개념 근거에 단계·근거만 보여 준다(숫자 점수 없음).
 
