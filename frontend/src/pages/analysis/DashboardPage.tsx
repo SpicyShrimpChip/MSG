@@ -37,6 +37,7 @@ import {
   newestAnalysisId,
   parseDashboardLayout,
   sortByStudyOrder,
+  withStartedAttempt,
 } from '@/utils';
 import AnalysisSummaryPanel from './components/AnalysisSummaryPanel';
 import AssessmentComparisonPanel from './components/AssessmentComparisonPanel';
@@ -140,8 +141,10 @@ function AnalysisResult({
   );
 }
 
-// 시간 초과·409 뒤나 서버가 분석 중이라고 할 때 최근 분석을 다시 확인하는 간격,
-// 시간 초과·409 뒤 그만둘 때까지의 시간 (서버 분석 예산 100초보다 넉넉히)
+// 서버가 분석 중이라고 할 때 최근 분석을 다시 확인하는 간격 (분석은 서버 백그라운드에서 돈다)
+const RUNNING_POLL_MS = 3_000;
+// 시작 요청이 응답 없이 끊겼거나 409(이미 분석 중)일 때 다시 확인하는 간격과
+// 그만둘 때까지의 시간 (서버 분석 예산 3분보다 넉넉히)
 const WAIT_POLL_MS = 10_000;
 const WAIT_LIMIT_MS = 5 * 60_000;
 
@@ -174,7 +177,7 @@ function FailedAttemptNotice({
 function CourseAnalysis({ course }: { course: Course }) {
   const mockData = useMockData();
   const queryClient = useQueryClient();
-  // 기다리기를 멈췄거나(시간 초과) 이미 분석 중(409)이면 서버에서 끝날 결과를 기다린다.
+  // 시작 요청이 응답 없이 끊겼거나 이미 분석 중(409)이면 서버에서 끝날 결과를 기다린다.
   // 그때 가장 나중 분석 id와 기다리기를 그만둘 시각을 두고, 더 나중 분석이 보이면 멈춘다
   const [waiting, setWaiting] = useState<{
     fromRunId: number | null;
@@ -186,12 +189,13 @@ function CourseAnalysis({ course }: { course: Course }) {
     // 서버가 분석 중이라고 하면(새로고침·다른 화면에서 돌아옴) 끝날 때까지 다시 확인한다.
     // 서버는 오래 멈춘 분석(running-timeout)을 진행 중으로 주지 않으므로 끝없이 묻지 않는다
     refetchInterval: (query) =>
-      isAnalysisRunning(query.state.data) ||
-      (waiting !== null &&
-        newestAnalysisId(query.state.data) === waiting.fromRunId &&
-        Date.now() < waiting.until)
-        ? WAIT_POLL_MS
-        : false,
+      isAnalysisRunning(query.state.data)
+        ? RUNNING_POLL_MS
+        : waiting !== null &&
+            newestAnalysisId(query.state.data) === waiting.fromRunId &&
+            Date.now() < waiting.until
+          ? WAIT_POLL_MS
+          : false,
   });
   const { run, lastAttempt } = latest;
   const serverRunning = isAnalysisRunning(latest);
@@ -199,18 +203,13 @@ function CourseAnalysis({ course }: { course: Course }) {
   const mutation = useSingleFlightMutation({
     mutationFn: () => startAnalysis(course.id),
     onMutate: () => setWaiting(null),
-    onSuccess: (next) => {
-      // 모델이 모두 실패한 분석은 이전 결과를 덮지 않는다. 서버에서 이전 결과와 실패 안내를 다시 받는다
-      if (next.status === 'failed') {
-        void queryClient.invalidateQueries({
-          queryKey: analysisLatestKey(course.id),
-        });
-        return;
-      }
-      queryClient.setQueryData<LatestAnalysis>(analysisLatestKey(course.id), {
-        run: next,
-        lastAttempt: null,
-      });
+    // 서버는 시작만 알리고 모델은 백그라운드에서 부른다. 진행 중 시도를 넣어 두면 끝날 때까지 최근 분석을 다시 확인한다.
+    // 끝나면 서버가 결과(run)나 실패 안내(lastAttempt failed)를 주고, 모두 실패한 분석은 이전 결과를 덮지 않는다
+    onSuccess: (started) => {
+      queryClient.setQueryData<LatestAnalysis>(
+        analysisLatestKey(course.id),
+        (previous) => withStartedAttempt(previous, started),
+      );
     },
     onError: (error) => {
       if (
@@ -295,17 +294,11 @@ function CourseAnalysis({ course }: { course: Course }) {
             나타나요. 몇 분이 지나도 그대로면 다시 분석해 주세요.
           </p>
         )}
-        {mutation.isPending && (
+        {/* 시작 요청은 금방 끝나고, 그 뒤로는 새로고침하거나 다른 화면에서 돌아와도 서버가 분석 중이면 이어서 보여 준다 */}
+        {analyzing && (
           <AiWaiting state="weaving">
-            모델마다 대화를 따로 읽고 있어요. 길면 1분 40초쯤 걸려요. 이 화면을
-            떠나지 말아 주세요.
-          </AiWaiting>
-        )}
-        {/* 새로고침하거나 다른 화면에서 돌아와도 서버가 분석 중이면 이어서 보여 준다 */}
-        {!mutation.isPending && serverRunning && (
-          <AiWaiting state="weaving">
-            모델마다 대화를 따로 읽고 있어요. 길면 1분 40초쯤 걸리고, 끝나면 이
-            화면에 결과가 나타나요.
+            모델마다 대화를 따로 읽고 있어요. 길면 3분쯤 걸려요. 다른 화면에
+            다녀와도 분석은 계속되고, 끝나면 이 화면에 결과가 나타나요.
           </AiWaiting>
         )}
         {!analyzing && lastAttempt?.status === 'failed' && (
