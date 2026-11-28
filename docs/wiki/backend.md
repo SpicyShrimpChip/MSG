@@ -217,3 +217,10 @@
 - 원인: `recordAndAttach`는 "마지막 기록과 다를 때만" 쌓는데, 잠금 없이 마지막 기록을 읽어 동시에 온 요청이 모두 "바뀌었다"고 판단했다. 예전에는 분석 요청이 끝난 뒤에야 화면이 확인해 겹치지 않았고, `concept_mastery`에 유일 조건도 없다.
 - 해결: `recordAndAttach` 시작에서 `lockLoginUser`로 사용자 행을 잠가 차례로 기록한다(뒤에 온 쪽이 앞쪽이 커밋한 줄을 마지막 기록으로 읽는다). 테스트는 `AnalysisApiTest`의 동시 기록 테스트.
 - 다음에는: 요청 안에서 하던 일을 백그라운드로 옮기면, 같은 결과를 읽는 다른 요청(확인 폴링·다른 탭)과 겹치는 "읽고 판단해서 쓰기"가 있는지 본다.
+
+## 설정이 다른 통합 테스트를 하나 더 만들자 `pgTest`만 연결 한도로 실패했다 (2026-11-29, feat/analysis-async-run)
+
+- 상황: `@TestPropertySource`·`@MockitoSpyBean`을 단 통합 테스트(`AnalysisBackgroundApiTest`)를 더했더니 H2 `test`는 통과하고 `pgTest`에서 다른 클래스(`MaterialSummaryApiTest`)가 컨텍스트를 못 띄웠다(`remaining connection slots are reserved for roles with the SUPERUSER attribute`).
+- 원인: 설정이 다르면 스프링 컨텍스트를 따로 띄우고, 테스트가 끝나도 캐시에 남아 DB 연결 풀을 쥐고 있다. PostgreSQL `max_connections`(100)를 넘었다. H2는 메모리 DB라 한도가 드러나지 않는다.
+- 해결: 그 테스트 클래스에 `@DirtiesContext`를 달아 끝나면 컨텍스트를 닫는다.
+- 다음에는: 통합 테스트에 다른 설정을 붙이면 `@DirtiesContext`를 같이 달고 `./gradlew pgTest`로 확인한다.

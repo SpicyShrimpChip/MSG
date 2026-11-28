@@ -34,6 +34,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -42,8 +43,10 @@ import org.springframework.test.web.servlet.ResultActions;
 /**
  * 분석 실행을 실제 백그라운드 스레드에서 돌린다(다른 통합 테스트는 TestLlm이 같은 스레드에서 돌린다).
  * 실행 스레드를 1개, 대기열을 0으로 두어 몰린 요청이 거절되는 경우도 본다.
+ * 설정이 달라 스프링 컨텍스트를 따로 띄우므로, 끝나면 닫아 DB 연결을 돌려준다(pgTest는 PostgreSQL 연결 수 한도에 걸린다).
  */
 @IntegrationTest
+@DirtiesContext
 @TestPropertySource(properties = {"app.analysis.background=true", "app.analysis.run-threads=1",
 		"app.analysis.run-queue=0"})
 class AnalysisBackgroundApiTest {
