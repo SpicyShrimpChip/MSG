@@ -84,6 +84,9 @@ tasks.register('pgTest', Test) {
 	maxParallelForks = Math.max(1, testDbShards)
 	systemProperty 'msg.test.db.shards', Math.max(1, testDbShards)
 	systemProperty 'spring.profiles.active', 'local'
+	// 설정이 다른 테스트마다 스프링 컨텍스트가 따로 떠서 캐시에 남고, 컨텍스트마다 연결 풀을 쥔다.
+	// 기본 풀(10개)이면 컨텍스트 여섯 개쯤에서 PostgreSQL max_connections(100)에 닿아 다른 테스트가 뜨지 못하므로 줄인다
+	systemProperty 'spring.datasource.hikari.maximum-pool-size', '5'
 	environment 'DB_URL', testDbUrl
 	doFirst {
 		def database = (testDbUrl =~ /^jdbc:[a-z]+:\/\/[^\/]+\/([^?;]+)/)

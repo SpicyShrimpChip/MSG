@@ -1,6 +1,7 @@
 import type {
   AnalysisProvider,
   AnalysisRun,
+  AnalysisRunStart,
   ConceptComparison,
   ConceptFeedbackType,
   ConceptResult,
@@ -130,4 +131,22 @@ export function newestAnalysisId(
 // 서버가 이 과목을 아직 분석하고 있는지 (새로고침해도 "분석 중"을 이어 보여 주려고 서버 값으로 본다)
 export function isAnalysisRunning(latest: LatestAnalysis | undefined): boolean {
   return latest?.lastAttempt?.status === 'running';
+}
+
+// 분석을 시작한 직후의 최근 분석: 이전 결과는 그대로 두고 시작한 분석을 진행 중인 시도로 넣는다.
+// 서버도 끝날 때까지 같은 모양(lastAttempt running)을 주므로, 이걸 넣어 두면 화면이 바로 진행 중을 보여 주고 확인을 시작한다
+export function withStartedAttempt(
+  latest: LatestAnalysis | undefined,
+  started: AnalysisRunStart,
+): LatestAnalysis {
+  return {
+    run: latest?.run ?? null,
+    lastAttempt: {
+      runId: started.runId,
+      status: 'running',
+      startedAt: started.startedAt,
+      finishedAt: null,
+      message: null,
+    },
+  };
 }

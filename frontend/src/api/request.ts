@@ -16,8 +16,8 @@ export class ApiError extends Error {
   }
 }
 
-// AI를 기다리는 요청(분석·퀴즈 만들기·채점·자료 개념)의 timeout. 배포에서는 Vercel이 /api를 백엔드로 넘기며
-// 첫 응답을 120초까지만 기다리므로, 서버 시간 예산(app.analysis.deadline·app.quiz.*-deadline 100초)보다 길고 120초보다 짧게 둔다
+// AI를 기다리는 요청(퀴즈 만들기·채점·자료 개념)의 timeout. 배포에서는 Vercel이 /api를 백엔드로 넘기며
+// 첫 응답을 120초까지만 기다리므로, 서버 시간 예산(app.quiz.*-deadline 등 100초)보다 길고 120초보다 짧게 둔다
 export const AI_REQUEST_TIMEOUT_MS = 115_000;
 
 export const TIMEOUT_MESSAGE =

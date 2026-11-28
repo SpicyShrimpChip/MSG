@@ -74,7 +74,7 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 - **지시문에는 요청마다 바뀌는 값(날짜·사용자·과목 등)을 넣지 않고 `user` 쪽에 둔다**(프롬프트 캐시가 깨진다, 4절). 지시문(`AnalysisPrompt`·`QuizPrompt`)을 바꾸면 `VERSION`을 올린다.
 - **모델 호출은 반드시 `ModelInvoker`를 거치고 `invokeAsync(userId, ...)`에 사용자 id를 넘긴다**(하루 상한을 피해 가지 않게, 도구가 막는다). 재시도도 `ModelInvoker`. 상한 표의 오늘 줄 만들기는 `Persistable`로 persist한다(`save`/merge면 동시에 올린 수를 0으로 덮어쓴다, `docs/wiki/backend.md`). 상한 동작은 4절.
 - 사용자별 횟수 한도를 새로 만들면 `user_ai_usage`(`UserAiUsage`)에 종류를 추가한다. 한도 확인과 기록·예약은 사용자 행을 잠근 같은 트랜잭션에서 한다(4절).
-- **대화 분석(`domain/analysis`):** 설정된 모델마다 같은 지시문으로 따로 부르고, 다른 모델의 판단은 넣지 않는다. 답변 원본(`raw_output`)은 그대로 두고 `ModelOutputParser`가 검증한다. 개념별 비교(`ConsensusCalculator`)는 정확도·숙련도가 아니다. 근거 부족을 이해 부족으로 바꾸지 않는다(재설명 요청·심화 질문만으로 이해 부족 확정 금지). 모델을 기다리는 동안 DB 트랜잭션을 잡지 않는다. 시간 예산(`app.analysis.deadline`)은 Vercel 프록시 한도(120초)보다 짧게 둔다(4절).
+- **대화 분석(`domain/analysis`):** 설정된 모델마다 같은 지시문으로 따로 부르고, 다른 모델의 판단은 넣지 않는다. 답변 원본(`raw_output`)은 그대로 두고 `ModelOutputParser`가 검증한다. 개념별 비교(`ConsensusCalculator`)는 정확도·숙련도가 아니다. 근거 부족을 이해 부족으로 바꾸지 않는다(재설명 요청·심화 질문만으로 이해 부족 확정 금지). 모델을 기다리는 동안 DB 트랜잭션을 잡지 않는다. 실행은 백그라운드(`analysisRunExecutor`)라 시작 요청은 202로 바로 끝나고, 실행 중 오류는 분석 행을 `FAILED`로 남긴다. 시간 예산(`app.analysis.deadline`)은 `running-timeout`보다 짧게 둔다(4절).
 - **퀴즈(`domain/quiz`, 5절):** **AI 퀴즈 처리 동의(`users.ai_quiz_consent`, 대화 분석 동의와 별도)가 있어야** 만들기·AI 채점을 한다. AI 채점을 못 하면 가짜 채점을 만들지 않고 `PENDING`으로 둔다. 대화 원문은 외부로 보내지 않는다.
 - **AI가 하나뿐일 때:** 키와 모델 이름이 모두 있는 모델만 쓴다. 하나뿐이면 만들기·채점 모두 그 모델로 하고, 채점 판단이 하나면 다수결로 표시하지 않고 `SINGLE_MODEL`("추가 확인 필요")로 둔다. 하나도 없으면 503.
 - **학습자료 본문은 `app.material-content.enabled`(기본 false)가 켜져 있고 요청마다 확인(`materialContentConsent`)이 있을 때만 외부로 보낸다.** 처리 근거와 제공사·국가·보관 기간을 처리방침에 확정하기 전에는 켜지 않는다(6절).

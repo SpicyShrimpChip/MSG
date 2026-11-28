@@ -13,12 +13,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.msg.backend.domain.analysis.application.AnalysisQueryService;
+import com.msg.backend.domain.analysis.application.AnalysisRunRecovery;
+import com.msg.backend.domain.analysis.application.MasteryHistoryService;
+import com.msg.backend.domain.analysis.dto.AnalysisRunResponse;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
 import com.msg.backend.global.llm.AiCallQuota;
 import com.msg.backend.global.llm.LlmException;
 import com.msg.backend.global.llm.LlmProvider;
 import com.msg.backend.global.llm.LlmRequest;
+import com.msg.backend.global.llm.LlmResponse;
 import com.msg.backend.support.FakeLlmClients;
 import com.msg.backend.support.IntegrationTest;
 import com.msg.backend.support.TestApi;
@@ -28,13 +33,20 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -62,6 +74,14 @@ class AnalysisApiTest {
 	private FakeLlmClients models;
 	@Autowired
 	private Clock clock;
+	@Autowired
+	private AnalysisRunRecovery recovery;
+	@Autowired
+	private ApplicationContext applicationContext;
+	@Autowired
+	private AnalysisQueryService queryService;
+	@Autowired
+	private MasteryHistoryService masteryHistoryService;
 
 	private String token;
 	private long courseId;
@@ -132,8 +152,7 @@ class AnalysisApiTest {
 				concept("스케줄링", "insufficient_evidence"));
 		models.get(LlmProvider.GEMINI).answer(geminiAnswer);
 
-		String body = run(token, courseId)
-				.andExpect(status().isCreated())
+		String body = analyzed(token, courseId).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.status").value("completed"))
 				.andExpect(jsonPath("$.data.promptVersion").value("concept-analysis-v2"))
 				.andExpect(jsonPath("$.data.models[*].status").value(contains(
@@ -213,8 +232,7 @@ class AnalysisApiTest {
 		});
 		models.get(LlmProvider.GEMINI).answer("분석할 수 없어요");
 
-		run(token, courseId)
-				.andExpect(status().isCreated())
+		analyzed(token, courseId).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.status").value("partial"))
 				.andExpect(jsonPath("$.data.models[1].status").value("failed"))
 				.andExpect(jsonPath("$.data.models[1].message").value("호출 한도를 넘어 결과를 받지 못했어요."))
@@ -235,8 +253,7 @@ class AnalysisApiTest {
 	void 키가_없는_모델은_부르지_않고_미설정으로_남긴다() throws Exception {
 		models.get(LlmProvider.GPT).answer(answer(concept("교착 상태", "insufficient_evidence")));
 
-		run(token, courseId)
-				.andExpect(status().isCreated())
+		analyzed(token, courseId).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.status").value("completed"))
 				.andExpect(jsonPath("$.data.models[1].status").value("not_configured"))
 				.andExpect(jsonPath("$.data.models[1].model").doesNotExist())
@@ -299,7 +316,7 @@ class AnalysisApiTest {
 	void 과목을_지워도_24시간_분석_횟수는_줄지_않는다() throws Exception {
 		models.get(LlmProvider.GPT).answer(answer(
 				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
-		run(token, courseId).andExpect(status().isCreated());
+		analyzed(token, courseId).andExpect(status().isOk());
 
 		mockMvc.perform(delete("/api/courses/" + courseId).header(HttpHeaders.AUTHORIZATION, bearer(token)))
 				.andExpect(status().isOk());
@@ -318,7 +335,7 @@ class AnalysisApiTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.message").value("아직 이 과목을 분석한 결과가 없어요."));
 
-		long runId = runId(run(token, courseId).andExpect(status().isCreated()));
+		long runId = runId(analyzed(token, courseId).andExpect(status().isOk()));
 
 		mockMvc.perform(get("/api/analysis/runs/" + runId).header(HttpHeaders.AUTHORIZATION, bearer(other)))
 				.andExpect(status().isNotFound());
@@ -337,7 +354,7 @@ class AnalysisApiTest {
 	@Test
 	void 동의를_철회하면_분석_결과를_지우고_사용자_피드백은_남긴다() throws Exception {
 		models.get(LlmProvider.GPT).answer(answer(concept("교착 상태", "insufficient_evidence")));
-		long runId = runId(run(token, courseId));
+		long runId = runId(analyzed(token, courseId));
 		saveFeedback(token, courseId, "교착 상태", "already_know", null, runId).andExpect(status().isOk());
 
 		consent(token, false);
@@ -355,7 +372,7 @@ class AnalysisApiTest {
 	void 대화를_지우면_그_대화를_쓴_분석도_지운다() throws Exception {
 		models.get(LlmProvider.GPT).answer(answer(
 				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
-		run(token, courseId).andExpect(status().isCreated());
+		analyzed(token, courseId).andExpect(status().isOk());
 		long conversationId = jdbcTemplate.queryForObject("select id from conversation", Long.class);
 
 		mockMvc.perform(delete("/api/conversations/" + conversationId).header(HttpHeaders.AUTHORIZATION, bearer(token)))
@@ -366,14 +383,72 @@ class AnalysisApiTest {
 		assertThat(count("concept_mastery")).isZero();
 	}
 
+	@Test
+	void 분석하는_동안_대화를_지우면_결과를_버리고_분석도_남기지_않는다() throws Exception {
+		long conversationId = jdbcTemplate.queryForObject("select id from conversation", Long.class);
+		String answer = answer(concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")));
+		models.get(LlmProvider.GPT).respond(request -> {
+			// 모델이 답하기 전에 사용자가 대화를 지운다 (그 대화를 쓴 분석이 함께 지워진다)
+			try {
+				mockMvc.perform(delete("/api/conversations/" + conversationId)
+								.header(HttpHeaders.AUTHORIZATION, bearer(token)))
+						.andExpect(status().isOk());
+			} catch (Exception e) {
+				throw new IllegalStateException(e);
+			}
+			return new LlmResponse(answer, 100, 50);
+		});
+
+		run(token, courseId).andExpect(status().isAccepted());
+
+		assertThat(count("analysis_run")).isZero();
+		assertThat(count("analysis_model_result")).isZero();
+		assertThat(count("concept_mastery")).isZero();
+	}
+
+	@Test
+	void 분석하는_동안_동의가_꺼지면_결과를_저장하지_않고_실패로_남긴다() throws Exception {
+		String answer = answer(concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")));
+		models.get(LlmProvider.GPT).respond(request -> {
+			// 분석 행은 남아 있는데 동의만 꺼진 경우 (철회 API는 행까지 지우므로 표를 직접 바꾼다)
+			jdbcTemplate.update("update users set ai_analysis_consent = false");
+			return new LlmResponse(answer, 100, 50);
+		});
+
+		run(token, courseId).andExpect(status().isAccepted());
+
+		assertThat(jdbcTemplate.queryForObject("select status from analysis_run", String.class)).isEqualTo("FAILED");
+		assertThat(count("analysis_model_result")).isZero();
+		assertThat(count("concept_mastery")).isZero();
+	}
+
+	@Test
+	void 결과를_저장하다_예상하지_못한_오류가_나면_분석을_실패로_남긴다() throws Exception {
+		String answer = answer(concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")));
+		models.get(LlmProvider.GPT).respond(request -> {
+			// 같은 개념 비교 줄을 미리 넣어 두어 저장이 유일 조건 위반으로 실패하게 한다
+			jdbcTemplate.update("insert into analysis_concept_consensus (run_id, concept_key, concept_name, outcome,"
+					+ " judged_count, agree_count, called_count) select id, '교착 상태', '교착 상태', 'NO_RESULT', 0, 0, 1"
+					+ " from analysis_run where status = 'RUNNING'");
+			return new LlmResponse(answer, 100, 50);
+		});
+
+		run(token, courseId).andExpect(status().isAccepted());
+
+		assertThat(jdbcTemplate.queryForObject("select status from analysis_run", String.class)).isEqualTo("FAILED");
+		assertThat(count("analysis_model_result")).isZero();
+		latest(token, courseId)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.lastAttempt.status").value("failed"));
+	}
+
 	// ---------- 숙련도 기록 (변화 추이) ----------
 
 	@Test
 	void 숙련도는_바뀌었을_때만_기록하고_응답에_기록을_붙인다() throws Exception {
 		models.get(LlmProvider.GPT).answer(answer(
 				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
-		run(token, courseId)
-				.andExpect(status().isCreated())
+		analyzed(token, courseId).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.concepts[?(@.concept == '교착 상태')].mastery.history[*]", hasSize(1)));
 		int first = count("concept_mastery");
 		assertThat(first).isEqualTo(3); // 과목 키워드 3개마다 첫 기록
@@ -397,6 +472,40 @@ class AnalysisApiTest {
 		assertThat(count("concept_mastery")).isEqualTo(first + 1);
 	}
 
+	@Test
+	void 분석이_끝날_때와_최근_분석_확인이_겹쳐도_숙련도를_한_번만_기록한다() throws Exception {
+		models.get(LlmProvider.GPT).answer(answer(
+				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
+		long runId = runId(analyzed(token, courseId).andExpect(status().isOk()));
+		Long user = userId("me@example.com");
+		// 기록이 아직 없는 때로 돌려 놓고, 백그라운드 저장과 화면의 runs/latest 확인처럼 여러 곳이 동시에 기록하게 한다
+		jdbcTemplate.update("delete from concept_mastery");
+		AnalysisRunResponse run = queryService.getRun(user, runId);
+		int writers = 6;
+		CountDownLatch ready = new CountDownLatch(writers);
+		CountDownLatch go = new CountDownLatch(1);
+		ExecutorService pool = Executors.newFixedThreadPool(writers);
+		try {
+			List<Future<?>> done = new ArrayList<>();
+			for (int i = 0; i < writers; i++) {
+				done.add(pool.submit(() -> {
+					ready.countDown();
+					go.await();
+					return masteryHistoryService.recordAndAttach(user, run);
+				}));
+			}
+			ready.await();
+			go.countDown();
+			for (Future<?> future : done) {
+				future.get(30, TimeUnit.SECONDS);
+			}
+		} finally {
+			pool.shutdownNow();
+		}
+
+		assertThat(count("concept_mastery")).isEqualTo(3); // 과목 키워드 3개마다 한 줄
+	}
+
 	// ---------- 모델이 모두 실패한 분석·진행 중인 분석 (#209, #214) ----------
 
 	@Test
@@ -405,12 +514,11 @@ class AnalysisApiTest {
 			models.get(provider).answer(answer(
 					concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
 		}
-		long good = runId(run(token, courseId).andExpect(status().isCreated()));
+		long good = runId(analyzed(token, courseId).andExpect(status().isOk()));
 		int recorded = count("concept_mastery");
 
 		failAll(LlmException.Code.AUTH_FAILED);
-		long failed = runId(run(token, courseId)
-				.andExpect(status().isCreated())
+		long failed = runId(analyzed(token, courseId).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.status").value("failed")));
 
 		latest(token, courseId)
@@ -437,7 +545,7 @@ class AnalysisApiTest {
 		models.get(LlmProvider.GPT).respond(request -> {
 			throw new LlmException(LlmException.Code.AUTH_FAILED, "401");
 		});
-		run(token, courseId).andExpect(status().isCreated()).andExpect(jsonPath("$.data.status").value("failed"));
+		analyzed(token, courseId).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("failed"));
 
 		latest(token, courseId)
 				.andExpect(status().isOk())
@@ -451,7 +559,7 @@ class AnalysisApiTest {
 	@Test
 	void 분석_중이면_진행_중인_시도를_알리고_오래_멈춘_시도는_끝나지_못한_것으로_본다() throws Exception {
 		models.get(LlmProvider.GPT).answer(answer(concept("교착 상태", "insufficient_evidence")));
-		long good = runId(run(token, courseId).andExpect(status().isCreated()));
+		long good = runId(analyzed(token, courseId).andExpect(status().isOk()));
 		LocalDateTime now = LocalDateTime.now(clock);
 		insertRunning(now.minusSeconds(30));
 
@@ -473,6 +581,31 @@ class AnalysisApiTest {
 	}
 
 	@Test
+	void 분석_실행기는_스프링_기본_실행기를_대신하지_않는다() {
+		// 대신하면 나중에 @Async 같은 일이 분석 자리(run-threads)를 몰래 차지해 분석이 503으로 거절될 수 있다
+		assertThat(applicationContext.containsBean("applicationTaskExecutor")).isTrue();
+	}
+
+	@Test
+	void 서버가_켜질_때_남아_있던_진행_중_분석은_끝나지_못한_것으로_바꾼다() throws Exception {
+		LocalDateTime now = LocalDateTime.now(clock);
+		insertRunning(now.minusSeconds(30));
+
+		assertThat(recovery.recover(now)).isEqualTo(1);
+		latest(token, courseId)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.lastAttempt.status").value("failed"))
+				.andExpect(jsonPath("$.data.lastAttempt.finishedAt").exists());
+		// 진행 중으로 남지 않으므로 새 분석을 막지 않는다
+		models.get(LlmProvider.GPT).answer(answer(concept("교착 상태", "insufficient_evidence")));
+		analyzed(token, courseId).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("completed"));
+
+		// 켜진 뒤에 시작한 분석은 건드리지 않는다
+		insertRunning(now.plusMinutes(1));
+		assertThat(recovery.recover(now)).isZero();
+	}
+
+	@Test
 	void 처음_분석이_진행_중이면_결과_없이_진행_중임을_알린다() throws Exception {
 		insertRunning(LocalDateTime.now(clock));
 
@@ -488,7 +621,7 @@ class AnalysisApiTest {
 				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
 		models.get(LlmProvider.CLAUDE).answer(answer(
 				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
-		run(token, courseId).andExpect(status().isCreated()).andExpect(jsonPath("$.data.status").value("completed"));
+		analyzed(token, courseId).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("completed"));
 		int recorded = count("concept_mastery");
 
 		// GPT가 빠지고 Claude만 근거 없이 판단: 대화 수가 1 → 0이 되지만 모델이 빠져서일 수 있다
@@ -496,8 +629,7 @@ class AnalysisApiTest {
 			throw new LlmException(LlmException.Code.AUTH_FAILED, "401");
 		});
 		models.get(LlmProvider.CLAUDE).answer(answer(concept("교착 상태", "insufficient_evidence")));
-		run(token, courseId)
-				.andExpect(status().isCreated())
+		analyzed(token, courseId).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.status").value("partial"))
 				.andExpect(jsonPath("$.data.concepts[?(@.concept == '교착 상태')].mastery.conversationCount").value(0));
 		latest(token, courseId).andExpect(status().isOk());
@@ -517,7 +649,7 @@ class AnalysisApiTest {
 	void 분석은_부른_모델_수만큼_사용자_몫에서_센다() throws Exception {
 		answerAllInsufficient();
 
-		run(token, courseId).andExpect(status().isCreated());
+		analyzed(token, courseId).andExpect(status().isOk());
 
 		assertThat(userCallsToday(userId("me@example.com"))).isEqualTo(3);
 	}
@@ -543,7 +675,7 @@ class AnalysisApiTest {
 		models.get(LlmProvider.GPT).answer(answer(
 				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")),
 				concept("페이징", "not_understood", evidence(m.get(2), "user_question"))));
-		long runId = runId(run(token, courseId));
+		long runId = runId(analyzed(token, courseId));
 
 		String created = saveFeedback(token, courseId, " 교착  상태 ", "already_know", "시험 범위라 이미 봤어요", runId)
 				.andExpect(status().isOk())
@@ -662,6 +794,18 @@ class AnalysisApiTest {
 	private ResultActions run(String accessToken, long course) throws Exception {
 		return mockMvc.perform(post("/api/analysis/courses/" + course + "/runs")
 				.header(HttpHeaders.AUTHORIZATION, bearer(accessToken)));
+	}
+
+	// 분석을 시작하고(202, 진행 중) 그 분석 결과를 다시 읽는다. 테스트는 실행을 같은 스레드에서 돌리므로(TestLlm)
+	// 시작 응답을 받았을 때 이미 끝나 있다. 백그라운드 실행은 AnalysisBackgroundApiTest가 본다
+	private ResultActions analyzed(String accessToken, long course) throws Exception {
+		String body = run(accessToken, course)
+				.andExpect(status().isAccepted())
+				.andExpect(jsonPath("$.data.status").value("running"))
+				.andExpect(jsonPath("$.data.startedAt").exists())
+				.andReturn().getResponse().getContentAsString();
+		long runId = ((Number) JsonPath.read(body, "$.data.runId")).longValue();
+		return mockMvc.perform(get("/api/analysis/runs/" + runId).header(HttpHeaders.AUTHORIZATION, bearer(accessToken)));
 	}
 
 	private ResultActions latest(String accessToken, long course) throws Exception {

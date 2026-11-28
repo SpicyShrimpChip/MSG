@@ -1,5 +1,6 @@
 import type {
   AnalysisRun,
+  AnalysisRunStart,
   ConceptFeedback,
   ConceptFeedbackInput,
   ConceptJudgment,
@@ -593,12 +594,37 @@ export function mockGetProviders(): Promise<ProviderStatus[]> {
   return mockDelay(PROVIDERS);
 }
 
-// 체험에는 진행 중·실패한 시도가 없다 (예시 분석은 늘 바로 끝난다)
+// 체험에서 분석하기를 누른 뒤 결과가 나오기까지 걸리는 시간 (서버처럼 진행 중을 보여 주려고)
+export const MOCK_ANALYSIS_MS = 2_500;
+// 진행 중인 예시 분석 (과목 id → 끝날 분석과 끝나는 시각)
+const pending = new Map<number, { run: AnalysisRun; readyAt: number }>();
+
+// 끝날 시각이 지난 예시 분석은 최근 분석이 되고, 그 전에는 진행 중인 시도로 보인다. 체험에는 실패한 시도가 없다
 export function mockGetLatestAnalysis(
   courseId: number,
 ): Promise<LatestAnalysis> {
+  const waiting = pending.get(courseId);
+  if (waiting && Date.now() >= waiting.readyAt) {
+    latest.set(courseId, {
+      ...waiting.run,
+      completedAt: new Date().toISOString(),
+    });
+    pending.delete(courseId);
+  }
   const run = latest.get(courseId);
-  return mockDelay({ run: run ? withFeedback(run) : null, lastAttempt: null });
+  const attempt = pending.get(courseId);
+  return mockDelay({
+    run: run ? withFeedback(run) : null,
+    lastAttempt: attempt
+      ? {
+          runId: attempt.run.id,
+          status: 'running' as const,
+          startedAt: attempt.run.createdAt,
+          finishedAt: null,
+          message: null,
+        }
+      : null,
+  });
 }
 
 export function mockSaveConceptFeedback(
@@ -638,19 +664,23 @@ export const NO_EXAMPLE_ANALYSIS_MESSAGE =
 
 // 목업은 예시 과목만 다시 분석할 수 있다. 다른 과목에 정보보호개론 개념을 보여 주지 않고,
 // 실제 서버가 분석할 대화가 없을 때처럼 오류로 알린다
-export function mockStartAnalysis(courseId: number): Promise<AnalysisRun> {
+export function mockStartAnalysis(courseId: number): Promise<AnalysisRunStart> {
   if (courseId !== EXAMPLE_COURSE_ID) {
     return mockDelay(null, 600).then(() => {
       throw new ApiError(NO_EXAMPLE_ANALYSIS_MESSAGE, 400);
     });
   }
+  const now = Date.now();
   const run: AnalysisRun = {
     ...RUN,
-    id: Date.now(),
+    id: now,
     courseId,
-    createdAt: new Date().toISOString(),
-    completedAt: new Date().toISOString(),
+    createdAt: new Date(now).toISOString(),
+    completedAt: null,
   };
-  latest.set(courseId, run);
-  return mockDelay(withFeedback(run), 1500);
+  pending.set(courseId, { run, readyAt: now + MOCK_ANALYSIS_MS });
+  return mockDelay(
+    { runId: run.id, status: 'running' as const, startedAt: run.createdAt },
+    400,
+  );
 }

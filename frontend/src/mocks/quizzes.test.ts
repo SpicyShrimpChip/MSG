@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   mockCreateQuiz,
   mockGetAssessmentComparison,
@@ -7,7 +7,12 @@ import {
   mockSubmitQuiz,
   nextCreatedQuizId,
 } from './quizzes';
-import { mockStartAnalysis, NO_EXAMPLE_ANALYSIS_MESSAGE } from './analysis';
+import {
+  MOCK_ANALYSIS_MS,
+  mockGetLatestAnalysis,
+  mockStartAnalysis,
+  NO_EXAMPLE_ANALYSIS_MESSAGE,
+} from './analysis';
 
 const createInput = {
   requestKey: 'test',
@@ -48,10 +53,32 @@ describe('체험 모드 분석', () => {
     );
   });
 
-  it('예시 과목은 다시 분석하면 예시 결과를 돌려준다', async () => {
-    const run = await mockStartAnalysis(1);
-    expect(run.courseId).toBe(1);
-    expect(run.concepts.length).toBeGreaterThan(0);
+  it('예시 과목은 다시 분석하면 진행 중으로 시작하고, 잠시 뒤 최근 분석이 예시 결과가 된다', async () => {
+    vi.useFakeTimers();
+    try {
+      const starting = mockStartAnalysis(1);
+      await vi.advanceTimersByTimeAsync(1_000);
+      const started = await starting;
+      expect(started.status).toBe('running');
+
+      const during = mockGetLatestAnalysis(1);
+      await vi.advanceTimersByTimeAsync(500);
+      const running = await during;
+      expect(running.lastAttempt).toMatchObject({
+        runId: started.runId,
+        status: 'running',
+      });
+
+      await vi.advanceTimersByTimeAsync(MOCK_ANALYSIS_MS);
+      const after = mockGetLatestAnalysis(1);
+      await vi.advanceTimersByTimeAsync(500);
+      const done = await after;
+      expect(done.lastAttempt).toBeNull();
+      expect(done.run?.id).toBe(started.runId);
+      expect(done.run?.concepts.length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

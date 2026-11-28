@@ -1,5 +1,5 @@
 import type {
-  AnalysisRun,
+  AnalysisRunStart,
   ConceptFeedback,
   ConceptFeedbackInput,
   LatestAnalysis,
@@ -14,7 +14,7 @@ import {
 } from '@/mocks';
 // 스토어 배럴(화면 모드 등 window 사용)까지 불러오지 않도록 파일을 직접 가져온다
 import { isMockData } from '@/store/useDemoStore';
-import { AI_REQUEST_TIMEOUT_MS, ApiError, request } from './request';
+import { ApiError, request } from './request';
 
 export const ANALYSIS_QUERY_KEY = ['analysis'] as const;
 
@@ -68,12 +68,11 @@ export function deleteConceptFeedback(id: number): Promise<void> {
   return request<void>({ method: 'DELETE', url: `/analysis/feedback/${id}` });
 }
 
-// 분석 시작. 모델을 기다리므로 길면 1분 40초쯤 걸린다 (서버 예산 100초)
-export function startAnalysis(courseId: number): Promise<AnalysisRun> {
+// 분석 시작. 서버는 확인만 하고 바로 돌려주며(202) 모델은 백그라운드에서 부른다. 결과는 getLatestAnalysis로 기다린다
+export function startAnalysis(courseId: number): Promise<AnalysisRunStart> {
   if (isMockData()) return mockStartAnalysis(courseId);
-  return request<AnalysisRun>({
+  return request<AnalysisRunStart>({
     method: 'POST',
     url: `/analysis/courses/${courseId}/runs`,
-    timeout: AI_REQUEST_TIMEOUT_MS,
   });
 }

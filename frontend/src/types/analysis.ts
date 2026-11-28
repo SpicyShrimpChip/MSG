@@ -204,6 +204,13 @@ export interface LastAnalysisAttempt {
   message: string | null;
 }
 
+// 분석 시작 응답 (POST runs, 202). 모델은 서버가 백그라운드에서 부르고, 결과는 runs/latest로 다시 읽는다
+export interface AnalysisRunStart {
+  runId: number;
+  status: 'running';
+  startedAt: string;
+}
+
 // 과목의 최근 분석 (runs/latest). 모델이 모두 실패한 분석은 run이 되지 않고 lastAttempt로만 알린다
 export interface LatestAnalysis {
   // 모델이 하나 이상 판단한 가장 최근 분석. 없으면 null

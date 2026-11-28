@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 // 모든 조회에 소유자(userId) 조건을 함께 건다. 남의 분석은 없는 것과 같게 다룬다
 public interface AnalysisRunRepository extends JpaRepository<AnalysisRun, Long> {
@@ -34,4 +35,12 @@ public interface AnalysisRunRepository extends JpaRepository<AnalysisRun, Long> 
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from AnalysisRun r where r.id in :ids")
 	int deleteAllByIdIn(Collection<Long> ids);
+
+	// 서버가 켜질 때: 그 전에 시작해 RUNNING으로 남은 분석(실행하던 서버가 멈춤)을 끝나지 못한 것(FAILED)으로 바꾼다
+	@Transactional
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update AnalysisRun r set r.status = com.msg.backend.domain.analysis.entity.AnalysisRunStatus.FAILED,"
+			+ " r.completedAt = :now where r.status = com.msg.backend.domain.analysis.entity.AnalysisRunStatus.RUNNING"
+			+ " and r.createdAt < :before")
+	int failRunningCreatedBefore(LocalDateTime before, LocalDateTime now);
 }

@@ -5,6 +5,7 @@ import com.msg.backend.domain.analysis.application.AnalysisService;
 import com.msg.backend.domain.analysis.application.FeedbackService;
 import com.msg.backend.domain.analysis.application.MasteryHistoryService;
 import com.msg.backend.domain.analysis.dto.AnalysisRunResponse;
+import com.msg.backend.domain.analysis.dto.AnalysisRunStartResponse;
 import com.msg.backend.domain.analysis.dto.FeedbackRequest;
 import com.msg.backend.domain.analysis.dto.FeedbackResponse;
 import com.msg.backend.domain.analysis.dto.LatestAnalysisResponse;
@@ -46,16 +47,17 @@ public class AnalysisController {
 		return ApiResponse.success(analysisService.providers());
 	}
 
-	@Operation(summary = "과목 대화 분석하기", description = "이 과목에 가져온 대화(가져오기 완료, 동의한 사용자)를 "
-			+ "설정된 모델마다 같은 지시문으로 따로 분석하고 개념(과목 키워드)별로 의견을 비교한다. 모델을 기다리므로 오래 걸릴 수 있다. "
-			+ "모델이 모두 실패하면 status failed로 돌려주고(24시간 횟수에는 센다) runs/latest의 결과를 바꾸지 않는다. "
-			+ "미동의 403, 남의 과목 404, 키워드·대화 없음 400, 이미 분석 중 409, 24시간 횟수 초과 429, 설정된 모델 없음 503.")
+	@Operation(summary = "과목 대화 분석 시작", description = "이 과목에 가져온 대화(가져오기 완료, 동의한 사용자)를 "
+			+ "설정된 모델마다 같은 지시문으로 따로 분석하고 개념(과목 키워드)별로 의견을 비교한다. 모델은 서버가 백그라운드에서 부르고 "
+			+ "이 요청은 확인만 하고 바로 202(status running)를 돌려준다. 결과는 runs/latest(진행 중이면 lastAttempt running)로 확인한다. "
+			+ "모델이 모두 실패하면 분석은 failed로 끝나고(24시간 횟수에는 센다) runs/latest의 결과를 바꾸지 않는다. "
+			+ "미동의 403, 남의 과목 404, 키워드·대화 없음 400, 이미 분석 중 409, 24시간 횟수 초과 429, "
+			+ "설정된 모델 없음·실행할 자리 없음 503.")
 	@PostMapping("/courses/{courseId}/runs")
-	public ResponseEntity<ApiResponse<AnalysisRunResponse>> run(@AuthenticationPrincipal AuthUser authUser,
+	public ResponseEntity<ApiResponse<AnalysisRunStartResponse>> run(@AuthenticationPrincipal AuthUser authUser,
 			@PathVariable Long courseId) {
-		return ResponseEntity.status(HttpStatus.CREATED)
-				.body(ApiResponse.success(masteryHistoryService.recordAndAttach(authUser.userId(),
-						analysisService.run(authUser.userId(), courseId))));
+		return ResponseEntity.status(HttpStatus.ACCEPTED)
+				.body(ApiResponse.success(analysisService.start(authUser.userId(), courseId)));
 	}
 
 	@Operation(summary = "과목의 최근 분석 결과", description = "run: 모델이 하나 이상 판단한 가장 최근 분석(completed·partial). "

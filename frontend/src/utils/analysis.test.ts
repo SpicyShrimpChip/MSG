@@ -13,6 +13,7 @@ import {
   sortByStudyOrder,
   summarizeConcepts,
   verdictMarkLabel,
+  withStartedAttempt,
 } from './analysis';
 
 const comparison = (
@@ -170,5 +171,28 @@ describe('최근 분석과 결과 없는 시도', () => {
       false,
     );
     expect(isAnalysisRunning({ run, lastAttempt: null })).toBe(false);
+  });
+
+  it('분석을 시작하면 이전 결과는 그대로 두고 시작한 분석을 진행 중인 시도로 넣는다', () => {
+    const started = {
+      runId: 11,
+      status: 'running' as const,
+      startedAt: '2026-11-29T10:00:00',
+    };
+    const next = withStartedAttempt(
+      { run, lastAttempt: attempt('failed') },
+      started,
+    );
+    expect(next.run).toBe(run);
+    expect(next.lastAttempt).toEqual({
+      runId: 11,
+      status: 'running',
+      startedAt: '2026-11-29T10:00:00',
+      finishedAt: null,
+      message: null,
+    });
+    expect(isAnalysisRunning(next)).toBe(true);
+    expect(newestAnalysisId(next)).toBe(11);
+    expect(withStartedAttempt(undefined, started).run).toBeNull();
   });
 });
