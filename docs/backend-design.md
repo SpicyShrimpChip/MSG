@@ -315,7 +315,7 @@ AI 모델 설정: 키·모델 이름은 환경변수(`OPENAI_API_KEY`·`OPENAI_M
 숙련도는 분석 결과와 퀴즈 결과로 `MasteryCalculator`가 계산한다(산식 `frontend-requests.md` 5-10절, 기록 `docs/backend-guide.md` 8절).
 
 TODO(미결):
-- 비용 한도 숫자(`application.yaml`의 임시값), 분석을 비동기로 돌릴지(지금은 요청 안에서 기다림, 최대 약 100초).
+- 비용 한도 숫자(`application.yaml`의 임시값).
 - 숙련도의 대화 신호를 메시지 단위로 셀지(지금은 근거 메시지가 있는 대화 수만큼 센다).
 
 ### 퀴즈·학습 모드 (구현됨, `domain/quiz`)

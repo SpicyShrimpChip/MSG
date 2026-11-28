@@ -37,9 +37,14 @@ public class UserAiUsage {
 		return repository.countByUserIdAndKindAndCreatedAtAfter(userId, kind, now().minusHours(24));
 	}
 
-	/** 한 번 썼다고 남긴다 (한도를 확인한 같은 트랜잭션 안) */
-	public void record(Long userId, Kind kind) {
-		repository.save(UserAiUsageRecord.of(userId, kind, now()));
+	/** 한 번 썼다고 남기고 그 기록 id를 돌려준다 (한도를 확인한 같은 트랜잭션 안) */
+	public Long record(Long userId, Kind kind) {
+		return repository.save(UserAiUsageRecord.of(userId, kind, now())).getId();
+	}
+
+	/** 서버 사정으로 시작하지 못한 것을 세지 않도록 방금 남긴 기록을 지운다 */
+	public void cancel(Long recordId) {
+		repository.deleteById(recordId);
 	}
 
 	@Scheduled(fixedDelayString = "${app.ai-daily-limit.user-usage-cleanup-interval:6h}",
