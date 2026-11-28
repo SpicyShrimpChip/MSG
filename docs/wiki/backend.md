@@ -221,6 +221,6 @@
 ## 설정이 다른 통합 테스트를 하나 더 만들자 `pgTest`만 연결 한도로 실패했다 (2026-11-29, feat/analysis-async-run)
 
 - 상황: `@TestPropertySource`·`@MockitoSpyBean`을 단 통합 테스트(`AnalysisBackgroundApiTest`)를 더했더니 H2 `test`는 통과하고 `pgTest`에서 다른 클래스(`MaterialSummaryApiTest`)가 컨텍스트를 못 띄웠다(`remaining connection slots are reserved for roles with the SUPERUSER attribute`).
-- 원인: 설정이 다르면 스프링 컨텍스트를 따로 띄우고, 테스트가 끝나도 캐시에 남아 DB 연결 풀을 쥐고 있다. PostgreSQL `max_connections`(100)를 넘었다. H2는 메모리 DB라 한도가 드러나지 않는다.
-- 해결: 그 테스트 클래스에 `@DirtiesContext`를 달아 끝나면 컨텍스트를 닫는다.
-- 다음에는: 통합 테스트에 다른 설정을 붙이면 `@DirtiesContext`를 같이 달고 `./gradlew pgTest`로 확인한다.
+- 원인: 설정이 다르면 스프링 컨텍스트를 따로 띄우고, 테스트가 끝나도 캐시에 남아 DB 연결 풀(기본 10개)을 쥐고 있다. 이미 다섯 개가 떠 있어 여섯 번째가 PostgreSQL `max_connections`(100)에 닿았다. 실행 순서에 따라 통과하기도 해서 `@DirtiesContext`만으로는 다음 실행에서 또 깨졌다. H2는 메모리 DB라 한도가 드러나지 않는다.
+- 해결: `pgTest` 작업에서 `spring.datasource.hikari.maximum-pool-size`를 5로 줄였다(`build.gradle`, CI도 같은 작업). 따로 띄운 테스트에는 `@DirtiesContext`도 달아 끝나면 닫는다.
+- 다음에는: 통합 테스트에 다른 설정을 붙이면 `./gradlew pgTest`를 두 번 이상 돌려 본다.
