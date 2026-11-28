@@ -17,7 +17,12 @@
       "Bash(gh pr list *)",
       "Bash(gh pr checks *)",
       "Bash(gh run view *)",
-      "Bash(gh run list *)"
+      "Bash(gh run list *)",
+      "Bash(graphify --version)",
+      "Bash(graphify explain *)",
+      "Bash(graphify affected *)",
+      "Bash(graphify path *)",
+      "Bash(graphify query *)"
     ],
     "deny": [
       "Read(./.env)",
