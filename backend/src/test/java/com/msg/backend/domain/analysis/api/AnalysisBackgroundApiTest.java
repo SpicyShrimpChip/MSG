@@ -145,7 +145,7 @@ class AnalysisBackgroundApiTest {
 	}
 
 	@Test
-	void 실행할_자리가_없으면_503이고_만든_분석은_끝나지_못한_것으로_남긴다() throws Exception {
+	void 실행할_자리가_없으면_503이고_시작하지_않은_것으로_되돌려_횟수도_세지_않는다() throws Exception {
 		String first = signup("first@example.com");
 		long firstCourse = courseWithConversation(first);
 		String second = signup("second@example.com");
@@ -159,9 +159,14 @@ class AnalysisBackgroundApiTest {
 		start(second, secondCourse)
 				.andExpect(status().isServiceUnavailable())
 				.andExpect(jsonPath("$.message").value("지금 분석 요청이 몰려 있어요. 잠시 뒤 다시 시도해 주세요."));
-		latest(second, secondCourse)
-				.andExpect(jsonPath("$.data.lastAttempt.status").value("failed"))
-				.andExpect(jsonPath("$.data.lastAttempt.finishedAt").exists());
+		// 서버 사정으로 거절했으니 분석 기록도, 24시간 분석 횟수도 남기지 않는다
+		mockMvc.perform(get("/api/analysis/courses/" + secondCourse + "/runs/latest")
+						.header(HttpHeaders.AUTHORIZATION, bearer(second)))
+				.andExpect(status().isNotFound());
+		assertThat(jdbcTemplate.queryForObject("select count(*) from user_ai_usage u join users s on s.id = u.user_id"
+				+ " where s.email = 'second@example.com' and u.kind = 'ANALYSIS_RUN'", Integer.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("select count(*) from user_ai_usage u join users s on s.id = u.user_id"
+				+ " where s.email = 'first@example.com' and u.kind = 'ANALYSIS_RUN'", Integer.class)).isEqualTo(1);
 
 		release.countDown();
 		awaitFinished(firstRun);

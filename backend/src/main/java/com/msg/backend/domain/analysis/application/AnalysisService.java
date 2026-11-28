@@ -128,7 +128,7 @@ public class AnalysisService {
 		this.clock = clock;
 	}
 
-	private record Prepared(Long runId, AnalysisInput input, LocalDateTime startedAt) {
+	private record Prepared(Long runId, AnalysisInput input, LocalDateTime startedAt, Long usageRecordId) {
 	}
 
 	// 키 값은 내보내지 않고, 연결됐는지만 알려 준다
@@ -149,9 +149,9 @@ public class AnalysisService {
 		try {
 			runExecutor.execute(() -> execute(userId, prepared, clients, configured));
 		} catch (TaskRejectedException e) {
-			// 자리와 대기열이 모두 찼다. 만든 행은 끝나지 못한 것으로 남긴다(24시간 횟수는 이미 셌고 되돌리지 않는다)
+			// 자리와 대기열이 모두 찼다. 서버 사정이니 시작하지 않은 것으로 되돌린다(분석 행과 24시간 횟수 기록을 지운다)
 			log.warn("분석 실행 자리가 없어 시작하지 못했다 (run {})", prepared.runId());
-			markFailed(prepared.runId());
+			cancelStart(userId, prepared);
 			throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, BUSY_MESSAGE);
 		}
 		return new AnalysisRunStartResponse(prepared.runId(), AnalysisRunStatus.RUNNING.apiValue(),
@@ -178,6 +178,20 @@ public class AnalysisService {
 			}
 		} catch (RuntimeException e) {
 			log.error("분석을 끝내지 못했다 (run {})", prepared.runId(), e);
+			markFailed(prepared.runId());
+		}
+	}
+
+	// 시작하지 못한 분석을 없던 것으로 한다. 지우지 못하면 실패로라도 남긴다
+	private void cancelStart(Long userId, Prepared prepared) {
+		try {
+			transaction.executeWithoutResult(status -> {
+				userRepository.lockLoginUser(userId);
+				runRepository.deleteAllByIdIn(List.of(prepared.runId()));
+				userAiUsage.cancel(prepared.usageRecordId());
+			});
+		} catch (RuntimeException e) {
+			log.error("시작하지 못한 분석을 되돌리지 못했다 (run {})", prepared.runId(), e);
 			markFailed(prepared.runId());
 		}
 	}
@@ -227,11 +241,11 @@ public class AnalysisService {
 		AnalysisRun run = runRepository.save(AnalysisRun.start(userId, courseId, AnalysisPrompt.VERSION,
 				input.conversationIds().size(), input.sentMessages().size(), input.truncatedMessageCount(),
 				input.userPrompt().length(), now));
-		userAiUsage.record(userId, UserAiUsage.Kind.ANALYSIS_RUN);
+		Long usageRecordId = userAiUsage.record(userId, UserAiUsage.Kind.ANALYSIS_RUN);
 		runConversationRepository.saveAll(input.conversationIds().stream()
 				.map(conversationId -> AnalysisRunConversation.of(run.getId(), conversationId))
 				.toList());
-		return new Prepared(run.getId(), input, run.getCreatedAt());
+		return new Prepared(run.getId(), input, run.getCreatedAt(), usageRecordId);
 	}
 
 	// 결과를 저장했으면 true. 그 사이 동의를 철회했거나 쓴 대화를 지웠으면 결과를 버리고 false
