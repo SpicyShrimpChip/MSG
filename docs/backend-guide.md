@@ -29,7 +29,7 @@
 
 ## 3. 마이그레이션 이력과 테스트 실행
 
-- 지금 마이그레이션: `V1__init_schema.sql`·`V2__material_request_key.sql`·`V3__social_account.sql`(카카오 로그인)·`V4__user_ai_call_daily.sql`(사용자별 하루 AI 호출 몫)·`V5__evidence_based_learning.sql`(인지 수준·자료 근거·요약본·학습 행동).
+- 지금 마이그레이션: `V1__init_schema.sql`·`V2__material_request_key.sql`·`V3__social_account.sql`(카카오 로그인)·`V4__user_ai_call_daily.sql`(사용자별 하루 AI 호출 몫)·`V5__evidence_based_learning.sql`(인지 수준·자료 근거·요약본·학습 행동)·`V6__anonymous_usage_stats.sql`(익명 AI 호출 통계·화면의 요청 실패).
 - 운영 DB를 처음 만들기 전 V1~V16을 V1 하나로 합쳤다(두 번째 합치기, 합치기 전 스키마와 `pg_dump --schema-only`로 같은 것을 확인). 코드 주석의 "V6 퀴즈"·"V11" 같은 표기는 합치기 전 버전 이력이다.
 - 테스트는 JVM 여러 개로 나눠 돈다: H2 `test`는 자동(CPU 절반, 최대 4개), `pgTest`는 `msgTestDbShards`(내 PC `~/.gradle/gradle.properties`, 또는 `TEST_DB_SHARDS`)를 주면 JVM마다 `msg_1_test`~`msg_N_test`를 쓴다(`TestDatabaseShard`, DB는 `db/create-test-db-shards.sh`). 주지 않으면 `msg_test` 하나. CI(4 vCPU)는 나누지 않는다(4·2·1개로 재 봤지만 실행마다 편차가 더 커서 이득을 확인하지 못함).
 
@@ -39,6 +39,7 @@
 - **분석 시간 예산:** `app.analysis.deadline` 100초. 배포에서 Vercel 프록시가 첫 응답을 120초까지만 기다리고 프론트 timeout은 115초라 그보다 짧게 둔다. 늦은 모델은 시간 초과(실패)로 두고 나머지 결과를 저장한다.
 - **사용자별 24시간 횟수**(`user_ai_usage`, `global/llm/UserAiUsage`): 분석 시작·퀴즈 만들기·AI 채점 실행 수는 실행 기록(`analysis_run` 등, 과목·제출에 CASCADE)이 아니라 `users`에만 연결한 이 기록으로 센다. 그래서 과목·대화·퀴즈를 지워도 한도가 다시 차지 않는다. 48시간 지난 행은 주기 작업이 지운다. `quiz_ai_call`도 만들기·채점 기록이 지워질 때 연결만 끊고(SET NULL) 남는다. 예외로 자료 개념 뽑기·개념 설명·자료 요약(`MaterialConceptService`·`MaterialSummaryService`)은 `quiz_ai_call` 행(모델 시도마다 한 줄)으로 24시간 횟수를 센다(실사용자 테스트 동안 비용을 보수적으로 세려고 유지).
 - **하루 AI 호출 상한**(서비스 전체 `ai_daily_usage`, 사용자별 몫 `user_ai_call_daily`, `app.ai-daily-limit`): 서비스 전체(`calls`)와 사용자 한 명의 몫(`user-calls`, 모든 기능의 호출 합계, 계정 몇 개로 전체 상한을 다 쓰지 못하게)을 하루(한국 시간 날짜) 단위로 센다. `ModelInvoker`가 부를 때마다(다시 부를 때도) 사용자 몫 → 서비스 전체 순서로 한 번씩 받아 가고, 서비스 전체에 막히면 받아 간 사용자 몫은 돌려주며, 다 찼으면 부르지 않고 `USER_DAILY_LIMIT`·`DAILY_LIMIT`을 돌려준다. 분석·퀴즈 만들기·자료 개념 뽑기·개념 설명은 시작 전에 `ensureRemaining(userId, 부를 모델 수)`로 확인해 429를 준다(AI 채점은 `BUDGET_EXCEEDED` 대기로 남는다). `user_ai_call_daily`는 모델 스레드가 새 트랜잭션으로 쓰므로 `users`에 외래 키를 걸지 않고, 탈퇴 때 직접 지우며 지난 날짜는 주기 작업이 지운다. 서비스 전체 표는 사용자·과목과 연결하지 않아 과목 삭제·탈퇴·재가입으로 줄지 않는다.
+- **익명 사용 통계**(`domain/usagestats`, `app.usage-stats`): 실제로 제공사에 보낸 호출(시도 1번 이상)마다 `ModelInvoker`가 `AiCallStats`로 `ai_call_stat`에 기능 이름(분석은 스레드 묶음 이름 `ANALYSIS`, 퀴즈 쪽은 `QuizAiCall` 목적)·제공사·모델·성공/실패와 오류 종류·시도 수·걸린 시간·토큰을 남긴다. 마감 뒤에 끝난 호출도 실제 걸린 시간으로 남고, 모델 답의 형식 검증 결과는 넣지 않는다. 화면은 시간 초과·네트워크 끊김·5xx를 `POST /api/client-failures`로 알리고 `client_request_failure`에 남는다(경로의 숫자 id는 `{id}`, 24시간 500줄 상한). 둘 다 사용자와 연결하지 않아 탈퇴해도 남고 90일 뒤 주기 작업이 지운다. 시간 예산·백그라운드 전환을 정할 때 이 두 표를 본다.
 
 ## 5. 퀴즈
 

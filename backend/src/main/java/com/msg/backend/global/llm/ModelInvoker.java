@@ -25,6 +25,9 @@ import org.springframework.stereotype.Component;
  * <p>부를 때마다 하루 상한({@link AiCallQuota})에서 사용자 몫 → 서비스 전체 순서로 한 번을 받아 가고, 다 찼으면 부르지 않고
  * {@link LlmException.Code#USER_DAILY_LIMIT}·{@link LlmException.Code#DAILY_LIMIT}을 돌려준다.
  * 사용자 몫은 userId를 넘긴 호출만 센다(모든 기능의 호출 지점이 넘긴다).
+ *
+ * <p>실제로 제공사에 보낸 호출(시도 1번 이상)은 끝날 때 {@link AiCallStats}에 기능 이름과 함께 남긴다. 마감 뒤에 끝난 호출도
+ * 실제 걸린 시간으로 남는다. 통계를 남기지 못해도 모델 결과는 그대로 돌려준다.
  */
 @Slf4j
 @Component
@@ -54,13 +57,15 @@ public class ModelInvoker {
 	private final LlmProperties properties;
 	private final Clock clock;
 	private final AiCallQuota quota;
+	private final AiCallStats stats;
 	private final ExecutorService analysisExecutor;
 	private final ExecutorService quizExecutor;
 
-	ModelInvoker(LlmProperties properties, Clock clock, AiCallQuota quota) {
+	ModelInvoker(LlmProperties properties, Clock clock, AiCallQuota quota, AiCallStats stats) {
 		this.properties = properties;
 		this.clock = clock;
 		this.quota = quota;
+		this.stats = stats;
 		this.analysisExecutor = pool("llm-analysis-");
 		this.quizExecutor = pool("llm-quiz-");
 	}
@@ -74,10 +79,29 @@ public class ModelInvoker {
 		});
 	}
 
+	// 통계의 기능 이름은 스레드 묶음 이름(ANALYSIS·QUIZ)
 	public CompletableFuture<Outcome> invokeAsync(Long userId, LlmClient client, LlmRequest request, Lane lane,
 			Instant deadline) {
-		return CompletableFuture.supplyAsync(() -> invoke(userId, client, request, deadline),
+		return invokeAsync(userId, client, request, lane, deadline, lane.name());
+	}
+
+	// feature: 통계에 남길 기능 이름 (예: GENERATION·GRADING·SUMMARY)
+	public CompletableFuture<Outcome> invokeAsync(Long userId, LlmClient client, LlmRequest request, Lane lane,
+			Instant deadline, String feature) {
+		return CompletableFuture.supplyAsync(() -> recorded(feature, client, invoke(userId, client, request, deadline)),
 				lane == Lane.QUIZ ? quizExecutor : analysisExecutor);
+	}
+
+	// 실제로 제공사에 보낸 호출만 통계에 남긴다. 남기다 실패해도 결과는 그대로 돌려준다
+	private Outcome recorded(String feature, LlmClient client, Outcome outcome) {
+		if (outcome.attempts() > 0) {
+			try {
+				stats.record(feature, client, outcome);
+			} catch (RuntimeException e) {
+				log.warn("AI 호출 통계를 남기지 못했다 ({})", e.getClass().getSimpleName());
+			}
+		}
+		return outcome;
 	}
 
 	/**
