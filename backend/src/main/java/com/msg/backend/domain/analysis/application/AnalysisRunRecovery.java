@@ -37,9 +37,14 @@ public class AnalysisRunRecovery {
 		if (!enabled) {
 			return;
 		}
-		int recovered = recover(bootedAt);
-		if (recovered > 0) {
-			log.warn("서버가 켜지기 전에 시작해 끝나지 못한 분석 {}개를 실패로 바꿨다", recovered);
+		// 이 이벤트에서 예외가 나면 스프링이 서버를 내린다. 정리하지 못한 행은 running-timeout이 지나면 끝난 것으로 보이므로 로그만 남긴다
+		try {
+			int recovered = recover(bootedAt);
+			if (recovered > 0) {
+				log.warn("서버가 켜지기 전에 시작해 끝나지 못한 분석 {}개를 실패로 바꿨다", recovered);
+			}
+		} catch (RuntimeException e) {
+			log.error("서버가 켜질 때 끝나지 못한 분석을 정리하지 못했다", e);
 		}
 	}
 

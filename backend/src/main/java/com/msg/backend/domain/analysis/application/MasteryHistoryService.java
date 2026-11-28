@@ -5,6 +5,7 @@ import com.msg.backend.domain.analysis.dto.AnalysisRunResponse;
 import com.msg.backend.domain.analysis.entity.AnalysisRunStatus;
 import com.msg.backend.domain.analysis.entity.ConceptMastery;
 import com.msg.backend.domain.course.entity.Course;
+import com.msg.backend.domain.user.dao.UserRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -32,11 +33,15 @@ public class MasteryHistoryService {
 	static final int HISTORY_LIMIT = 30;
 
 	private final ConceptMasteryRepository repository;
+	private final UserRepository userRepository;
 	private final Clock clock;
 
-	// 최근 분석: 바뀐 개념을 기록하고 기록을 붙인다
+	// 최근 분석: 바뀐 개념을 기록하고 기록을 붙인다.
+	// 분석이 끝난 백그라운드 실행과 화면의 runs/latest 확인(여러 탭)이 겹칠 수 있어, 사용자 행을 잠가 차례로 기록한다
+	// (먼저 기록한 쪽이 커밋한 줄을 뒤쪽이 마지막 기록으로 읽어 같은 값을 다시 쌓지 않는다)
 	@Transactional
 	public AnalysisRunResponse recordAndAttach(Long userId, AnalysisRunResponse response) {
+		userRepository.lockLoginUser(userId);
 		return attach(userId, response, true);
 	}
 

@@ -2,6 +2,8 @@ package com.msg.backend.domain.analysis.api;
 
 import static com.msg.backend.support.TestApi.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -9,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
+import com.msg.backend.domain.analysis.application.MasteryHistoryService;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
 import com.msg.backend.global.llm.LlmProvider;
@@ -25,10 +28,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -56,6 +63,11 @@ class AnalysisBackgroundApiTest {
 	private JdbcTemplate jdbcTemplate;
 	@Autowired
 	private FakeLlmClients models;
+	@Autowired
+	@Qualifier("analysisRunExecutor")
+	private TaskExecutor runExecutor;
+	@MockitoSpyBean
+	private MasteryHistoryService masteryHistoryService;
 
 	// 모델이 답하기 전에 멈춰 서는 문
 	private CountDownLatch entered;
@@ -80,8 +92,27 @@ class AnalysisBackgroundApiTest {
 	}
 
 	@AfterEach
-	void tearDown() {
+	void tearDown() throws InterruptedException {
 		release.countDown();
+		// 다음 테스트가 회원을 지우기 전에 백그라운드 실행(숙련도 기록까지)이 끝나야 한다
+		awaitIdle();
+	}
+
+	@Test
+	void 숙련도_기록이_실패해도_이미_저장한_분석_결과는_그대로_둔다() throws Exception {
+		doThrow(new IllegalStateException("기록 실패")).when(masteryHistoryService).recordAndAttach(any(), any());
+		String token = signup("me@example.com");
+		long courseId = courseWithConversation(token);
+
+		String body = start(token, courseId).andExpect(status().isAccepted())
+				.andReturn().getResponse().getContentAsString();
+		long runId = ((Number) JsonPath.read(body, "$.data.runId")).longValue();
+		release.countDown();
+		awaitFinished(runId);
+		awaitIdle();
+
+		assertThat(jdbcTemplate.queryForObject("select status from analysis_run where id = ?", String.class, runId))
+				.isEqualTo("COMPLETED");
 	}
 
 	@Test
@@ -131,6 +162,15 @@ class AnalysisBackgroundApiTest {
 
 		release.countDown();
 		awaitFinished(firstRun);
+	}
+
+	private void awaitIdle() throws InterruptedException {
+		ThreadPoolTaskExecutor pool = (ThreadPoolTaskExecutor) runExecutor;
+		long until = System.currentTimeMillis() + 10_000;
+		while (pool.getActiveCount() > 0 && System.currentTimeMillis() < until) {
+			Thread.sleep(20);
+		}
+		assertThat(pool.getActiveCount()).as("분석 실행 스레드가 10초 안에 끝나야 한다").isZero();
 	}
 
 	private void awaitFinished(long runId) throws InterruptedException {

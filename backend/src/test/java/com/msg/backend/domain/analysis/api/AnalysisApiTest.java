@@ -13,13 +13,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.msg.backend.domain.analysis.application.AnalysisQueryService;
 import com.msg.backend.domain.analysis.application.AnalysisRunRecovery;
+import com.msg.backend.domain.analysis.application.MasteryHistoryService;
+import com.msg.backend.domain.analysis.dto.AnalysisRunResponse;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
 import com.msg.backend.global.llm.AiCallQuota;
 import com.msg.backend.global.llm.LlmException;
 import com.msg.backend.global.llm.LlmProvider;
 import com.msg.backend.global.llm.LlmRequest;
+import com.msg.backend.global.llm.LlmResponse;
 import com.msg.backend.support.FakeLlmClients;
 import com.msg.backend.support.IntegrationTest;
 import com.msg.backend.support.TestApi;
@@ -29,8 +33,14 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +75,10 @@ class AnalysisApiTest {
 	private Clock clock;
 	@Autowired
 	private AnalysisRunRecovery recovery;
+	@Autowired
+	private AnalysisQueryService queryService;
+	@Autowired
+	private MasteryHistoryService masteryHistoryService;
 
 	private String token;
 	private long courseId;
@@ -366,6 +380,65 @@ class AnalysisApiTest {
 		assertThat(count("concept_mastery")).isZero();
 	}
 
+	@Test
+	void 분석하는_동안_대화를_지우면_결과를_버리고_분석도_남기지_않는다() throws Exception {
+		long conversationId = jdbcTemplate.queryForObject("select id from conversation", Long.class);
+		String answer = answer(concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")));
+		models.get(LlmProvider.GPT).respond(request -> {
+			// 모델이 답하기 전에 사용자가 대화를 지운다 (그 대화를 쓴 분석이 함께 지워진다)
+			try {
+				mockMvc.perform(delete("/api/conversations/" + conversationId)
+								.header(HttpHeaders.AUTHORIZATION, bearer(token)))
+						.andExpect(status().isOk());
+			} catch (Exception e) {
+				throw new IllegalStateException(e);
+			}
+			return new LlmResponse(answer, 100, 50);
+		});
+
+		run(token, courseId).andExpect(status().isAccepted());
+
+		assertThat(count("analysis_run")).isZero();
+		assertThat(count("analysis_model_result")).isZero();
+		assertThat(count("concept_mastery")).isZero();
+	}
+
+	@Test
+	void 분석하는_동안_동의가_꺼지면_결과를_저장하지_않고_실패로_남긴다() throws Exception {
+		String answer = answer(concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")));
+		models.get(LlmProvider.GPT).respond(request -> {
+			// 분석 행은 남아 있는데 동의만 꺼진 경우 (철회 API는 행까지 지우므로 표를 직접 바꾼다)
+			jdbcTemplate.update("update users set ai_analysis_consent = false");
+			return new LlmResponse(answer, 100, 50);
+		});
+
+		run(token, courseId).andExpect(status().isAccepted());
+
+		assertThat(jdbcTemplate.queryForObject("select status from analysis_run", String.class)).isEqualTo("FAILED");
+		assertThat(count("analysis_model_result")).isZero();
+		assertThat(count("concept_mastery")).isZero();
+	}
+
+	@Test
+	void 결과를_저장하다_예상하지_못한_오류가_나면_분석을_실패로_남긴다() throws Exception {
+		String answer = answer(concept("교착 상태", "understood", evidence(m.get(0), "user_explanation")));
+		models.get(LlmProvider.GPT).respond(request -> {
+			// 같은 개념 비교 줄을 미리 넣어 두어 저장이 유일 조건 위반으로 실패하게 한다
+			jdbcTemplate.update("insert into analysis_concept_consensus (run_id, concept_key, concept_name, outcome,"
+					+ " judged_count, agree_count, called_count) select id, '교착 상태', '교착 상태', 'NO_RESULT', 0, 0, 1"
+					+ " from analysis_run where status = 'RUNNING'");
+			return new LlmResponse(answer, 100, 50);
+		});
+
+		run(token, courseId).andExpect(status().isAccepted());
+
+		assertThat(jdbcTemplate.queryForObject("select status from analysis_run", String.class)).isEqualTo("FAILED");
+		assertThat(count("analysis_model_result")).isZero();
+		latest(token, courseId)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.lastAttempt.status").value("failed"));
+	}
+
 	// ---------- 숙련도 기록 (변화 추이) ----------
 
 	@Test
@@ -394,6 +467,40 @@ class AnalysisApiTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.run.concepts[?(@.concept == '교착 상태')].mastery.history[*]", hasSize(2)));
 		assertThat(count("concept_mastery")).isEqualTo(first + 1);
+	}
+
+	@Test
+	void 분석이_끝날_때와_최근_분석_확인이_겹쳐도_숙련도를_한_번만_기록한다() throws Exception {
+		models.get(LlmProvider.GPT).answer(answer(
+				concept("교착 상태", "understood", evidence(m.get(0), "user_explanation"))));
+		long runId = runId(analyzed(token, courseId).andExpect(status().isOk()));
+		Long user = userId("me@example.com");
+		// 기록이 아직 없는 때로 돌려 놓고, 백그라운드 저장과 화면의 runs/latest 확인처럼 여러 곳이 동시에 기록하게 한다
+		jdbcTemplate.update("delete from concept_mastery");
+		AnalysisRunResponse run = queryService.getRun(user, runId);
+		int writers = 6;
+		CountDownLatch ready = new CountDownLatch(writers);
+		CountDownLatch go = new CountDownLatch(1);
+		ExecutorService pool = Executors.newFixedThreadPool(writers);
+		try {
+			List<Future<?>> done = new ArrayList<>();
+			for (int i = 0; i < writers; i++) {
+				done.add(pool.submit(() -> {
+					ready.countDown();
+					go.await();
+					return masteryHistoryService.recordAndAttach(user, run);
+				}));
+			}
+			ready.await();
+			go.countDown();
+			for (Future<?> future : done) {
+				future.get(30, TimeUnit.SECONDS);
+			}
+		} finally {
+			pool.shutdownNow();
+		}
+
+		assertThat(count("concept_mastery")).isEqualTo(3); // 과목 키워드 3개마다 한 줄
 	}
 
 	// ---------- 모델이 모두 실패한 분석·진행 중인 분석 (#209, #214) ----------

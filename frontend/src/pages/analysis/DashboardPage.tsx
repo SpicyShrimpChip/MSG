@@ -205,7 +205,11 @@ function CourseAnalysis({ course }: { course: Course }) {
     onMutate: () => setWaiting(null),
     // 서버는 시작만 알리고 모델은 백그라운드에서 부른다. 진행 중 시도를 넣어 두면 끝날 때까지 최근 분석을 다시 확인한다.
     // 끝나면 서버가 결과(run)나 실패 안내(lastAttempt failed)를 주고, 모두 실패한 분석은 이전 결과를 덮지 않는다
-    onSuccess: (started) => {
+    // 이미 가고 있던 확인 응답(진행 중 시도가 없는 옛 값)이 나중에 와서 덮지 않게 먼저 멈춘다
+    onSuccess: async (started) => {
+      await queryClient.cancelQueries({
+        queryKey: analysisLatestKey(course.id),
+      });
       queryClient.setQueryData<LatestAnalysis>(
         analysisLatestKey(course.id),
         (previous) => withStartedAttempt(previous, started),
