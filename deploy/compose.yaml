@@ -26,6 +26,8 @@ services:
       - "${HTTPS_PORT:-443}:443"
     environment:
       BACKEND_HOST: ${BACKEND_HOST:?BACKEND_HOST를 .env에 넣어 주세요}
+      # Vercel이 /api 요청에 붙이는 비밀 헤더 값. 비어 있으면 헤더 검사가 무의미해지므로 띄우지 않는다
+      ORIGIN_SECRET: ${ORIGIN_SECRET:?ORIGIN_SECRET을 .env에 넣어 주세요}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # 발급받은 인증서. 지우면 다시 발급받는다(발급 횟수 제한이 있으니 지우지 않는다)

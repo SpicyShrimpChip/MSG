@@ -34,22 +34,12 @@ React Router로 화면을 나누기 때문에 `/analysis`처럼 바로 들어오
 
 보안 헤더도 이 파일에 있다(`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` 등). CSP는 `Content-Security-Policy-Report-Only`라 막지는 않고, 새 외부 주소를 쓰면 브라우저 콘솔에 경고만 뜬다(실제로 막으려면 이름에서 `-Report-Only`를 뺀다). 레포에는 GitHub Secret scanning·Push protection·Dependabot 보안 업데이트가 켜져 있어 비밀값이 든 커밋은 푸시 때 막힌다.
 
-**백엔드를 배포한 뒤**: `/api` 요청을 백엔드로 넘기는 규칙을 **맨 앞에** 추가하고, Vercel 환경변수 `VITE_USE_MOCK`을 `false`로 바꾼다. 회원가입 자동 가입 방지를 켜려면 Vercel에 `VITE_TURNSTILE_SITE_KEY`(공개 사이트 키), 백엔드에 `TURNSTILE_SECRET_KEY`(비밀 키)를 **같이** 넣는다. 한쪽만 넣으면 가입이 막히거나(백엔드만) 확인 없이 가입된다(프론트만). 키는 Cloudflare 대시보드 Turnstile에서 운영 도메인으로 만든다. 같은 출처로 요청하므로 로그인 쿠키·CORS 설정이 단순해진다(`frontend/CLAUDE.md` "백엔드 연동").
+**`/api` 넘기기:** `routes`가 `/api/...` 요청을 Vercel 환경변수 `BACKEND_URL`(예: `https://3-25-10-20.sslip.io`)로 넘기면서 `x-origin-secret` 헤더에 환경변수 `ORIGIN_SECRET`을 넣는다(`set`이라 브라우저가 같은 이름의 헤더를 보내도 덮어쓴다). 백엔드 앞의 Caddy는 이 헤더가 맞는 요청만 받는다(아래 "Vercel을 거친 요청만 받기"). 화면 주소는 `rewrites`가 `/api/` 밖만 `index.html`로 돌려준다. 주소가 환경변수라 서버를 옮겨도 `vercel.json`은 고치지 않는다.
 
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://<백엔드 주소>/api/:path*"
-    },
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}
-```
+**백엔드를 배포한 뒤**: Vercel 환경변수 `BACKEND_URL`·`ORIGIN_SECRET`(Sensitive)을 넣고, `VITE_USE_MOCK`을 `false`로 바꾼 뒤 다시 배포한다. 두 값이 없는 배포에서 `/api`를 부르면 백엔드에 닿지 않는다. 회원가입 자동 가입 방지를 켜려면 Vercel에 `VITE_TURNSTILE_SITE_KEY`(공개 사이트 키), 백엔드에 `TURNSTILE_SECRET_KEY`(비밀 키)를 **같이** 넣는다. 한쪽만 넣으면 가입이 막히거나(백엔드만) 확인 없이 가입된다(프론트만). 키는 Cloudflare 대시보드 Turnstile에서 운영 도메인으로 만든다. 같은 출처로 요청하므로 로그인 쿠키·CORS 설정이 단순해진다(`frontend/CLAUDE.md` "백엔드 연동").
 
-- 백엔드 주소는 EC2 탄력적 IP의 sslip.io 주소다(아래 "백엔드 배포" 3단계). 사용자에게는 보이지 않는다.
+- `BACKEND_URL`은 EC2 탄력적 IP의 sslip.io 주소다(아래 "백엔드 배포" 3단계). 사용자에게는 보이지 않는다.
+- 두 환경변수는 Production과 Preview에 같은 값으로 넣는다(PR 미리보기에서도 실제 API를 확인할 수 있게).
 - Vercel은 외부 백엔드의 **첫 응답을 120초까지만** 기다린다. 그래서 AI를 기다리는 요청(퀴즈·자료)의 서버 시간 예산은 100초, 프론트 timeout은 115초다(#197). 학습 분석은 백그라운드에서 돌아 이 한도에 걸리지 않는다. 프록시가 낸 504는 화면이 시간 초과와 같게 다뤄 결과를 다시 확인한다.
 
 # 백엔드 배포 (AWS EC2, 11/23 확정)
@@ -95,13 +85,13 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
 5. **비밀값** (값은 채팅·문서·커밋에 남기지 않는다)
    ```bash
    cp env.example .env && cp backend.env.example backend.env && chmod 600 .env backend.env
-   nano .env          # BACKEND_HOST, DB 비밀번호 3개
+   nano .env          # BACKEND_HOST, ORIGIN_SECRET(openssl rand -hex 32), DB 비밀번호 3개
    nano backend.env   # JWT_SECRET, AI 키·모델, TURNSTILE_SECRET_KEY, REJOIN_HASH_SECRET, KAKAO_*
    ```
 6. **이미지 받을 권한:** CI가 처음 올린 패키지는 비공개다. GitHub 조직 → Packages → `msg-backend` → Package settings → Change visibility → **Public**(공개 레포라 코드와 같은 수준, 이미지에 비밀값 없음). 비공개로 두려면 서버에서 `docker login ghcr.io`(패키지 읽기 권한만 있는 토큰)
-7. **띄우기:** `./deploy.sh` → "백엔드가 응답해요"가 나오면 바깥에서 확인: `curl https://<BACKEND_HOST>/api/notices`
+7. **띄우기:** `./deploy.sh` → "백엔드가 응답해요"가 나오면 바깥에서 확인: `curl https://<BACKEND_HOST>/api/notices`는 **404**(비밀 헤더가 없어서)가 맞고, `curl -H "X-Origin-Secret: <ORIGIN_SECRET>" https://<BACKEND_HOST>/api/notices`는 공지 목록이 온다. 비밀 값을 넣은 명령은 서버 안에서만 친다(`set -a; . ./.env; set +a`로 읽어 `$ORIGIN_SECRET`으로 넣으면 기록에 값이 남지 않는다)
 8. **백업 예약:** `crontab -e`에 `0 4 * * * /home/ubuntu/MSG/deploy/backup.sh >> /home/ubuntu/msg-backup.log 2>&1`
-9. **Vercel 연결:** `frontend/vercel.json`에 위 `/api` rewrite(주소는 3단계)를 맨 앞에 넣는 PR, Vercel 환경변수 `VITE_USE_MOCK=false`·`VITE_TURNSTILE_SITE_KEY`, Cloudflare Turnstile 위젯 호스트에 운영 주소 확인 → 다시 배포
+9. **Vercel 연결:** Vercel 환경변수 `BACKEND_URL=https://<BACKEND_HOST>`, `ORIGIN_SECRET`(서버 `.env`와 같은 값, Sensitive), `VITE_USE_MOCK=false`, `VITE_TURNSTILE_SITE_KEY`, Cloudflare Turnstile 위젯 호스트에 운영 주소 확인 → 다시 배포
 10. 아래 **배포 뒤 점검표**
 
 ## 업데이트와 되돌리기
@@ -117,7 +107,7 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
 - [ ] 자료 업로드 15MB 안팎(Vercel 전달에서 크기 제한이 있는지 문서로 확인하지 못함)
 - [ ] 분석: 세 모델 결과와 걸린 시간(2분 안, 진행 중 표시 뒤 결과), 퀴즈 만들기·주관식 채점
 - [ ] 탈퇴 → 같은 이메일 재가입이 30일 막히는지
-- [ ] `https://<BACKEND_HOST>/swagger-ui/index.html`이 404인지
+- [ ] `https://<BACKEND_HOST>/swagger-ui/index.html`과 비밀 헤더 없는 `https://<BACKEND_HOST>/api/notices`가 404인지
 - [ ] 다음 날 `deploy/backups/`에 백업 파일이 생겼는지
 
 ## 백엔드 환경변수
@@ -126,7 +116,7 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
 
 | 묶음 | 환경변수 (값은 쓰지 않는다) |
 | ---- | --------------------------- |
-| `.env` | `BACKEND_HOST`, `POSTGRES_PASSWORD`(관리자, 백업·복원용), `APP_DB_PASSWORD`(앱 계정), `MIGRATION_DB_PASSWORD`(테이블 변경 계정). 두 계정 비밀번호는 처음 띄울 때 DB에 그대로 만들어진다 |
+| `.env` | `BACKEND_HOST`, `ORIGIN_SECRET`(Vercel 환경변수와 같은 값), `POSTGRES_PASSWORD`(관리자, 백업·복원용), `APP_DB_PASSWORD`(앱 계정), `MIGRATION_DB_PASSWORD`(테이블 변경 계정). 두 계정 비밀번호는 처음 띄울 때 DB에 그대로 만들어진다 |
 | 보안 | `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`(Vercel 주소) |
 | AI | `OPENAI_API_KEY`·`OPENAI_MODEL`, `ANTHROPIC_API_KEY`·`ANTHROPIC_MODEL`, `GEMINI_API_KEY`·`GEMINI_MODEL` (키나 모델 이름이 없으면 그 모델은 "미설정"), `AI_DAILY_CALL_LIMIT` (서비스 전체 하루 모델 호출 상한, 기본 500, 0이면 상한 없음. 제공사 콘솔 지출 한도와 함께 정한다), `AI_USER_DAILY_CALL_LIMIT` (사용자 한 명의 하루 모델 호출 몫, 분석·퀴즈·채점·개념 설명 합계, 기본 40, 0이면 없음. 계정 몇 개로 전체 상한을 다 쓰지 못하게 전체보다 훨씬 작게 둔다) |
 | 가입 | `TURNSTILE_SECRET_KEY` (Cloudflare Turnstile 비밀 키. **운영 프로필은 필수**라 비어 있으면 백엔드가 뜨지 않는다. 프론트 `VITE_TURNSTILE_SITE_KEY`와 같이 켠다). 같은 IP의 가입 시도는 1시간 10번까지다(`app.auth.signup-attempt`, 이메일·카카오 가입 합계. 접속 IP가 정확해야 하므로 아래 점검표의 접속 IP 확인을 같이 본다) |
@@ -143,6 +133,14 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
 ## 실제 접속 IP
 
 요청은 브라우저 → Vercel → Caddy → 백엔드로 온다. Vercel이 `X-Forwarded-For`에 브라우저 IP를 넣어 보내고, Caddy가 그 첫 값 하나만 `X-Forwarded-For`로 넘기며(`Caddyfile`의 `trusted_proxies`·`header_up`), 백엔드는 `server.forward-headers-strategy: native`로 도커 사설망에서 온 이 값을 `getRemoteAddr()`로 쓴다. 이 설정이 없으면 모든 사용자가 Caddy의 IP로 보여 로그인 시도 제한(같은 IP 50번)이 전체에 같이 걸린다.
+
+## Vercel을 거친 요청만 받기
+
+EC2 주소(sslip.io)는 숨긴 주소가 아니라 누구나 바로 요청할 수 있다. Caddy는 `X-Forwarded-For`를 믿으므로, 바로 보낸 요청이 이 값을 꾸미면 IP 기준 로그인·가입 시도 제한을 매번 새로 시작할 수 있다. 그래서 Vercel이 붙인 비밀 헤더(`X-Origin-Secret`)가 `ORIGIN_SECRET`과 같은 `/api` 요청만 백엔드로 넘기고 나머지는 404로 돌려보낸다(`Caddyfile`의 `@fromVercel`). 비밀 값은 백엔드로 넘기지 않는다.
+
+- 값은 `openssl rand -hex 32`로 만들어 서버 `.env`와 Vercel 환경변수(Production·Preview, Sensitive)에 같게 넣는다. 서버 `.env`에 없으면 `docker compose`가 띄우지 않는다.
+- 값을 바꿀 때는 Vercel 값을 먼저 바꿔 다시 배포하고 서버 `.env`를 바꿔 `./deploy.sh`. 그 사이 몇십 초는 `/api`가 404다.
+- `deploy.sh`의 응답 확인은 도커 안에서 백엔드를 바로 부르므로 이 헤더와 상관없다.
 
 ## 백업과 복원
 
@@ -162,9 +160,9 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
 EC2는 계정 사이에 그대로 넘길 수 없어서, 새 서버를 띄우고 데이터를 옮긴다.
 
 1. 옛 서버에서 `./backup.sh`, 백업 두 파일을 새 서버로 복사(`scp`, 내 PC를 거쳐도 된다. 옮긴 뒤 PC의 사본은 지운다)
-2. 새 서버에서 "처음 띄우기" 1~6단계. **`.env`·`backend.env`의 값은 옛 서버와 같게**(특히 `JWT_SECRET`이 바뀌면 모두 로그아웃되고, `REJOIN_HASH_SECRET`이 바뀌면 재가입 제한 대조가 깨진다)
+2. 새 서버에서 "처음 띄우기" 1~6단계. **`.env`·`backend.env`의 값은 옛 서버와 같게**(`ORIGIN_SECRET`은 Vercel 값과 같아야 하고, 특히 `JWT_SECRET`이 바뀌면 모두 로그아웃되고, `REJOIN_HASH_SECRET`이 바뀌면 재가입 제한 대조가 깨진다)
 3. `docker compose up -d db` → 위 **복원** → `./deploy.sh`
-4. 새 탄력적 IP라면 `vercel.json`의 rewrite 주소를 바꾸는 PR. 같은 리전이면 탄력적 IP를 계정 사이에 넘길 수도 있다(주소 유지)
+4. 새 탄력적 IP라면 Vercel 환경변수 `BACKEND_URL`을 바꾸고 다시 배포(코드는 고치지 않는다). 같은 리전이면 탄력적 IP를 계정 사이에 넘길 수도 있다(주소 유지)
 5. 리전·국가가 바뀌면 처리방침 7·8번을 같은 PR에서 고친다
 6. 옛 서버의 인스턴스·탄력적 IP·볼륨·스냅샷 삭제
 

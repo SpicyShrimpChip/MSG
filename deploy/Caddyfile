@@ -1,8 +1,10 @@
 # 백엔드 앞단. BACKEND_HOST(예: 3-25-10-20.sslip.io)로 HTTPS 인증서를 자동으로 받고 /api만 백엔드로 넘긴다.
-# 요청은 브라우저 → Vercel(/api rewrite) → 여기 → 백엔드 순서로 온다.
+# 요청은 브라우저 → Vercel(/api 넘기기) → 여기 → 백엔드 순서로 온다.
+# Vercel을 거친 요청만 받는다: Vercel이 붙인 X-Origin-Secret이 ORIGIN_SECRET과 같을 때만 넘긴다. docs/deploy.md "Vercel을 거친 요청만 받기"
 {
 	servers {
 		# Vercel이 붙여 보낸 X-Forwarded-For의 첫 값(브라우저의 IP)을 접속 IP로 본다. docs/deploy.md "실제 접속 IP"
+		# 아래 비밀 헤더 검사로 Vercel이 보낸 요청만 백엔드에 닿으므로, 바깥에서 이 헤더를 꾸며 보내도 백엔드까지 가지 않는다
 		trusted_proxies static 0.0.0.0/0 ::/0
 		client_ip_headers X-Forwarded-For
 	}
@@ -14,14 +16,21 @@
 		max_size 25MB
 	}
 
-	handle /api/* {
+	@fromVercel {
+		path /api/*
+		header X-Origin-Secret {$ORIGIN_SECRET}
+	}
+
+	handle @fromVercel {
 		reverse_proxy backend:8080 {
 			# 백엔드(server.forward-headers-strategy: native)가 이 값 하나를 접속 IP로 쓴다
 			header_up X-Forwarded-For {client_ip}
+			# 비밀 값은 백엔드로 넘기지 않는다
+			header_up -X-Origin-Secret
 		}
 	}
 
-	# API 문서(/swagger-ui 등)를 포함해 /api 밖은 열지 않는다
+	# 비밀 헤더가 없거나 다른 요청, API 문서(/swagger-ui 등)를 포함한 /api 밖은 열지 않는다
 	handle {
 		respond 404
 	}
