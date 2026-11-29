@@ -153,3 +153,17 @@
 - 원인: 에이전트·스킬 목록은 열린 세션에 바로 반영되지 않고 늦게 다시 읽힌다. `disable-model-invocation: true` 스킬(`pre-merge-check`)은 원래 모델 목록에 뜨지 않는다(사용자가 `/이름`으로만 부른다).
 - 해결: 만든 직후에는 frontmatter 형식만 확인하고, 목록에 뜬 뒤 실제로 불러 확인했다.
 - 다음에는: "not found"가 나도 정의 파일을 고치기 전에 잠시 뒤 다시 부르거나 새 세션에서 확인한다. 훅은 스크립트에 예시 JSON을 넣어 먼저 돌려 본 뒤 실제 편집으로 확인한다.
+
+## 서버 `.env`를 바꿨는데 `docker compose up -d`가 컨테이너를 다시 만들지 않는다 (2026-11-29, docs/production-branch)
+
+- 상황: 운영 서버에서 `ORIGIN_SECRET`을 새 값으로 바꾸고 `docker compose up -d caddy`를 했는데 `Recreated`가 아니라 `Running`으로 끝났다. Caddy는 옛 값을 계속 썼다.
+- 원인: 앞서 확인용으로 `set -a; . ./.env; set +a`를 쳐서 옛 값이 쉘 환경변수로 남아 있었다. compose는 `.env` 파일보다 쉘 환경변수를 먼저 쓰므로 바뀐 게 없다고 봤다.
+- 해결: `unset`으로 그 변수들을 지우고 다시 `docker compose up -d caddy`(`Started`). 문서의 확인 명령은 괄호(서브쉘) 안에서만 `.env`를 읽게 고쳤다(`docs/deploy.md`).
+- 다음에는: `.env` 값을 쓰는 명령은 `( set -a; . ./.env; … )`처럼 괄호로 감싼다. `.env`를 바꾼 뒤 `up -d`가 `Running`만 보이면 쉘에 같은 이름의 변수가 있는지(`env | grep 이름`, 값은 붙여 넣지 않기)부터 본다.
+
+## Windows에서 SSH 키 권한을 좁혔더니 내 계정도 키를 못 읽는다: 컴퓨터 이름과 사용자 이름이 같았다 (2026-11-29, docs/production-branch)
+
+- 상황: EC2 접속용 `.pem`에 `icacls … /inheritance:r /grant:r "$($env:USERNAME):(R)"`를 했더니 `ssh`가 `Load key …: Permission denied`로 키를 읽지 못했다. 관리자 PowerShell에서도 `icacls /setowner`가 거부됐다.
+- 원인: 컴퓨터 이름과 사용자 이름이 같아서(`이름\이름`) 사용자 이름만 적은 권한이 사용자가 아니라 컴퓨터 계정(`이름\`)에 들어갔다. 상속을 끊어 내 계정의 권한이 모두 사라졌다.
+- 해결: 관리자 PowerShell에서 `takeown /f <키>` → `icacls <키> /inheritance:r /grant:r "$(whoami):F"` → 잘못 들어간 항목은 `ssh` 오류 메시지의 SID로 `icacls <키> /remove "*<SID>"`. 결과가 `whoami` 한 줄만 남은 뒤 접속됐다.
+- 다음에는: Windows 권한은 `$env:USERNAME` 대신 `$(whoami)`(컴퓨터\사용자)로 준다. 바꾼 뒤 `icacls <키>`로 남은 항목이 내 계정 하나인지 보고 접속한다.

@@ -37,7 +37,7 @@ services:
       - backend
 
   backend:
-    # main에 머지되면 CI가 올리는 이미지(.github/workflows/backend-ci.yml). 로컬에서 만든 이미지로 시험할 때는 .env에서 바꾼다
+    # main에 머지되면 CI가 올리는 이미지(.github/workflows/backend-ci.yml). 운영은 .env의 BACKEND_IMAGE로 sha 태그를 고정한다(docs/deploy.md "운영에 내보내기")
     image: ${BACKEND_IMAGE:-ghcr.io/spicyshrimpchip/msg-backend:latest}
     logging: *default-logging
     restart: unless-stopped
