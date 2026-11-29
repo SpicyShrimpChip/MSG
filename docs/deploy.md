@@ -1,12 +1,13 @@
 # 프론트 배포 (Vercel)
 
-프론트(`frontend/`)는 Vercel에 올려 링크로 바로 볼 수 있게 한다. 백엔드가 아직 배포되지 않아 **목업 모드**로 올린다(로그인·서버 없이 모든 화면이 뜬다). 링크가 공개되어도 화면에 나오는 것은 `src/mocks/`의 예시 데이터뿐이다.
+프론트(`frontend/`)는 Vercel에 올리고, `/api` 요청은 Vercel이 EC2의 백엔드로 넘긴다(아래 "백엔드 배포"). 실제 서버 모드라 가입·로그인하면 내 데이터를 쓰고, 로그인하지 않으면 체험 모드로 예시 데이터(`src/mocks/`)를 볼 수 있다.
 
 ## 지금 연결 상태
 
-- 운영 주소: https://lms-seven-tawny.vercel.app/ (목업 모드)
-- GitHub `SpicyShrimpChip/MSG`의 `main`에 연결되어 있다. main에 머지되면 운영 주소가 자동으로 새로 배포되고, PR마다 미리보기 주소가 달린다(PR 화면에 Vercel 봇이 링크를 단다)
-- 목업의 퀴즈 결과·자료 목록 변경은 보는 사람 브라우저(localStorage)에만 남는다. 다른 사람이 링크로 들어오면 처음 상태부터 보인다
+- 운영 주소: https://lms-seven-tawny.vercel.app/ (실제 서버 모드)
+- 운영 주소는 **`production` 브랜치**를 배포한다(Settings → Environments → Production → Branch Tracking). main 머지와 PR은 미리보기 주소만 만든다(PR 화면에 Vercel 봇이 링크를 단다). 운영에 반영하는 법은 아래 "운영에 내보내기"
+- 미리보기도 같은 운영 백엔드(운영 DB)에 붙는다. 미리보기에서는 테스트 계정으로만 확인한다
+- 체험 모드의 퀴즈 결과·자료 목록 변경은 보는 사람 브라우저(localStorage)에만 남는다
 - **주의:** 무료 플랜은 조직의 비공개 레포를 배포하지 못한다. 레포를 다시 비공개로 바꾸면 자동 배포가 멈춘다
 - 서비스 이름이 정해지면: 프로젝트 이름은 Settings → General에서 바꾸고, 주소는 자동으로 바뀌지 않으므로 Settings → Domains에서 `<새 이름>.vercel.app`을 추가한다
 
@@ -20,10 +21,10 @@
 | Build Command              | `npm run build`                                                      |
 | Output Directory           | `dist`                                                               |
 | Node.js Version (Settings) | 24.x (CI와 같게)                                                     |
-| 환경변수 `VITE_USE_MOCK`   | `true` (Production·Preview 모두)                                     |
+| 환경변수 `VITE_USE_MOCK`   | `false` (Production·Preview 모두)                                    |
 | 환경변수 `HUSKY`           | `0` (설치할 때 커밋 훅을 설치하지 않게. 배포 서버에는 `.git`이 없다) |
 
-- `.env.development`는 개발 서버에서만 읽힌다. 배포 빌드에는 쓰이지 않으므로 `VITE_USE_MOCK`은 Vercel 환경변수로 꼭 넣는다. 빠지면 화면이 `/api`를 실제로 부르고, 아직 백엔드가 없어 오류가 난다.
+- `.env.development`는 개발 서버에서만 읽힌다. 배포 빌드에는 쓰이지 않으므로 `VITE_USE_MOCK`은 Vercel 환경변수로 정한다. `true`면 서버를 부르지 않는 목업 모드로 빌드된다. `/api` 넘기기에 쓰는 `BACKEND_URL`·`ORIGIN_SECRET`은 아래 `vercel.json` 절.
 - 비밀값(API 키 등)은 프론트 환경변수에 넣지 않는다. `VITE_`로 시작하는 값은 빌드 결과에 그대로 들어가 누구나 볼 수 있다.
 
 ## `frontend/vercel.json`
@@ -89,15 +90,22 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
    nano backend.env   # JWT_SECRET, AI 키·모델, TURNSTILE_SECRET_KEY, REJOIN_HASH_SECRET, KAKAO_*
    ```
 6. **이미지 받을 권한:** CI가 처음 올린 패키지는 비공개다. GitHub 조직 → Packages → `msg-backend` → Package settings → Change visibility → **Public**(공개 레포라 코드와 같은 수준, 이미지에 비밀값 없음). 비공개로 두려면 서버에서 `docker login ghcr.io`(패키지 읽기 권한만 있는 토큰)
-7. **띄우기:** `./deploy.sh` → "백엔드가 응답해요"가 나오면 바깥에서 확인: `curl https://<BACKEND_HOST>/api/notices`는 **404**(비밀 헤더가 없어서)가 맞고, `curl -H "X-Origin-Secret: <ORIGIN_SECRET>" https://<BACKEND_HOST>/api/notices`는 공지 목록이 온다. 비밀 값을 넣은 명령은 서버 안에서만 친다(`set -a; . ./.env; set +a`로 읽어 `$ORIGIN_SECRET`으로 넣으면 기록에 값이 남지 않는다)
-8. **백업 예약:** `crontab -e`에 `0 4 * * * /home/ubuntu/MSG/deploy/backup.sh >> /home/ubuntu/msg-backup.log 2>&1`
+7. **띄우기:** `./deploy.sh` → "백엔드가 응답해요"가 나오면 바깥에서 확인: `curl https://<BACKEND_HOST>/api/notices`는 **404**(비밀 헤더가 없어서)가 맞고, `curl -H "X-Origin-Secret: <ORIGIN_SECRET>" https://<BACKEND_HOST>/api/notices`는 공지 목록이 온다. 비밀 값을 넣은 명령은 서버 안에서만 치고, 값은 괄호 안에서만 읽는다: `( set -a; . ./.env; curl -s -H "X-Origin-Secret: $ORIGIN_SECRET" https://$BACKEND_HOST/api/notices )`. 괄호 없이 `.env`를 읽으면 값이 쉘에 남아, 나중에 `.env`를 바꿔도 `docker compose`가 쉘에 남은 옛 값을 쓴다(컨테이너가 다시 만들어지지 않는다)
+8. **백업 예약:** `crontab -e`에 `0 19 * * * /home/ubuntu/MSG/deploy/backup.sh >> /home/ubuntu/msg-backup.log 2>&1`(서버 시계는 UTC라 19시 = 한국 새벽 4시). 디스크 스냅샷은 아래 "백업과 복원"
 9. **Vercel 연결:** Vercel 환경변수 `BACKEND_URL=https://<BACKEND_HOST>`, `ORIGIN_SECRET`(서버 `.env`와 같은 값, Sensitive), `VITE_USE_MOCK=false`, `VITE_TURNSTILE_SITE_KEY`, Cloudflare Turnstile 위젯 호스트에 운영 주소 확인 → 다시 배포
 10. 아래 **배포 뒤 점검표**
 
-## 업데이트와 되돌리기
+## 운영에 내보내기
 
-- 백엔드 변경이 main에 머지되고 CI가 끝나면 서버에서 `cd ~/MSG && git pull && cd deploy && ./deploy.sh`. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
-- 새 이미지에 문제가 있으면 `.env`에 `BACKEND_IMAGE=ghcr.io/spicyshrimpchip/msg-backend:sha-<이전 커밋 7자리>`를 넣고 `./deploy.sh`. 고친 뒤 그 줄을 지운다. **DB 마이그레이션이 들어간 변경은 이미지만 되돌리면 안 맞을 수 있다**(백업에서 복원).
+main 머지는 운영을 바꾸지 않는다. 사람이 정한 때에 아래 순서로 내보낸다(내보내기 전 `/pre-merge-check release`). 테스트·제출 기간에는 정한 시간에 하루 한 번 정도로 묶는다.
+
+1. **백엔드(백엔드 변경이 있을 때 먼저):** 서버 `.env`의 `BACKEND_IMAGE=ghcr.io/spicyshrimpchip/msg-backend:sha-<7자리>`를 main의 마지막 백엔드 변경 커밋으로 바꾼다(`git log -1 --format=%h origin/main -- backend`, CI가 이미지를 다 올린 뒤). 서버에서 `cd ~/MSG && git pull && cd deploy && ./deploy.sh`. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다. 서버 레포는 `production` 브랜치를 받아 둔다(배포 파일도 운영과 같은 버전으로).
+2. **프론트:** `git fetch && git push origin origin/main:production`. 빨리 감기만 되고, 보호 규칙("production protection")이 강제 푸시와 삭제를 막는다. Vercel이 production을 다시 배포한다.
+
+## 되돌리기
+
+- **프론트:** Vercel Deployments에서 이전 Production 배포의 ⋯ → Instant Rollback. 고친 커밋을 main에 머지한 뒤 다시 내보낸다(production은 되감을 수 없다).
+- **백엔드:** `.env`의 `BACKEND_IMAGE`를 이전 sha 태그로 바꾸고 `./deploy.sh`. **DB 마이그레이션이 들어간 변경은 이미지만 되돌리면 안 맞을 수 있다**(백업에서 복원).
 - 로그는 `docker compose logs --tail=100 backend`(caddy·db도 같다)로 본다. 컨테이너 로그는 서비스마다 10MB 파일 3개(최대 30MB)까지만 남고 오래된 것부터 지워진다(`compose.yaml`의 `x-logging`). 백엔드는 파일 로그를 따로 쓰지 않고 이 로그에만 남긴다.
 
 ## 배포 뒤 점검표
@@ -145,7 +153,7 @@ EC2 주소(sslip.io)는 숨긴 주소가 아니라 누구나 바로 요청할 �
 ## 백업과 복원
 
 - `deploy/backup.sh`가 매일 DB(`pg_dump` custom 형식)와 업로드 파일(tar)을 `deploy/backups/`에 남기고 **7일 지난 것은 지운다.** 백업에도 개인정보가 있으므로 서버 밖으로 옮기지 않는다. 탈퇴한 사용자의 정보도 백업에서 7일 안에 지워진다(처리방침 5번).
-- 서버(디스크)가 통째로 망가지면 백업도 같이 잃는다. 시연 직전 등 중요한 시점에는 EBS 스냅샷을 수동으로 하나 만든다(콘솔 → EC2 → 볼륨 → 스냅샷 생성).
+- 서버(디스크)가 통째로 망가지면 위 백업도 같이 잃는다. 그래서 디스크 스냅샷을 **12시간마다 자동으로**(한국 새벽 4시·오후 4시) 찍어 서버 밖에 7일 보관한다(EC2 → 수명 주기 관리자, 대상 태그 `Name=msg-backend`). 디스크가 암호화되어 있어 스냅샷도 암호화된다. 잃을 수 있는 데이터는 최대 12시간치다. 시연 직전 등 중요한 시점에는 하나를 수동으로 더 만든다(콘솔 → EC2 → 볼륨 → 스냅샷 생성).
 - **복원** (같은 서버나 새 서버, 백엔드를 멈춘 상태에서):
   ```bash
   cd ~/MSG/deploy
