@@ -12,5 +12,6 @@ public class FixtureAccount {
 	@Id
 	private Long id;
 
+	@SuppressWarnings("unused") // 엔티티를 응답으로 돌려주는 컨트롤러를 막는 규칙의 시험용이라 값은 쓰지 않는다
 	private String passwordHash;
 }

@@ -1,6 +1,5 @@
 package com.msg.backend.domain.material.dto;
 
-import com.msg.backend.domain.material.dto.ConceptStudyNoteResponse;
 import com.msg.backend.domain.material.entity.MaterialConcept;
 import io.swagger.v3.oas.annotations.media.Schema;
 
