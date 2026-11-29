@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>MSG 로고 밝은 바탕용</title>
+  <defs><mask id="msg-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><path d="M307.9 331.8A98.7 98.7 0 1 1 456 246.3A197.4 197.4 0 0 1 279.2 442.6A217.1 217.1 0 0 0 307.9 331.8Z" fill="#000" stroke="#000" stroke-width="28.6" stroke-linejoin="round"/></mask></defs>
+  <path d="M120.9 304.2A129.9 129.9 0 1 1 315.7 191.8A259.7 259.7 0 0 1 83.2 450.1A285.7 285.7 0 0 0 120.9 304.2Z" mask="url(#msg-gap)" fill="#1c1b19"/>
+  <path d="M307.9 331.8A98.7 98.7 0 1 1 456 246.3A197.4 197.4 0 0 1 279.2 442.6A217.1 217.1 0 0 0 307.9 331.8Z" fill="#0f4c81"/>
+</svg>

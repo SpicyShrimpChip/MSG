@@ -27,6 +27,9 @@
   --color-heading: #1c1b19;
   --color-heading-soft: #3a3733;
 
+  /* 로고의 작은 따옴표(팬톤 클래식 블루 근사값, 바탕 대비 8.3:1). 로고에만 쓴다. 큰 따옴표는 heading */
+  --color-logo: #0f4c81;
+
   /* 잉크 파랑: 버튼·링크·선택 표시·점수 막대·핵심 숫자 (흰 글자 10.1:1, 바탕 위 글자 9.4:1) */
   --color-primary: #23407a;
   --color-primary-hover: #1a3163;
@@ -92,6 +95,9 @@
   --color-heading: #efebe4;
   /* 섹션 제목: 링크(primary)처럼 보이지 않는 밝은 회색 */
   --color-heading-soft: #d9d4cb;
+
+  /* 로고 작은 따옴표: 어두운 바탕 대비 5.6:1 */
+  --color-logo: #5b93c9;
 
   /* 어두운 바탕에서는 버튼을 밝은 잉크 파랑으로, 버튼 글자를 어둡게 바꾼다 */
   --color-primary: #a9bfee;

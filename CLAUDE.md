@@ -17,7 +17,7 @@
 ```
 frontend/   React 19 + TypeScript + Vite → frontend/CLAUDE.md, 자세한 흐름 docs/frontend-guide.md
 backend/    Spring Boot + Java 17 + Gradle → backend/CLAUDE.md, 자세한 흐름 docs/backend-guide.md
-docs/       인수인계, 요구사항, API 명세, 설치(setup.md), 배포(deploy.md), 개발 교훈 위키(docs/wiki/)
+docs/       인수인계, 요구사항, API 명세, 설치(setup.md), 배포(deploy.md), 로고 원본(docs/brand/), 개발 교훈 위키(docs/wiki/)
 .github/    워크플로는 여기에만 둔다 (frontend-ci.yml, backend-ci.yml, paths 필터 사용)
 ```
 
