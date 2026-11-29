@@ -31,9 +31,11 @@ RUN groupadd --system app && useradd --system --gid app --home-dir /app app \
     && mkdir -p /data/uploads && chown app:app /data/uploads
 USER app
 
+# 시간대는 한국으로 둔다. 응답의 시각(LocalDateTime)은 시간대 표시 없이 나가고 화면이 한국 시각으로 읽는데,
+# 서버(컨테이너) 기본값 UTC로 두면 화면에 9시간 이른 시각이 보인다. JVM 옵션이라 OS 시간대 파일이 없어도 된다
 ENV SPRING_PROFILES_ACTIVE=prod \
     STORAGE_LOCAL_ROOT=/data/uploads \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -Duser.timezone=Asia/Seoul"
 
 # 업로드 원본은 다시 배포해도 남도록 볼륨으로 연결한다
 VOLUME ["/data/uploads"]

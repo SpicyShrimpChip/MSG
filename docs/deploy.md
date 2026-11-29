@@ -133,6 +133,8 @@ git fetch && git push origin origin/main:production
 
 `deploy/backend.env`(백엔드만 읽음)와 `deploy/.env`(compose가 읽음)에 넣는다. DB 접속 주소·계정 이름은 `compose.yaml`이 넣어 준다.
 
+시간대는 환경변수로 넣지 않는다. 백엔드 이미지가 JVM 시간대를 `Asia/Seoul`로 정해 둔다(`backend/Dockerfile`의 `-Duser.timezone`). 응답 시각은 시간대 표시 없이 나가서, 빼면 화면에 9시간 이른 시각이 보인다. 서버 OS 시계(cron)는 그대로 UTC다.
+
 | 묶음 | 환경변수 (값은 쓰지 않는다) |
 | ---- | --------------------------- |
 | `.env` | `BACKEND_HOST`, `ORIGIN_SECRET`(Vercel 환경변수와 같은 값), `POSTGRES_PASSWORD`(관리자, 백업·복원용), `APP_DB_PASSWORD`(앱 계정), `MIGRATION_DB_PASSWORD`(테이블 변경 계정). 두 계정 비밀번호는 처음 띄울 때 DB에 그대로 만들어진다 |
