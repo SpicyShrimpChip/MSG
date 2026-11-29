@@ -12,7 +12,7 @@ import java.util.function.Function;
  * 테스트 전용 가짜 모델. 정해 둔 답을 돌려주고 받은 요청을 기록한다. 서비스 코드(src/main)에는 없다.
  * 기본은 미설정(configured=false)이라 테스트가 직접 켠다.
  */
-public class FakeLlmClient implements LlmClient {
+public final class FakeLlmClient implements LlmClient {
 
 	private final LlmProvider provider;
 	private final List<LlmRequest> requests = new CopyOnWriteArrayList<>();
