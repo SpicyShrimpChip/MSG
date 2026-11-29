@@ -248,7 +248,12 @@ function CourseAnalysis({ course }: { course: Course }) {
   }
   const endBeam = useCallback(() => setBeamRunId(null), []);
 
+  // configured는 키와 모델 이름이 있다는 뜻일 뿐, 키가 맞는지는 실제로 불러 봐야 안다.
+  // 그래서 "연결됨"이라 하지 않고, 지난 분석에서 판단한 모델 수가 더 적으면 함께 알린다
   const configured = providers.filter((item) => item.configured).length;
+  const judged = run
+    ? run.models.filter((model) => model.status === 'succeeded').length
+    : null;
   const blockedReason =
     course.keywords.length === 0
       ? '이 과목에 키워드가 없어요. 내 과목에서 키워드를 넣으면 그 개념별로 분석해요.'
@@ -260,7 +265,10 @@ function CourseAnalysis({ course }: { course: Course }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-body text-ink-soft">
-          모델 {providers.length}개 중 {configured}개 연결됨
+          모델 {providers.length}개 중 {configured}개 설정됨
+          {judged !== null && judged < configured && (
+            <> · 지난 분석에서는 {judged}개만 판단했어요</>
+          )}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {run && (
@@ -334,12 +342,15 @@ function CourseAnalysis({ course }: { course: Course }) {
           onHighlightDone={endBeam}
         />
       ) : (
-        <EmptyState
-          icon={<ChartColumn size={24} aria-hidden="true" />}
-          title="아직 이 과목을 분석하지 않았어요"
-          description="공부한 대화를 가져온 뒤 분석하기를 누르면, 여러 AI 모델이 따로 읽고 개념마다 판단을 비교해 보여 드려요."
-          action={{ label: '대화 가져오기', to: '/analysis/import' }}
-        />
+        // 첫 분석이 도는 동안에는 위의 기다림 안내만 두고 "아직 분석하지 않았어요"를 함께 보이지 않는다
+        !analyzing && (
+          <EmptyState
+            icon={<ChartColumn size={24} aria-hidden="true" />}
+            title="아직 이 과목을 분석하지 않았어요"
+            description="공부한 대화를 가져온 뒤 분석하기를 누르면, 여러 AI 모델이 따로 읽고 개념마다 판단을 비교해 보여 드려요."
+            action={{ label: '대화 가져오기', to: '/analysis/import' }}
+          />
+        )
       )}
     </div>
   );
