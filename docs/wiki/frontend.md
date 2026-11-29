@@ -197,3 +197,10 @@
 - 원인: tailwind-merge는 글자 크기(`text-body`, Tailwind 4에서 줄 높이도 정함)가 뒤에 오면 앞의 `leading-*`를 겹치는 클래스로 보고 지운다. 템플릿 문자열은 둘 다 남겼다.
 - 해결: `cn(FIELD_CLASS, '... leading-relaxed')`처럼 순서를 바꿨다(뒤에 오는 `leading-*`는 글자 크기를 지우지 않는다). 분기마다 옛 문자열과 `cn()` 결과의 클래스 집합을 node 스크립트로 비교했다.
 - 다음에는: 템플릿 문자열을 `cn()`으로 옮길 때는 결과 클래스가 같은지 분기마다 비교한다. 특히 글자 크기 클래스가 든 상수(`FIELD_CLASS`)를 뒤에 붙이는 곳.
+
+## CSP를 강제로 바꾸면 다크 모드 스크립트와 대화 가져오기(WASM)가 막힌다 (2026-11-30, chore/csp-enforce)
+
+- 상황: Report-Only CSP를 강제로 바꾸기 전에 운영 콘솔을 보니 인라인 스크립트 위반이 계속 찍혀 있었고, dist를 강제 CSP 헤더로 띄워 체험 모드에서 대화 파일을 넣자 "파일을 끝까지 읽지 못했어요"가 떴다.
+- 원인: `index.html` 다크 모드 스크립트를 고칠 때 `vercel.json`의 sha256 해시를 안 바꿨다. 러스트 WASM은 `script-src`에 `'wasm-unsafe-eval'`이 있어야 돈다(Worker 안에서 막혀 문서 콘솔·`securitypolicyviolation`에는 안 보였다).
+- 해결: 해시를 지금 내용으로 고치고 `'wasm-unsafe-eval'`을 더했다. CI `npm run check:csp`가 해시 어긋남을 잡는다.
+- 다음에는: CSP를 바꿀 때는 콘솔만 보지 말고 강제 헤더로 띄운 빌드에서 대화 가져오기(읽기·가리기)까지 직접 돌려 본다. zod의 `Function("")` 확인 위반 하나는 무해하다.

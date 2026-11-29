@@ -48,6 +48,10 @@ jobs:
       - name: WASM 빌드 결과 확인
         run: npm run check:wasm
 
+      # index.html 인라인 스크립트를 고치고 vercel.json CSP 해시를 안 고쳤는지 (어긋나면 운영에서 그 스크립트가 막힌다)
+      - name: CSP 해시 확인
+        run: npm run check:csp
+
       - name: 테스트
         run: npm test
 

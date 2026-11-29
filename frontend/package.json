@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "build:wasm": "node scripts/build-wasm.mjs",
     "check:wasm": "node scripts/check-wasm.mjs",
+    "check:csp": "node scripts/check-csp.mjs",
     "prepare": "cd .. && husky frontend/.husky"
   },
   "dependencies": {

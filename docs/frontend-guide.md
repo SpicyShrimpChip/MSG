@@ -137,4 +137,5 @@ Tailwind 4 `@theme`에 아래 이름으로 등록한다(`src/index.css`, 기본 
 - **ESLint 예외:** 파일 예외는 `files` 객체로 해당 항목만 빼고(같은 규칙을 덮어쓰면 옵션이 합쳐지지 않으니 남길 항목을 다시 넘긴다), 한 줄 예외는 `// eslint-disable-next-line <규칙> -- 이유`.
 - **클래스 순서:** `prettier-plugin-tailwindcss`가 `className`·`cn()` 안을 정렬한다. `TONE_CLASS` 같은 상수 문자열은 정렬하지 않는다.
 - **요청 경로:** 개발은 Vite 프록시가 `/api`를 `localhost:8080`으로, 배포는 Vercel rewrite가 백엔드로 넘긴다.
-- **러스트 WASM 빌드:** `npm run build:wasm`에는 rustup `wasm32-unknown-unknown` 대상과 `wasm-pack`이 필요하다. CI `npm run check:wasm`은 소스 해시(`SOURCE_HASH`)로 빌드 결과 커밋을 빠뜨렸는지 잡는다.
+- **러스트 WASM 빌드:** `npm run build:wasm`에는 rustup `wasm32-unknown-unknown` 대상과 `wasm-pack`이 필요하다. CI `npm run check:wasm`은 소스 해시(`SOURCE_HASH`)로 빌드 결과 커밋을 빠뜨렸는지 잡는다. 운영 CSP는 WASM 때문에 `'wasm-unsafe-eval'`을 허용한다(`docs/deploy.md`).
+- **`index.html` 인라인 스크립트:** 운영 CSP가 sha256 해시로만 허용한다. 고치면 `frontend/vercel.json`의 해시도 바꾼다(CI `npm run check:csp`가 잡고 새 해시를 알려 준다).
