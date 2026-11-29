@@ -84,7 +84,7 @@ flowchart LR
   D -. "퀴즈 결과 다시 반영" .-> M
 
   classDef browser fill:#f4f7fd,stroke:#5f6b80,stroke-width:1.5px,color:#0f1b33
-  classDef code fill:#eef3ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f1b33
+  classDef code fill:#e9edf5,stroke:#23407a,stroke-width:1.5px,color:#0f1b33
   classDef ai fill:#f8f5ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f1b33
 ```
 
@@ -152,7 +152,7 @@ flowchart LR
   B -- "고른 대화만" --> V --> E -- "같은 요청을 따로" --> G
 
   classDef browser fill:#f4f7fd,stroke:#5f6b80,stroke-width:1.5px,color:#0f1b33
-  classDef code fill:#eef3ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f1b33
+  classDef code fill:#e9edf5,stroke:#23407a,stroke-width:1.5px,color:#0f1b33
   classDef ai fill:#f8f5ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f1b33
 ```
 

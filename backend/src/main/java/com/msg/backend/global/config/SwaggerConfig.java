@@ -21,8 +21,8 @@ public class SwaggerConfig {
 	public OpenAPI openApi() {
 		return new OpenAPI()
 				.info(new Info()
-						.title("AI LMS API")
-						.description("개인 맞춤형 AI LMS 백엔드 API. 모든 응답은 { success, message, data } 형식이다.")
+						.title("MSG API")
+						.description("MSG(My Study Guide) 백엔드 API. 모든 응답은 { success, message, data } 형식이다.")
 						.version("v0"))
 				.components(new Components().addSecuritySchemes(BEARER, new SecurityScheme()
 						.type(SecurityScheme.Type.HTTP)
