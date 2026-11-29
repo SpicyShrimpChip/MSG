@@ -33,7 +33,7 @@ React Router로 화면을 나누기 때문에 `/analysis`처럼 바로 들어오
 
 `/assets/...`는 Vite가 파일 이름에 내용 해시를 붙인 결과물이라 1년 동안 다시 받지 않게(`Cache-Control: public, max-age=31536000, immutable`) 하고, `index.html`에는 이 규칙을 걸지 않아 배포하면 바로 새 파일 이름을 읽는다. `public/`의 파일(`favicon.svg` 등)은 이름이 바뀌지 않으므로 `assets` 밖에 둔다.
 
-보안 헤더도 이 파일에 있다(`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` 등). CSP는 `Content-Security-Policy-Report-Only`라 막지는 않고, 새 외부 주소를 쓰면 브라우저 콘솔에 경고만 뜬다(실제로 막으려면 이름에서 `-Report-Only`를 뺀다). 레포에는 GitHub Secret scanning·Push protection·Dependabot 보안 업데이트가 켜져 있어 비밀값이 든 커밋은 푸시 때 막힌다.
+보안 헤더도 이 파일에 있다(`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` 등). CSP(`Content-Security-Policy`)는 강제라 목록에 없는 외부 주소·스크립트는 브라우저가 막는다. 새 외부 주소를 쓰면 여기에 더하고, 미리보기 콘솔에 위반이 없는지 본다. `script-src`의 `'wasm-unsafe-eval'`은 대화 가져오기의 러스트 WebAssembly를 돌리는 데 필요하다(빼면 파일을 읽지 못한다. 일반 `eval`은 계속 막힌다). `index.html`의 인라인 스크립트(다크 모드 먼저 적용)는 sha256 해시로 허용하므로, 고치면 해시도 바꿔야 하고 CI `npm run check:csp`가 어긋남을 잡는다(출력된 해시로 고친다). zod가 `eval` 지원 여부를 한 번 확인하며 남기는 콘솔 위반은 무해하다. 레포에는 GitHub Secret scanning·Push protection·Dependabot 보안 업데이트가 켜져 있어 비밀값이 든 커밋은 푸시 때 막힌다.
 
 **`/api` 넘기기:** `routes`가 `/api/...` 요청을 Vercel 환경변수 `BACKEND_URL`(예: `https://3-25-10-20.sslip.io`)로 넘기면서 `x-origin-secret` 헤더에 환경변수 `ORIGIN_SECRET`을 넣는다(`set`이라 브라우저가 같은 이름의 헤더를 보내도 덮어쓴다). 백엔드 앞의 Caddy는 이 헤더가 맞는 요청만 받는다(아래 "Vercel을 거친 요청만 받기"). 화면 주소는 `rewrites`가 `/api/` 밖만 `index.html`로 돌려준다. 주소가 환경변수라 서버를 옮겨도 `vercel.json`은 고치지 않는다.
 
