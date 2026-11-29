@@ -14,6 +14,11 @@
   inherits: true;
   initial-value: #3a3733;
 }
+@property --color-logo {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0f4c81;
+}
 @property --color-primary {
   syntax: '<color>';
   inherits: true;
@@ -188,6 +193,7 @@
       var(--theme-transition-ease),
     --color-heading-soft var(--theme-transition-duration)
       var(--theme-transition-ease),
+    --color-logo var(--theme-transition-duration) var(--theme-transition-ease),
     --color-primary var(--theme-transition-duration)
       var(--theme-transition-ease),
     --color-primary-hover var(--theme-transition-duration)

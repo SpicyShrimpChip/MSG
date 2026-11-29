@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>MSG 앱 아이콘</title>
+  <defs><mask id="msg-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><path d="M295 318.8A74 74 0 1 1 406 254.7A148.1 148.1 0 0 1 273.4 402A162.9 162.9 0 0 0 295 318.8Z" fill="#000" stroke="#000" stroke-width="21.4" stroke-linejoin="round"/></mask><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f2efe9"/></linearGradient><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7.5" flood-color="#1c1b19" flood-opacity=".18"/></filter></defs>
+  <rect width="512" height="512" rx="115" fill="url(#tile)"/>
+  <g mask="url(#msg-gap)"><path d="M154.7 298.2A97.4 97.4 0 1 1 300.8 213.8A194.8 194.8 0 0 1 126.4 407.6A214.3 214.3 0 0 0 154.7 298.2Z" fill="#1c1b19"/><path d="M154.7 298.2A97.4 97.4 0 1 1 300.8 213.8A194.8 194.8 0 0 1 126.4 407.6A214.3 214.3 0 0 0 154.7 298.2Z" fill="url(#hl)"/></g>
+  <g filter="url(#sh)"><path d="M295 318.8A74 74 0 1 1 406 254.7A148.1 148.1 0 0 1 273.4 402A162.9 162.9 0 0 0 295 318.8Z" fill="#0f4c81"/><path d="M295 318.8A74 74 0 1 1 406 254.7A148.1 148.1 0 0 1 273.4 402A162.9 162.9 0 0 0 295 318.8Z" fill="url(#hl)"/></g>
+</svg>

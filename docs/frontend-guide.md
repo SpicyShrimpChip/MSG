@@ -107,8 +107,9 @@ Tailwind 4 `@theme`에 아래 이름으로 등록한다(`src/index.css`, 기본 
 
 | 토큰 | 라이트 / 다크 | 쓰는 곳 |
 | --- | --- | --- |
-| `heading` / `heading-soft` | `#1c1b19` / `#3a3733` (다크 `#efebe4` / `#d9d4cb`) | 페이지·카드 제목 / 섹션 제목, 표 상단선 |
-| `primary` / `on-primary` / `primary-hover` | `#23407a` / `#ffffff` / `#1a3163` (다크 `#a9bfee` / `#10141f` / `#c4d3f4`) | 잉크 파랑. 모든 버튼·글자 링크, 선택된 메뉴, 로고, 숙련도 점수 막대 |
+| `heading` / `heading-soft` | `#1c1b19` / `#3a3733` (다크 `#efebe4` / `#d9d4cb`) | 페이지·카드 제목, 로고 큰 따옴표 / 섹션 제목, 표 상단선 |
+| `logo` | `#0f4c81` (다크 `#5b93c9`) | 로고 작은 따옴표에만(팬톤 클래식 블루 근사값). 로고 파일·구성은 `docs/brand/README.md` |
+| `primary` / `on-primary` / `primary-hover` | `#23407a` / `#ffffff` / `#1a3163` (다크 `#a9bfee` / `#10141f` / `#c4d3f4`) | 잉크 파랑. 모든 버튼·글자 링크, 선택된 메뉴, 숙련도 점수 막대 |
 | `primary-soft` / `primary-pill` | `#e9edf5` / `#dde3ef` (다크 `#232a3a` / `#2b3448`) | 작은 강조: 아이콘 상자, 선택된 단계·버튼 / 알약형 보조 버튼 |
 | `surface` / `surface-raised` / `surface-muted` | `#f8f7f4` / `#ffffff` / `#f2f0eb` (다크 `#161513` / `#1c1b19` / `#262421`) | 사이트 바탕 / 카드·입력칸·드롭다운 / 표 머리·연한 칸·막대 바탕 |
 | `section` / `footer` | `#f2f0eb` (다크 `#201e1b`, 푸터 `#121110`) | 큰 안내 상자 / 푸터 배경 (글자는 `heading`) |
