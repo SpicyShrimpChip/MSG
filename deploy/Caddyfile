@@ -22,6 +22,8 @@
 	}
 
 	handle @fromVercel {
+		# 지금 돌고 있는 백엔드 이미지(.env의 BACKEND_IMAGE). 내보낸 버전이 반영됐는지 CI가 확인한다(.github/workflows/verify-production.yml)
+		header X-Backend-Version {$BACKEND_IMAGE}
 		reverse_proxy backend:8080 {
 			# 백엔드(server.forward-headers-strategy: native)가 이 값 하나를 접속 IP로 쓴다
 			header_up X-Forwarded-For {client_ip}
