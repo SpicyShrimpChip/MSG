@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#1d4ed8"/><path d="M9 29 C15 29 13 20 20 20 S25 11 31 11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="29" r="3.6" fill="#ffffff"/><circle cx="20" cy="20" r="3.4" fill="#ffffff"/><circle cx="31" cy="11" r="4.6" fill="none" stroke="#ffffff" stroke-width="2.8"/><circle cx="31" cy="11" r="1.6" fill="#ffffff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>MSG</title>
+  <style>.a{fill:#1c1b19}.b{fill:#0f4c81}@media (prefers-color-scheme:dark){.a{fill:#efebe4}.b{fill:#5b93c9}}</style>
+  <defs><mask id="g" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><path d="M307.9 331.8A98.7 98.7 0 1 1 456 246.3A197.4 197.4 0 0 1 279.2 442.6A217.1 217.1 0 0 0 307.9 331.8Z" fill="#000" stroke="#000" stroke-width="62.3" stroke-linejoin="round"/></mask></defs>
+  <path d="M120.9 304.2A129.9 129.9 0 1 1 315.7 191.8A259.7 259.7 0 0 1 83.2 450.1A285.7 285.7 0 0 0 120.9 304.2Z" mask="url(#g)" class="a"/>
+  <path d="M307.9 331.8A98.7 98.7 0 1 1 456 246.3A197.4 197.4 0 0 1 279.2 442.6A217.1 217.1 0 0 0 307.9 331.8Z" class="b"/>
+</svg>
