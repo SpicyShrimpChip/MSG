@@ -91,9 +91,10 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
    ```
 6. **이미지 받을 권한:** CI가 처음 올린 패키지는 비공개다. GitHub 조직 → Packages → `msg-backend` → Package settings → Change visibility → **Public**(공개 레포라 코드와 같은 수준, 이미지에 비밀값 없음). 비공개로 두려면 서버에서 `docker login ghcr.io`(패키지 읽기 권한만 있는 토큰)
 7. **띄우기:** `./deploy.sh` → "백엔드가 응답해요"가 나오면 바깥에서 확인: `curl https://<BACKEND_HOST>/api/notices`는 **404**(비밀 헤더가 없어서)가 맞고, `curl -H "X-Origin-Secret: <ORIGIN_SECRET>" https://<BACKEND_HOST>/api/notices`는 공지 목록이 온다. 비밀 값을 넣은 명령은 서버 안에서만 치고, 값은 괄호 안에서만 읽는다: `( set -a; . ./.env; curl -s -H "X-Origin-Secret: $ORIGIN_SECRET" https://$BACKEND_HOST/api/notices )`. 괄호 없이 `.env`를 읽으면 값이 쉘에 남아, 나중에 `.env`를 바꿔도 `docker compose`가 쉘에 남은 옛 값을 쓴다(컨테이너가 다시 만들어지지 않는다)
-8. **백업 예약:** `crontab -e`에 `0 19 * * * /home/ubuntu/MSG/deploy/backup.sh >> /home/ubuntu/msg-backup.log 2>&1`(서버 시계는 UTC라 19시 = 한국 새벽 4시). 디스크 스냅샷은 아래 "백업과 복원"
-9. **Vercel 연결:** Vercel 환경변수 `BACKEND_URL=https://<BACKEND_HOST>`, `ORIGIN_SECRET`(서버 `.env`와 같은 값, Sensitive), `VITE_USE_MOCK=false`, `VITE_TURNSTILE_SITE_KEY`, Cloudflare Turnstile 위젯 호스트에 운영 주소 확인 → 다시 배포
-10. 아래 **배포 뒤 점검표**
+8. **자동 배포 켜기:** `sudo cp ~/MSG/deploy/systemd/msg-auto-deploy.* /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now msg-auto-deploy.timer`. 서버 레포는 `production` 브랜치에 둔다(아래 "운영에 내보내기")
+9. **백업 예약:** `crontab -e`에 `0 19 * * * /home/ubuntu/MSG/deploy/backup.sh >> /home/ubuntu/msg-backup.log 2>&1`(서버 시계는 UTC라 19시 = 한국 새벽 4시). 디스크 스냅샷은 아래 "백업과 복원"
+10. **Vercel 연결:** Vercel 환경변수 `BACKEND_URL=https://<BACKEND_HOST>`, `ORIGIN_SECRET`(서버 `.env`와 같은 값, Sensitive), `VITE_USE_MOCK=false`, `VITE_TURNSTILE_SITE_KEY`, Cloudflare Turnstile 위젯 호스트에 운영 주소 확인 → 다시 배포
+11. 아래 **배포 뒤 점검표**
 
 ## 운영에 내보내기
 
@@ -105,21 +106,17 @@ git fetch && git push origin origin/main:production
 
 - 빨리 감기만 되고, 보호 규칙("production protection")이 강제 푸시와 삭제를 막는다.
 - **프론트:** Vercel이 production 브랜치를 배포한다(1분 안팎).
-- **백엔드:** `.github/workflows/deploy-production.yml`이 production의 마지막 백엔드 변경 커밋 이미지(`sha-<7자리>`, 없으면 Backend CI가 올릴 때까지 기다림)로 서버를 바꾼다. SSM으로 서버에서 레포를 production으로 맞추고 `.env`의 `BACKEND_IMAGE`를 바꾼 뒤 `./deploy.sh`를 돌리고, 운영 주소의 `/api`가 응답하는지까지 본다. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
-- 두 쪽이 1~2분 차이로 바뀌므로 API 응답은 필드를 더하기만 하고, 빼거나 바꿀 때는 두 번에 나눠 내보낸다(먼저 새 필드 추가 → 프론트가 옮긴 뒤 옛 필드 제거).
-- DB 마이그레이션이 든 내보내기는 직전 백업을 확인하고 내보낸다(Actions 실행 로그와 서버 `docker compose logs backend`로 Flyway 결과를 본다).
-- 같은 일을 손으로 할 때(Actions가 실패했을 때 등): 서버에서 `cd ~/MSG && git pull`, `.env`의 `BACKEND_IMAGE` 태그 수정, `cd deploy && ./deploy.sh`. Actions 탭의 "Deploy production backend"는 production 브랜치에서 다시 실행(Run workflow)할 수도 있다.
-
-**자동 배포에 쓰는 AWS 설정** (콘솔에서 사람이 만든다, 값은 문서에 쓰지 않는다)
-- IAM 자격 증명 공급자: `token.actions.githubusercontent.com`(대상 `sts.amazonaws.com`)
-- 역할 `msg-github-deploy`: 이 레포 `production` 브랜치의 Actions만 맡을 수 있고(웹 자격 증명), 인라인 정책은 운영 인스턴스 하나에 `AWS-RunShellScript`로 `ssm:SendCommand`와 결과 읽기만 허용
-- 역할 `msg-ec2-ssm`(`AmazonSSMManagedInstanceCore`)을 인스턴스에 붙여 SSM 에이전트가 명령을 받게 한다. SSH 포트는 그대로 관리자 IP만
-- 레포 비밀값 `AWS_DEPLOY_ROLE_ARN`·`EC2_INSTANCE_ID`. 서버를 옮기면 인라인 정책의 인스턴스 ID와 `EC2_INSTANCE_ID`를 같이 바꾼다
+- **백엔드:** 서버의 `deploy/auto-deploy.sh`(systemd 타이머 `msg-auto-deploy`, 1분마다)가 production이 바뀐 것을 보고, production의 마지막 백엔드 변경 커밋 이미지(`sha-<앞 7자리>`)로 서버를 바꾼다. 레포를 production으로 맞추고 `.env`의 `BACKEND_IMAGE`를 바꾼 뒤 `./deploy.sh`. 이미지가 아직 없으면(main 머지 직후) Backend CI가 올릴 때까지 1분마다 다시 본다. Caddyfile이 바뀌었으면 Caddy도 다시 띄운다. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
+- **확인:** `.github/workflows/verify-production.yml`이 운영 주소 `/api` 응답의 `X-Backend-Version`(Caddy가 `.env`의 `BACKEND_IMAGE`를 붙임)이 기대한 이미지가 될 때까지 기다린다. 20분 안에 안 바뀌면 실패(Actions 탭·메일). 비밀값 없이 공개 주소만 부른다.
+- 백엔드 변경이 있으면 보통 2~3분, 화면만 바뀌면 1분 안팎이다. 두 쪽이 몇 분 차이로 바뀌므로 API 응답은 필드를 더하기만 하고, 빼거나 바꿀 때는 두 번에 나눠 내보낸다(먼저 새 필드 추가 → 프론트가 옮긴 뒤 옛 필드 제거).
+- DB 마이그레이션이 든 내보내기는 직전 백업을 확인하고 내보낸다(서버 `docker compose logs backend`로 Flyway 결과를 본다).
+- **왜 서버가 받아 가나:** GitHub Actions가 서버에 명령을 보내는 방식(OIDC + SSM)은 이 AWS 계정이 무료 플랜이라 IAM 고급 기능이 막혀 쓸 수 없고, 오래 쓰는 AWS 키나 공개 레포의 셀프 호스티드 러너는 새면 서버 관리자 권한을 내준다. 서버가 공개 레포·공개 이미지에서 받아 오기만 하면 지킬 비밀도, 여는 포트도 없다.
+- 자동 배포 로그: 서버에서 `journalctl -u msg-auto-deploy -n 50`. 잠깐 멈추려면 `sudo systemctl stop msg-auto-deploy.timer`(다시 켜기는 `start`). 손으로 할 때는 `deploy/auto-deploy.sh`를 직접 실행하거나 `.env` 태그를 고쳐 `./deploy.sh`.
 
 ## 되돌리기
 
 - **프론트:** Vercel Deployments에서 이전 Production 배포의 ⋯ → Instant Rollback. 고친 커밋을 main에 머지한 뒤 다시 내보낸다(production은 되감을 수 없다).
-- **백엔드:** 서버 `.env`의 `BACKEND_IMAGE`를 이전 sha 태그로 바꾸고 `./deploy.sh`(다음 내보내기 때 production 기준으로 다시 맞춰진다). **DB 마이그레이션이 들어간 변경은 이미지만 되돌리면 안 맞을 수 있다**(백업에서 복원).
+- **백엔드:** 자동 배포 타이머를 멈추고(`sudo systemctl stop msg-auto-deploy.timer`) 서버 `.env`의 `BACKEND_IMAGE`를 이전 sha 태그로 바꾼 뒤 `./deploy.sh`. 고친 버전을 내보낸 뒤 타이머를 다시 켠다(켜 두면 1분 안에 production 기준으로 되돌린다). **DB 마이그레이션이 들어간 변경은 이미지만 되돌리면 안 맞을 수 있다**(백업에서 복원).
 - 로그는 `docker compose logs --tail=100 backend`(caddy·db도 같다)로 본다. 컨테이너 로그는 서비스마다 10MB 파일 3개(최대 30MB)까지만 남고 오래된 것부터 지워진다(`compose.yaml`의 `x-logging`). 백엔드는 파일 로그를 따로 쓰지 않고 이 로그에만 남긴다.
 
 ## 배포 뒤 점검표
