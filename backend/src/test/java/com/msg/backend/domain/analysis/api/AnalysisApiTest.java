@@ -750,7 +750,12 @@ class AnalysisApiTest {
 		Map<String, Object> concept = new HashMap<>();
 		concept.put("concept", name);
 		concept.put("status", status);
-		concept.put("evidence", List.of(evidence));
+		// 가변 인자 배열을 다른 메서드에 넘기지 않고 원소만 꺼내 담는다(@SafeVarargs가 안전하다는 근거)
+		List<Map<String, Object>> evidenceList = new ArrayList<>();
+		for (Map<String, Object> item : evidence) {
+			evidenceList.add(item);
+		}
+		concept.put("evidence", evidenceList);
 		concept.put("reason", name + " 판단 이유");
 		concept.put("needsCheck", "");
 		concept.put("recommendedActivity", name + " 다시 정리하기");
