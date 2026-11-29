@@ -1,0 +1,53 @@
+name: Verify production
+
+# production 브랜치에 푸시(= 운영에 내보내기)하면, 운영 주소의 백엔드가 그 버전으로 바뀌었는지 확인한다.
+# 배포 자체는 서버가 한다(deploy/auto-deploy.sh가 1분마다 production을 보고 바뀌었으면 배포). 이 워크플로는 결과만 본다:
+# 운영 주소 /api 응답의 X-Backend-Version(Caddy가 붙임)이 production의 마지막 백엔드 변경 커밋 이미지와 같으면 통과.
+# 비밀값·AWS 권한 없이 공개 주소만 부른다. 실패하면 Actions 탭과 메일로 알 수 있다
+on:
+  push:
+    branches: ["production"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/spicyshrimpchip/msg-backend
+  SITE_URL: https://lms-seven-tawny.vercel.app
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 기대하는 백엔드 버전 정하기
+        id: want
+        run: |
+          sha=$(git log -1 --format=%H HEAD -- backend | cut -c1-7)
+          echo "image=$IMAGE:sha-$sha" >> "$GITHUB_OUTPUT"
+          echo "기대하는 백엔드: $IMAGE:sha-$sha"
+
+      # 이미지가 막 만들어지는 중이면(main 머지 직후 내보낸 경우) Backend CI를 기다리느라 오래 걸릴 수 있다
+      - name: 운영 주소가 그 버전으로 응답할 때까지 기다리기
+        env:
+          WANT: ${{ steps.want.outputs.image }}
+        run: |
+          for i in $(seq 1 60); do
+            headers=$(curl -sS -m 15 -D - -o body.json "$SITE_URL/api/notices" || true)
+            have=$(printf '%s' "$headers" | tr -d '\r' | sed -n 's/^[Xx]-[Bb]ackend-[Vv]ersion: //p' | tail -n 1)
+            if [ "$have" = "$WANT" ] && grep -q '"success":true' body.json; then
+              echo "운영 백엔드가 $have로 응답해요."
+              exit 0
+            fi
+            echo "$((i * 20))초: 지금 ${have:-응답 없음}"
+            sleep 20
+          done
+          echo "20분 안에 운영 백엔드가 $WANT로 바뀌지 않았어요. 서버에서 journalctl -u msg-auto-deploy를 확인해 주세요." >&2
+          exit 1
