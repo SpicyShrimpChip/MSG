@@ -15,6 +15,6 @@ MSG 운영 주소는 `production` 브랜치를 main까지 빨리 감기할 때 �
 5. **제출 자료:** 화면이 바뀌는 PR이면 노션 제출 페이지와 시연 영상도 고쳐야 하는지 사용자에게 묻는다.
 6. **제출 직전 큰 변경:** 오늘이 제출 마감에 가깝고 변경이 크면 머지를 미루자고 말한다.
 7. **상대방 알림:** API·DTO처럼 상대방 작업에 영향을 주는 변경이면 PR 본문에 적혀 있는지 본다.
-8. **내보내기(`release`)일 때:** `git log --oneline origin/production..origin/main`으로 나갈 PR을 모으고, main의 최근 CI가 통과했는지, 백엔드 변경·DB 마이그레이션이 있으면 서버 `BACKEND_IMAGE`에 넣을 이미지 태그(`git log -1 --format=%h origin/main -- backend`)와 백엔드를 먼저 바꿔야 하는지 알려 준다.
+8. **내보내기(`release`)일 때:** `git log --oneline origin/production..origin/main`으로 나갈 PR을 모으고, main의 최근 CI가 통과했는지, 백엔드 변경이 있으면 배포될 이미지 태그(`git log -1 --format=%h origin/main -- backend`)와 그 이미지를 Backend CI가 올렸는지, DB 마이그레이션이 있으면 직전 백업을 확인했는지, API 응답에서 필드를 빼거나 바꾼 PR이 섞였는지(프론트·백엔드가 1~2분 차이로 바뀐다) 알려 준다.
 
 끝에 확인 필요·문제 항목만 짧게 다시 모아 보여 준다.

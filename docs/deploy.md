@@ -97,15 +97,29 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
 
 ## 운영에 내보내기
 
-main 머지는 운영을 바꾸지 않는다. 사람이 정한 때에 아래 순서로 내보낸다(내보내기 전 `/pre-merge-check release`). 테스트·제출 기간에는 정한 시간에 하루 한 번 정도로 묶는다.
+main 머지는 운영을 바꾸지 않는다. 사람이 정한 때에 `production`을 main까지 빨리 감는 것이 내보내기다(내보내기 전 `/pre-merge-check release`). 테스트·제출 기간에는 정한 시간에 하루 한 번 정도로 묶는다.
 
-1. **백엔드(백엔드 변경이 있을 때 먼저):** 서버 `.env`의 `BACKEND_IMAGE=ghcr.io/spicyshrimpchip/msg-backend:sha-<7자리>`를 main의 마지막 백엔드 변경 커밋으로 바꾼다(`git log -1 --format=%h origin/main -- backend`, CI가 이미지를 다 올린 뒤). 서버에서 `cd ~/MSG && git pull && cd deploy && ./deploy.sh`. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다. 서버 레포는 `production` 브랜치를 받아 둔다(배포 파일도 운영과 같은 버전으로).
-2. **프론트:** `git fetch && git push origin origin/main:production`. 빨리 감기만 되고, 보호 규칙("production protection")이 강제 푸시와 삭제를 막는다. Vercel이 production을 다시 배포한다.
+```bash
+git fetch && git push origin origin/main:production
+```
+
+- 빨리 감기만 되고, 보호 규칙("production protection")이 강제 푸시와 삭제를 막는다.
+- **프론트:** Vercel이 production 브랜치를 배포한다(1분 안팎).
+- **백엔드:** `.github/workflows/deploy-production.yml`이 production의 마지막 백엔드 변경 커밋 이미지(`sha-<7자리>`, 없으면 Backend CI가 올릴 때까지 기다림)로 서버를 바꾼다. SSM으로 서버에서 레포를 production으로 맞추고 `.env`의 `BACKEND_IMAGE`를 바꾼 뒤 `./deploy.sh`를 돌리고, 운영 주소의 `/api`가 응답하는지까지 본다. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
+- 두 쪽이 1~2분 차이로 바뀌므로 API 응답은 필드를 더하기만 하고, 빼거나 바꿀 때는 두 번에 나눠 내보낸다(먼저 새 필드 추가 → 프론트가 옮긴 뒤 옛 필드 제거).
+- DB 마이그레이션이 든 내보내기는 직전 백업을 확인하고 내보낸다(Actions 실행 로그와 서버 `docker compose logs backend`로 Flyway 결과를 본다).
+- 같은 일을 손으로 할 때(Actions가 실패했을 때 등): 서버에서 `cd ~/MSG && git pull`, `.env`의 `BACKEND_IMAGE` 태그 수정, `cd deploy && ./deploy.sh`. Actions 탭의 "Deploy production backend"는 production 브랜치에서 다시 실행(Run workflow)할 수도 있다.
+
+**자동 배포에 쓰는 AWS 설정** (콘솔에서 사람이 만든다, 값은 문서에 쓰지 않는다)
+- IAM 자격 증명 공급자: `token.actions.githubusercontent.com`(대상 `sts.amazonaws.com`)
+- 역할 `msg-github-deploy`: 이 레포 `production` 브랜치의 Actions만 맡을 수 있고(웹 자격 증명), 인라인 정책은 운영 인스턴스 하나에 `AWS-RunShellScript`로 `ssm:SendCommand`와 결과 읽기만 허용
+- 역할 `msg-ec2-ssm`(`AmazonSSMManagedInstanceCore`)을 인스턴스에 붙여 SSM 에이전트가 명령을 받게 한다. SSH 포트는 그대로 관리자 IP만
+- 레포 비밀값 `AWS_DEPLOY_ROLE_ARN`·`EC2_INSTANCE_ID`. 서버를 옮기면 인라인 정책의 인스턴스 ID와 `EC2_INSTANCE_ID`를 같이 바꾼다
 
 ## 되돌리기
 
 - **프론트:** Vercel Deployments에서 이전 Production 배포의 ⋯ → Instant Rollback. 고친 커밋을 main에 머지한 뒤 다시 내보낸다(production은 되감을 수 없다).
-- **백엔드:** `.env`의 `BACKEND_IMAGE`를 이전 sha 태그로 바꾸고 `./deploy.sh`. **DB 마이그레이션이 들어간 변경은 이미지만 되돌리면 안 맞을 수 있다**(백업에서 복원).
+- **백엔드:** 서버 `.env`의 `BACKEND_IMAGE`를 이전 sha 태그로 바꾸고 `./deploy.sh`(다음 내보내기 때 production 기준으로 다시 맞춰진다). **DB 마이그레이션이 들어간 변경은 이미지만 되돌리면 안 맞을 수 있다**(백업에서 복원).
 - 로그는 `docker compose logs --tail=100 backend`(caddy·db도 같다)로 본다. 컨테이너 로그는 서비스마다 10MB 파일 3개(최대 30MB)까지만 남고 오래된 것부터 지워진다(`compose.yaml`의 `x-logging`). 백엔드는 파일 로그를 따로 쓰지 않고 이 로그에만 남긴다.
 
 ## 배포 뒤 점검표
