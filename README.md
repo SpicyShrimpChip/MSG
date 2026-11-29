@@ -23,7 +23,7 @@
 > [!TIP]
 > 위 체험 링크는 가입 없이 모든 화면을 예시 데이터로 보여 줍니다(첫 화면의 **로그인 없이 체험해 보기**와 같습니다). 체험 중 입력한 내용은 브라우저에만 저장됩니다.
 
-**[왜 만드나요](#왜-만드나요)** · **[무엇이 다른가요](#무엇이-다른가요)** · **[주요 화면](#주요-화면)** · **[전체 구조](#전체-구조)** · **[진행 현황](#진행-현황)** · **[로컬 실행](#로컬-실행)**
+**[왜 만드나요](#왜-만드나요)** · **[무엇이 다른가요](#무엇이-다른가요)** · **[주요 화면](#주요-화면)** · **[전체 구조](#전체-구조)** · **[진행 현황](#진행-현황)** · **[기술 스택](#기술-스택)** · **[로컬 실행](#로컬-실행)**
 
 ## 왜 만드나요
 
@@ -191,9 +191,21 @@ flowchart LR
 
 프론트와 백엔드 테스트가 해당 코드가 바뀐 PR마다 GitHub Actions에서 실행됩니다. 백엔드는 H2와 실제 PostgreSQL 16(pgvector) 두 환경에서 같은 테스트를 돌리고, `main`에 합친 뒤 통과하면 서버 이미지를 만들어 둡니다. 운영 배포는 `production` 브랜치에 내보내면 서버가 1분 안에 그 이미지로 바꾸고, `Verify production` 워크플로가 운영 주소의 백엔드 버전이 맞는지 확인합니다.
 
-## 기술 스택과 오픈소스
+## 기술 스택
 
-주요 버전은 맨 위 배지에, 구조는 [전체 구조](#전체-구조)에 있습니다. 아래는 직접 가져다 쓰는 주요 오픈소스입니다. 모두 상용·공개 배포가 가능한 라이선스이고, 각 라이선스 문구는 설치되는 패키지에 함께 들어 있습니다. 전체 목록은 [`frontend/package.json`](frontend/package.json), [`backend/build.gradle`](backend/build.gradle), [`frontend/wasm/conversation-core/Cargo.toml`](frontend/wasm/conversation-core/Cargo.toml)에 있습니다.
+| 영역 | 기술 |
+| --- | --- |
+| Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 7, TanStack Query 5, Zustand 5, Axios, zod 4, Motion, Vitest 5 |
+| Backend | Spring Boot 3.5, Java 17, Gradle 9, Spring Security(JWT), Spring Data JPA, Flyway, PostgreSQL 16 + pgvector, H2(테스트), ArchUnit |
+| LLM | OpenAI(GPT), Anthropic(Claude), Google(Gemini). 모델 이름은 환경변수, 사용자별·서비스 전체 하루 호출 한도는 설정값 |
+| 브라우저 처리 | Web Worker, Rust → WebAssembly(대화 zip 풀기·CRC 확인·개인정보 가리기) |
+| 배포 | 프론트 Vercel, 백엔드 AWS EC2 + Docker Compose(Caddy 자동 HTTPS → Spring Boot → PostgreSQL), 이미지는 GitHub Container Registry |
+| CI/CD | GitHub Actions(테스트·이미지 만들기·운영 버전 확인), `production` 브랜치를 서버가 1분마다 확인해 배포 |
+| 개발 도구 | ESLint, Prettier, Husky + lint-staged, Docker Compose(로컬 PostgreSQL), Claude Code |
+
+## 사용한 오픈소스
+
+직접 가져다 쓰는 주요 오픈소스입니다. 모두 상용·공개 배포가 가능한 라이선스이고, 각 라이선스 문구는 설치되는 패키지에 함께 들어 있습니다. 전체 목록은 [`frontend/package.json`](frontend/package.json), [`backend/build.gradle`](backend/build.gradle), [`frontend/wasm/conversation-core/Cargo.toml`](frontend/wasm/conversation-core/Cargo.toml)에 있습니다.
 
 | 분야 | 오픈소스 | 라이선스 |
 | --- | --- | --- |
@@ -204,7 +216,7 @@ flowchart LR
 | 대화 보기 | [react-markdown](https://github.com/remarkjs/react-markdown), [remark-gfm](https://github.com/remarkjs/remark-gfm)(AI 답변 마크다운을 HTML 문자열 없이 그림) | MIT |
 | 대화 파일 처리(Rust) | [miniz_oxide](https://github.com/Frommi/miniz_oxide)(압축 풀기), [crc32fast](https://github.com/srijs/rust-crc32fast), [regex](https://github.com/rust-lang/regex)(개인정보 가리기), [memchr](https://github.com/BurntSushi/memchr), [serde](https://github.com/serde-rs/serde), [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) | MIT 또는 Apache-2.0 등 복수 선택 |
 | 서버 | [Spring Boot](https://github.com/spring-projects/spring-boot)(Web·Security·Data JPA·Validation), [springdoc-openapi](https://github.com/springdoc/springdoc-openapi), [Flyway](https://github.com/flyway/flyway), [JJWT](https://github.com/jwtk/jjwt), [Apache PDFBox](https://pdfbox.apache.org/)(PDF 본문 추출) | Apache-2.0 |
-| 서버 보조 | [Lombok](https://github.com/projectlombok/lombok) / [H2](https://github.com/h2database/h2database)(테스트 DB) / [PostgreSQL JDBC](https://github.com/pgjdbc/pgjdbc) | MIT / MPL-2.0·EPL-1.0 / BSD-2-Clause |
+| 서버 보조 | [Lombok](https://github.com/projectlombok/lombok) / [H2](https://github.com/h2database/h2database)(테스트 DB) / [PostgreSQL JDBC](https://github.com/pgjdbc/pgjdbc) / [ArchUnit](https://github.com/TNG/ArchUnit)(구조 규칙 테스트) | MIT / MPL-2.0·EPL-1.0 / BSD-2-Clause / Apache-2.0 |
 | DB·배포 | [PostgreSQL](https://www.postgresql.org/), [pgvector](https://github.com/pgvector/pgvector) / [Caddy](https://github.com/caddyserver/caddy)(자동 HTTPS) | PostgreSQL License / Apache-2.0 |
 | 개발 도구 | [Vite](https://github.com/vitejs/vite), [Vitest](https://github.com/vitest-dev/vitest), [ESLint](https://github.com/eslint/eslint), [Prettier](https://github.com/prettier/prettier), [Husky](https://github.com/typicode/husky), [lint-staged](https://github.com/lint-staged/lint-staged), [fflate](https://github.com/101arrowz/fflate)(테스트용 zip 만들기) / [TypeScript](https://github.com/microsoft/TypeScript) | MIT / Apache-2.0 |
 
