@@ -306,7 +306,7 @@ domain/
 
 비교(`ConsensusCalculator`): 판단한 모델 수(`judged_count`)와 같은 판단 수(`agree_count`)로 `UNANIMOUS`/`MAJORITY`/`DISAGREEMENT`/`SINGLE_MODEL`/`NO_RESULT`. 실패·형식 오류·미설정 모델과 개념을 빠뜨린 모델은 판단한 수에 넣지 않는다. 정확도·숙련도가 아니다.
 
-학습 피드백(`concept_feedback`): 과목·개념마다 하나(UNIQUE). PUT으로 남기거나 바꾸고 DELETE로 취소. AI 결과·숙련도는 바꾸지 않고, 추천 순서(`studyOrder`: 더 공부할래요 → 이해 부족 → 부분 이해 → 의견 불일치 → 근거 부족 → 이해)와 확인 퀴즈 권유만 바뀐다.
+학습 피드백(`concept_feedback`): 과목·개념마다 하나(UNIQUE). PUT으로 남기거나 바꾸고 DELETE로 취소. AI 결과·숙련도는 바꾸지 않고, 추천 순서(`studyOrder`: 더 공부할래요가 맨 앞, 숙련도가 나온 개념은 보완 필요 → 보통 · 강점은 맨 뒤, 숙련도가 근거 부족이면 모델 판단 순 이해 부족 → 부분 이해 → 의견 불일치 → 근거 부족 → 이해)와 확인 퀴즈 권유만 바뀐다.
 
 AI 모델 설정: 키·모델 이름은 환경변수(`OPENAI_API_KEY`·`OPENAI_MODEL`, `ANTHROPIC_API_KEY`·`ANTHROPIC_MODEL`, `GEMINI_API_KEY`·`GEMINI_MODEL`)로만. 하나라도 없으면 미설정(호출하지 않음).
 

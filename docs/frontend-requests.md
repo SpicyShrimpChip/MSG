@@ -379,7 +379,7 @@ QuizCreateInput = {
 
 - 더한 필드: `QuizSummary`(+`mode`, `difficulty`, `aiGenerated`, `lastScore`, `lastMaxScore`, `lastPendingCount`), `Quiz`(+`mode`, `difficulty`, `jobField`, `jobFieldOther`, `examScope`, `generatedBy`, `materialContentUsed`, 문제마다 `type`·`scenario`·`role`·`guide`·`criteria`(업무 활용 서술형의 평가 기준 이름만)·`maxScore`), `QuizAnswer`(+`text`, `choiceIndex`는 선택), `QuizResult`(+`score`, `maxScore`, `pendingCount`, `reviewCount`, `mode`, `assessment`, `suggestions`, 문제마다 `type`·`textAnswer`·`score`·`maxScore`·`gradingStatus`·`gradingMethod`·`gradingMessage`·`aiCalledCount`·`aiJudgedCount`·`acceptedAnswers`·`aiModelAnswer`·`rubric`·`aiFeedback`). `correctChoiceIndex`는 객관식이 아니면 `null`. 풀기 전 응답에는 여전히 정답·허용 답·모범 답안·배점별 기준·개념이 없다.
 - 학습 목적·관심 직무는 `User`에 있고 마이페이지는 `PATCH /api/users/me/profile`로 바꾼다(위 "인증·마이페이지").
-- 학습 분석 응답 `concepts[]`의 `quiz: ConceptQuizStats | null`은 AI 판단과 따로이고 추천 순서를 바꾸지 않는다.
+- 학습 분석 응답 `concepts[]`의 `quiz: ConceptQuizStats | null`은 AI 판단과 따로다. 추천 순서에는 숙련도 단계(`mastery.level`)를 거쳐서만 들어간다(숙련도가 나온 개념은 그 단계로 정렬, `studyOrder` 설명은 Swagger).
 - **채점:** 객관식 코드, 주관식은 허용 답과 정규화 비교 후 다르면 AI 의미 판단, 서술형은 기준마다 AI가 수준만 고르고 점수는 서버가 더한다. AI 판단은 설정된 모델 모두가 따로 하고 과반 의견만 쓴다. `gradingStatus`: `graded` / `needs_review`(의견 갈림, 점수에 안 넣음) / `pending`(모델 없음·동의 없음·한도·실패, 점수에 안 넣음, `grading` API로 다시 채점). 화면은 `gradingMessage`를 그대로 보여 주면 된다.
 - **결과 판단 `assessment.status`:** `ready` / `not_ready` / `needs_check`(문항 3개 미만, 대기·확인 필요 답, 한 모델만 채점한 서술형). 서버 코드 규칙이고 숙련도 점수가 아니다. `reasons`는 코드가 센 숫자 문장.
 - **오류:** 만들기 403(AI 퀴즈 처리 동의 없음), 400(값), 404(남의 과목·자료), 409(같은 사용자의 만들기가 진행 중, 이미 실패한 키), 429(24시간 20번), 502(모델 응답 실패·형식 오류, 저장 안 함), 503(연결된 모델 없음). 제출 422(AI로 보낼 답에 이메일·전화번호 등 개인정보, `data.questionIds`).
