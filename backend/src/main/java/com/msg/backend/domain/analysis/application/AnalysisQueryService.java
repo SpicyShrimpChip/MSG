@@ -36,6 +36,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -157,17 +158,27 @@ public class AnalysisQueryService {
 						result.getDroppedEvidenceCount()))
 				.toList();
 
-		// 퀴즈 결과는 대화 분석과 따로 센 값이라 판단·추천 순서를 바꾸지 않고 나란히 보여 준다
+		// 퀴즈 결과는 대화 분석과 따로 센 값이라 모델 판단을 바꾸지 않고 나란히 보여 준다. 추천 순서에는 숙련도를 거쳐서만 들어간다
 		// 피드백 목록은 위에서 읽은 것을 넘긴다 (같은 사용자·과목)
 		Map<String, ConceptQuizStatsResponse> quizStats = (course == null ? List.<ConceptQuizStatsResponse>of()
 				: quizStatsService.byCourse(run.getUserId(), course, courseFeedback)).stream()
 				.filter(stat -> stat.questionCount() > 0)
 				.collect(Collectors.toMap(ConceptQuizStatsResponse::conceptId, Function.identity(), (a, b) -> a));
 		List<ConceptConsensus> consensus = consensusRepository.findAllByRunIdOrderByIdAsc(run.getId());
+		// 숙련도를 먼저 계산해 추천 순서에 쓴다 (숙련도가 나온 개념은 그 단계, 근거 부족이면 모델 판단)
+		Map<String, AnalysisRunResponse.Mastery> masteryByConcept = new HashMap<>();
+		for (ConceptConsensus item : consensus) {
+			List<ConceptJudgment> conceptJudgments = judgments.stream()
+					.filter(judgment -> judgment.getConceptKey().equals(item.getConceptKey()))
+					.toList();
+			masteryByConcept.put(item.getConceptKey(),
+					mastery(item, userConversationCount(conceptJudgments, evidenceByJudgment, messages),
+							quizStats.get(item.getConceptKey())));
+		}
 		List<ConceptConsensus> ordered = new ArrayList<>(consensus);
 		ordered.sort(Comparator
 				.comparing((ConceptConsensus c) -> wantsToStudy(feedback.get(c.getConceptKey())) ? 0 : 1)
-				.thenComparing(AnalysisQueryService::rank));
+				.thenComparing(c -> rank(c, masteryByConcept.get(c.getConceptKey()).level())));
 		List<AnalysisRunResponse.ConceptResult> concepts = new ArrayList<>();
 		for (int i = 0; i < ordered.size(); i++) {
 			ConceptConsensus item = ordered.get(i);
@@ -188,8 +199,7 @@ public class AnalysisQueryService {
 					modelJudgments, mine == null ? null : FeedbackResponse.from(mine), i + 1,
 					mine != null && mine.getFeedback() == FeedbackType.ALREADY_KNOW,
 					quizStats.get(item.getConceptKey()),
-					mastery(item, userConversationCount(conceptJudgments, evidenceByJudgment, messages),
-							quizStats.get(item.getConceptKey())),
+					masteryByConcept.get(item.getConceptKey()),
 					new AnalysisRunResponse.Misconception(misconceptions, item.getJudgedCount()),
 					verification(item, misconceptions, quizStats.get(item.getConceptKey()))));
 		}
@@ -264,7 +274,22 @@ public class AnalysisQueryService {
 		return feedback != null && feedback.getFeedback() == FeedbackType.WANT_TO_STUDY;
 	}
 
-	// 추천 순서 (코드 규칙, 숙련도 점수 아님): 이해 부족 → 부분 이해 → 의견 불일치 → 근거 부족·결과 없음 → 이해
+	// 추천 순서 (코드 규칙). 숙련도 단계가 나온 개념은 그 단계로: 보완 필요는 이해 부족과, 보통은 부분 이해와 같은 자리,
+	// 강점은 맨 뒤. 숙련도가 근거 부족이면 모델 판단으로: 이해 부족 → 부분 이해 → 의견 불일치 → 근거 부족·결과 없음 → 이해.
+	// 퀴즈로 강점이 된 개념이 모델 판단만 보고 앞에 남지 않게 한다 (숙련도는 퀴즈를 대화보다 무겁게 반영한 규칙 계산 값)
+	static int rank(ConceptConsensus consensus, String masteryLevel) {
+		if (MasteryCalculator.Level.NEEDS_WORK.apiValue().equals(masteryLevel)) {
+			return 0;
+		}
+		if (MasteryCalculator.Level.NORMAL.apiValue().equals(masteryLevel)) {
+			return 1;
+		}
+		if (MasteryCalculator.Level.STRONG.apiValue().equals(masteryLevel)) {
+			return 5;
+		}
+		return rank(consensus);
+	}
+
 	private static int rank(ConceptConsensus consensus) {
 		if (consensus.getOutcome() == ConsensusOutcome.DISAGREEMENT) {
 			return 2;
