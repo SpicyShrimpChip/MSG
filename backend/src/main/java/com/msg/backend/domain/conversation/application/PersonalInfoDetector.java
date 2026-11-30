@@ -50,8 +50,8 @@ public class PersonalInfoDetector {
 			// 휴대폰(010 등)·지역번호·070, 국가번호 +82 형태
 			new Rule(Kind.PHONE, "(?<![\\d-])(?:\\+82[-.\\s]?0?|0)(?:10|1[16789]|2|[3-6][1-5]|70)[-.\\s]?\\d{3,4}[-.\\s]?\\d{4}"
 					+ "(?![\\d-])"),
-			// 하이픈으로 쓴 은행 계좌번호: 3~6자리로 시작해 3~4덩어리, 숫자 합계 10~14자리(날짜로 시작하는 것은 뺀다)
-			new Rule(Kind.ACCOUNT, Pattern.compile("(?<![\\d-])\\d{3,6}(?:-\\d{1,7}){2,3}(?![\\d-])"),
+			// 하이픈으로 쓴 은행 계좌번호: 2~6자리로 시작해 3~4덩어리, 숫자 합계 10~14자리(2자리 시작은 12자리 이상, 날짜로 시작하는 것은 뺀다)
+			new Rule(Kind.ACCOUNT, Pattern.compile("(?<![\\d-])\\d{2,6}(?:-\\d{1,7}){2,3}(?![\\d-])"),
 					PersonalInfoDetector::isAccountShape),
 			// IPv4
 			new Rule(Kind.IP, IPV4, matched -> true));
@@ -131,6 +131,10 @@ public class PersonalInfoDetector {
 			return false;
 		}
 		String[] groups = matched.split("-");
+		// 2자리로 시작하는 것(케이뱅크 2-3-4-4 등)은 12자리 이상만. 02-1234-5678 같은 전화번호를 뺀다
+		if (groups[0].length() == 2 && digits < 12) {
+			return false;
+		}
 		boolean startsWithDate = groups.length >= 3
 				&& groups[0].length() == 4 && (groups[0].startsWith("19") || groups[0].startsWith("20"))
 				&& groups[1].length() == 2 && groups[2].length() == 2

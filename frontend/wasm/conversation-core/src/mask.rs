@@ -85,21 +85,32 @@ fn is_valid_rrn(matched: &str) -> bool {
     (1..=12).contains(&month) && (1..=31).contains(&day)
 }
 
-// 하이픈으로 나눈 계좌번호: 숫자 합계 10~14자리. 날짜로 시작하는 것(2026-12-01-0201 같은 기록 이름)은 뺀다
+fn is_month_day(month: &str, day: &str) -> bool {
+    (1..=12).contains(&month.parse::<u32>().unwrap_or(0)) && (1..=31).contains(&day.parse::<u32>().unwrap_or(0))
+}
+
+// 2026-12-01(-0201), 20261201처럼 날짜로 시작하는 숫자 (계좌로 보지 않는다)
+fn starts_with_date(groups: &[&str]) -> bool {
+    let year = |g: &str| g.len() == 4 && (g.starts_with("19") || g.starts_with("20"));
+    match groups {
+        [y, m, d, ..] => year(y) && m.len() == 2 && d.len() == 2 && is_month_day(m, d),
+        [whole] => whole.len() == 8 && year(&whole[..4]) && is_month_day(&whole[4..6], &whole[6..8]),
+        _ => false,
+    }
+}
+
+// 하이픈으로 나눈 계좌번호: 숫자 합계 10~14자리(금융결제원 CMS 계좌번호 체계의 최대가 14자리).
+// 2자리로 시작하는 것(케이뱅크 2-3-4-4, 토스뱅크 가상계좌)은 12자리 이상일 때만(02-1234-5678 같은 전화번호를 빼려고)
 fn is_account_shape(matched: &str) -> bool {
     let digits = ascii_digits(matched).len();
     if !(10..=14).contains(&digits) {
         return false;
     }
     let groups: Vec<&str> = matched.split('-').collect();
-    let starts_with_date = groups.len() >= 3
-        && groups[0].len() == 4
-        && (groups[0].starts_with("19") || groups[0].starts_with("20"))
-        && groups[1].len() == 2
-        && groups[2].len() == 2
-        && (1..=12).contains(&groups[1].parse::<u32>().unwrap_or(0))
-        && (1..=31).contains(&groups[2].parse::<u32>().unwrap_or(0));
-    !starts_with_date
+    if groups[0].len() == 2 && digits < 12 {
+        return false;
+    }
+    !starts_with_date(&groups)
 }
 
 // 카드번호는 숫자 자릿수만으로는 오탐이 많아서 Luhn 검사를 통과한 것만 가린다
@@ -264,26 +275,31 @@ impl SecretRule {
     }
 }
 
-/// 숫자만 붙여 쓴 계좌번호(10~14자리)는 바로 앞 ACCOUNT_WINDOW 글자 안에 계좌·은행을 가리키는 말이 있을 때만 가린다.
+/// 위 모양 밖의 계좌번호는 바로 앞 ACCOUNT_WINDOW 글자 안에 계좌·은행·증권사를 가리키는 말이 있을 때만 가린다:
+/// 숫자만 붙여 쓴 것, 7~9자리(대구은행 일부·증권사), 하이픈 2덩어리(증권사 4-4, 8-2)·1자리 시작 등. 숫자 7~14자리, 4덩어리까지.
 /// 숫자만으로는 학번·주문번호와 구별되지 않기 때문이다. 앞 글에 따라 정하는 규칙이라 서버(`PersonalInfoDetector`)는 검사하지 않는다
 /// (다른 정보를 가리면 글 길이가 바뀌어 서버가 본 앞 글과 달라진다. 이름·직접 넣은 단어를 서버가 검사하지 않는 것과 같다)
 const ACCOUNT_WINDOW: usize = 15;
-const ACCOUNT_WORDS: [&str; 22] = [
-    "계좌", "입금", "송금", "이체", "환불", "은행", "뱅크", "농협", "우체국", "새마을", "신협", "수협", "국민", "신한",
-    "우리", "하나", "기업", "카카오", "토스", "케이", "저축", "금고",
+const ACCOUNT_WORDS: [&str; 42] = [
+    "계좌", "통장", "입금", "송금", "이체", "환불", "출금", "은행", "뱅크", "농협", "농축협", "우체국", "새마을", "신협",
+    "수협", "산림조합", "국민", "신한", "우리", "하나", "기업", "카카오", "토스", "케이", "저축", "금고", "씨티", "제일",
+    "산업", "부산", "경남", "대구", "아이엠", "광주", "전북", "제주", "증권", "키움", "미래에셋", "삼성", "한투", "CMA",
 ];
 
 fn find_plain_accounts(text: &str, out: &mut Vec<Range>) {
-    static DIGITS: OnceLock<Regex> = OnceLock::new();
-    let digits = DIGITS.get_or_init(|| Regex::new("[0-9]+").expect("가리기 정규식"));
-    for found in digits.find_iter(text) {
+    static NUMBER: OnceLock<Regex> = OnceLock::new();
+    let number = NUMBER.get_or_init(|| Regex::new("[0-9]+(?:-[0-9]+)*").expect("가리기 정규식"));
+    for found in number.find_iter(text) {
         let (start, end) = (found.start(), found.end());
-        if !(10..=14).contains(&(end - start)) {
+        let matched = found.as_str();
+        let groups: Vec<&str> = matched.split('-').collect();
+        let digits = ascii_digits(matched).len();
+        if !(7..=14).contains(&digits) || groups.len() > 4 || starts_with_date(&groups) {
             continue;
         }
-        // 소수점·하이픈으로 이어진 숫자의 일부면 건너뛴다
-        if char_before(text, start).is_some_and(|c| c == '.' || c == '-' || is_word(c))
-            || char_after(text, end).is_some_and(|c| c == '.' || c == '-' || is_word(c))
+        // 소수점·영문에 붙은 숫자의 일부면 건너뛴다
+        if char_before(text, start).is_some_and(|c| c == '.' || is_word(c))
+            || char_after(text, end).is_some_and(|c| c == '.' || is_word(c))
         {
             continue;
         }
@@ -338,12 +354,13 @@ fn rules() -> &'static Rules {
                     |c| c.is_ascii_digit() || c == '-',
                     None,
                 ),
-                // 은행 계좌번호를 하이픈으로 쓴 모양: 3~6자리로 시작해 3~4덩어리, 숫자 합계 10~14자리.
-                // 은행마다 하이픈 위치가 달라(국민 6-2-6, 신한 3-3-6, 우리 4-3-6, 하나 3-6-5, 농협 3-4-4-2, 기업 3-6-2-3 등)
-                // 은행별로 맞추지 않고 모두 덮는 모양으로 찾는다. 숫자만 붙여 쓴 계좌는 앞에 "계좌" 같은 말이 있을 때만 가린다(아래)
+                // 은행 계좌번호를 하이픈으로 쓴 모양: 2~6자리로 시작해 3~4덩어리, 숫자 합계 10~14자리(is_account_shape).
+                // 은행마다 하이픈 위치가 달라(국민 6-2-6, 신한·케이뱅크 3-3-6, 우리 4-3-6, 하나 3-6-5, 농협·부산 3-4-4-2,
+                // 기업 3-6-2-3, 카카오뱅크 4-2-7, SC 3-2-6, 대구 3-2-6-1 등) 은행별로 맞추지 않고 모두 덮는 모양으로 찾는다.
+                // 근거: 금융결제원 「참가기관별 CMS 계좌번호 체계」(2026.5.8). 그 밖의 계좌는 앞에 "계좌" 같은 말이 있을 때만(아래)
                 GuardedRule::new(
                     MaskKind::Account,
-                    "[0-9]{3,6}(?:-[0-9]{1,7}){2,3}",
+                    "[0-9]{2,6}(?:-[0-9]{1,7}){2,3}",
                     "0-9-",
                     |c| c.is_ascii_digit() || c == '-',
                     Some(is_account_shape),
@@ -548,6 +565,26 @@ mod tests {
         assert_eq!(mask("계좌 얘기는 끝났고 이제 다른 이야기인데 1234567890"), "계좌 얘기는 끝났고 이제 다른 이야기인데 1234567890");
         assert_eq!(mask("계좌 3.1415926535897"), "계좌 3.1415926535897");
         assert_eq!(mask("계좌 id1234567890"), "계좌 id1234567890");
+    }
+
+    #[test]
+    fn 두자리로_시작하는_계좌는_12자리_이상만() {
+        // 케이뱅크 휴대폰 연결 계좌(일련 2자리 + 휴대폰 3-4-4), 토스뱅크 가상계좌
+        assert_eq!(mask("12-010-1234-5678"), "[계좌번호]");
+        assert_eq!(mask("17-1234567890"), "17-1234567890");
+        assert!(!Masker::new(&[], &[]).mask("02-1234-5678").matches.iter().any(|m| m.kind == MaskKind::Account));
+    }
+
+    #[test]
+    fn 증권사_계좌처럼_짧은_번호는_앞에_말이_있을_때만() {
+        assert_eq!(mask("키움 계좌 1234-5678"), "키움 계좌 [계좌번호]");
+        assert_eq!(mask("증권 123456789 입니다"), "증권 [계좌번호] 입니다");
+        assert_eq!(mask("한투 12345678-01"), "한투 [계좌번호]");
+        assert_eq!(mask("문제 1234-5678 번"), "문제 1234-5678 번");
+        // 날짜는 앞에 말이 있어도 그대로 둔다
+        assert_eq!(mask("입금일 2026-12-01"), "입금일 2026-12-01");
+        assert_eq!(mask("입금일 20261201"), "입금일 20261201");
+        assert_eq!(mask("이체 123456"), "이체 123456");
     }
 
     #[test]
