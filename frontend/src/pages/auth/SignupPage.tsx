@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSingleFlightMutation } from '@/hooks';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { signup } from '@/api';
+import { ME_QUERY_KEY, login, signup } from '@/api';
 import { NO_BACKEND } from '@/store';
 import {
   Button,
@@ -12,6 +13,7 @@ import {
   ErrorText,
   type LearningProfileValue,
 } from '@/components';
+import type { SignupInput } from '@/types';
 import { isPasswordValid } from '@/utils';
 import AuthCard from './components/AuthCard';
 import KakaoLoginButton from './components/KakaoLoginButton';
@@ -19,6 +21,7 @@ import MockAuthNotice from './components/MockAuthNotice';
 import PasswordRules from './components/PasswordRules';
 import SignupAgreements from './components/SignupAgreements';
 import TurnstileWidget from './components/TurnstileWidget';
+import { signupThenLogin } from './signupThenLogin';
 import { TURNSTILE_SITE_KEY } from './components/turnstile';
 
 // 자동 가입 방지는 사이트 키가 있고 실제 서버와 연결된 모드에서만 (백엔드가 없는 빌드에는 가입이 없다)
@@ -31,6 +34,7 @@ interface SignupLocationState {
 
 function SignupPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { from } = (useLocation().state ?? {}) as SignupLocationState;
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
@@ -53,9 +57,17 @@ function SignupPage() {
   const botCheckPending = BOT_CHECK_ON && !botToken;
 
   const mutation = useSingleFlightMutation({
-    mutationFn: signup,
-    onSuccess: (user) => {
-      // 로그인하면 가입 전에 고른 화면으로 이어진다
+    mutationFn: (input: SignupInput) =>
+      signupThenLogin(input, { signup, login }),
+    onSuccess: ({ user, loggedIn }) => {
+      if (loggedIn) {
+        // 로그인 화면과 같게: 이전 화면 데이터를 비우고 내 정보를 넣은 뒤 가입 전에 고른 화면으로
+        queryClient.clear();
+        queryClient.setQueryData(ME_QUERY_KEY, user);
+        navigate(from ?? '/', { replace: true });
+        return;
+      }
+      // 로그인만 실패했으면(시도 제한 등) 로그인 화면에서 이어 간다
       navigate('/login', { state: { signedUpEmail: user.email, from } });
     },
     // 토큰은 한 번만 쓸 수 있어서, 가입이 실패하면(이메일 중복 등) 확인을 새로 받는다
