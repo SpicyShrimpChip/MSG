@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useQuiz, useSingleFlightMutation } from '@/hooks';
@@ -7,6 +7,7 @@ import {
   CURRICULUM_QUERY_KEY,
   QUIZZES_QUERY_KEY,
   STUDY_QUERY_KEY,
+  getLatestQuizResult,
   quizResultQuery,
   submitQuiz,
 } from '@/api';
@@ -38,6 +39,7 @@ import {
   toAnswers,
   type Draft,
 } from './quizDraft';
+import { isUncertainFailure, submitOnce } from './submitOnce';
 
 const SHORT_MAX = 200;
 const ESSAY_MAX = 5000;
@@ -151,10 +153,20 @@ function QuizForm({ quizId }: { quizId: number }) {
   const [confirming, setConfirming] = useState(false);
   useEffect(() => saveDraft(quizId, draft), [quizId, draft]);
 
+  // 지난 제출이 응답 없이 끝났고 들어갔는지도 확인하지 못했으면, 다음 제출 전에 먼저 확인한다(submitOnce)
+  const uncertainRef = useRef(false);
   // 채점은 서버가 한다. 받은 결과를 결과 화면 캐시에 넣고 목록의 지난 점수를 새로 받는다
   const mutation = useSingleFlightMutation({
-    mutationFn: (answers: QuizAnswer[]) => submitQuiz(quizId, answers),
+    mutationFn: (answers: QuizAnswer[]) =>
+      submitOnce(quizId, answers, uncertainRef.current, {
+        submit: submitQuiz,
+        latest: getLatestQuizResult,
+      }),
+    onError: (error) => {
+      uncertainRef.current = isUncertainFailure(error);
+    },
     onSuccess: (result) => {
+      uncertainRef.current = false;
       clearDraft(quizId);
       queryClient.setQueryData(quizResultQuery(quizId).queryKey, result);
       void queryClient.invalidateQueries({
