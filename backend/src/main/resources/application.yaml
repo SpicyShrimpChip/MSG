@@ -106,6 +106,10 @@ app:
     keep-days: 90
     cleanup-interval: 6h
 
+  # 개발 전용 API(/api/dev/**, 프론트 /dev/mask의 서버 재검사). prod 프로필에서는 켜도 만들지 않는다
+  dev-tools:
+    enabled: ${DEV_TOOLS_ENABLED:false}
+
   ai-daily-limit:
     calls: ${AI_DAILY_CALL_LIMIT:500}
     user-calls: ${AI_USER_DAILY_CALL_LIMIT:40}

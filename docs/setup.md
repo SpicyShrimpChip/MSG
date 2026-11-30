@@ -97,6 +97,39 @@ docker ps                      # 켜진 컨테이너 보기
 
 DB 안을 보려면 `docker exec -it db-postgres-1 psql -U msg_migrator msg`. 나갈 때는 `\q`(슬래시가 아니라 백슬래시)예요. 확인용 SQL은 `docs/backend-design.md` 8번.
 
+## 개발 도구: 가짜 AI 서버·시드·가리기 확인 (개발 전용)
+
+**모두 내 컴퓨터에서만 쓰는 개발 도구예요. 운영 서버·배포 설정에는 쓰지 않아요.**
+
+**가짜 AI 서버** (`tools/fake-llm/server.mjs`, Node만 있으면 돼요): GPT·Claude·Gemini API의 응답 모양을 흉내 내고, 분석·퀴즈·채점·자료 개념·개념 설명·요약마다 백엔드 검증을 통과하는 가짜 답을 줘요. 실제 AI를 부르지 않아 요금이 들지 않고, 판단 내용에는 의미가 없어요.
+
+```bash
+node tools/fake-llm/server.mjs      # http://127.0.0.1:4010 (FAKE_LLM_PORT로 바꿔요)
+```
+
+백엔드는 코드 수정 없이 환경변수로 붙여요. 키·모델 이름은 아무 값이면 되고, `backend/.env`에 실제 키가 있어도 환경변수가 이겨요. 아래는 Git Bash 기준이고 H2 메모리 DB로 띄우는 예예요(도커 불필요).
+
+```bash
+cd backend
+export SPRING_PROFILES_ACTIVE=default TURNSTILE_SECRET_KEY= MATERIAL_CONTENT_ENABLED=true DEV_TOOLS_ENABLED=true AI_USER_DAILY_CALL_LIMIT=1000
+export OPENAI_API_KEY=fake OPENAI_MODEL=fake-gpt ANTHROPIC_API_KEY=fake ANTHROPIC_MODEL=fake-claude GEMINI_API_KEY=fake GEMINI_MODEL=fake-gemini
+export APP_LLM_OPENAI_BASE_URL=http://127.0.0.1:4010 APP_LLM_ANTHROPIC_BASE_URL=http://127.0.0.1:4010 APP_LLM_GEMINI_BASE_URL=http://127.0.0.1:4010
+./gradlew bootRun
+```
+
+- `TURNSTILE_SECRET_KEY=`(빈 값)은 가입 봇 확인을, `AI_USER_DAILY_CALL_LIMIT`은 하루 호출 한도(기본 40회)를 비켜 가요. `DEV_TOOLS_ENABLED`는 아래 가리기 확인 화면의 서버 재검사용이에요.
+- 제공사별 동작 바꾸기: `curl "http://127.0.0.1:4010/__set?openai=fail&gemini=slow:5000"`. 값은 `ok`·`fail`(500)·`429`·`badjson`(JSON이 아닌 답)·`disagree`(모델마다 다른 판단)·`slow:<ms>`, 세 곳을 한 번에 바꿀 때는 `all=`.
+- 기능별 호출 수는 `http://127.0.0.1:4010/__state`, 처음 상태로 되돌리기는 `/__reset`이에요.
+- 백엔드 지시문의 첫 줄이 바뀌면 가짜 서버가 기능을 구분하지 못해 `unknown`으로 세요. 그때는 `server.mjs`의 `featureOf`를 같이 고쳐요.
+
+**시드** (`tools/seed/seed-local.mjs`): 위처럼 띄운 로컬 백엔드에 테스트 계정·과목(키워드 포함)·가져온 대화 1개·퀴즈 1개를 만들어요. 다시 실행하면 있는 계정·과목은 그대로 써요. 계정과 비밀번호는 실행 결과에 나와요(로컬 전용 값).
+
+```bash
+node tools/seed/seed-local.mjs
+```
+
+**가리기 확인 화면** (`/dev/mask`): 개발 서버(`npm run dev`)에만 있고 운영 빌드에는 빠져요. 글과 과목 키워드를 넣으면 실제 가리기 결과와 가린 곳마다 종류, 그 대화가 키워드로 분석에 들어가는지 보여 줘요. 서버 재검사(`PersonalInfoDetector`)는 실제 API 모드(`VITE_USE_MOCK=false`, 5174 포트)에서 로그인하고 백엔드를 `DEV_TOOLS_ENABLED=true`로 띄웠을 때만 돼요.
+
 ## VS Code로 DB 보기 (선택)
 
 표를 눈으로 보고 싶으면 VS Code 확장 **PostgreSQL**(Microsoft, `ms-ossdata.vscode-pgsql`, 추천 목록에 들어 있어요)을 설치해요. 왼쪽 코끼리 아이콘 → **Add Connection**에서 아래처럼 채우고 **Test Connection**으로 확인한 뒤 **Save & Connect**를 눌러요. Docker Desktop과 컨테이너가 켜져 있어야 해요.
