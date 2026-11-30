@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BookMarked } from 'lucide-react';
+import { BookMarked, Footprints } from 'lucide-react';
 import { COURSES_QUERY_KEY, MATERIALS_QUERY_KEY, deleteCourse } from '@/api';
-import { useCourses, useSingleFlightMutation } from '@/hooks';
+import { useCourses, useMaterials, useSingleFlightMutation } from '@/hooks';
 import {
   AsyncBoundary,
   ConfirmDialog,
+  Button,
   EmptyState,
+  Notice,
   SubPage,
   ErrorText,
   ActionNotice,
@@ -19,6 +21,7 @@ import CourseForm from './components/CourseForm';
 function CourseManager() {
   const queryClient = useQueryClient();
   const { data: courses } = useCourses();
+  const { data: materials } = useMaterials();
   const [editing, setEditing] = useState<Course | null>(null);
   const [deleting, setDeleting] = useState<Course | null>(null);
   // 삭제 결과 알림. 누른 삭제 버튼이 목록과 함께 사라지므로 포커스를 이 알림으로 옮긴다
@@ -59,6 +62,29 @@ function CourseManager() {
 
   return (
     <>
+      {/* 처음 쓰는 사람이 순서를 알 수 있게: 자료를 아직 안 올렸을 때만. 과목을 만들면 다음 단계로 가는 버튼이 붙는다 */}
+      {materials.length === 0 && (
+        <Notice icon={Footprints} iconClassName="text-primary">
+          <p className="text-lg font-semibold text-heading">
+            처음이라면 이 순서로 시작해요
+          </p>
+          <ol className="mt-2 flex list-inside list-decimal flex-col gap-1 text-base text-ink">
+            <li>이 화면에서 과목과 키워드 등록</li>
+            <li>필기·정리 노트 같은 학습자료 올리기</li>
+            <li>퀴즈를 풀고 결과로 부족한 개념 확인</li>
+          </ol>
+          {courses.length > 0 && (
+            <Button
+              to="/materials/upload"
+              variant="secondary"
+              className="mt-3 self-start"
+            >
+              다음: 자료 올리기
+            </Button>
+          )}
+        </Notice>
+      )}
+
       <CourseForm
         key={editing?.id ?? 'new'}
         courses={courses}
@@ -76,7 +102,7 @@ function CourseManager() {
           <EmptyState
             icon={<BookMarked size={24} aria-hidden="true" />}
             title="아직 등록한 과목이 없어요"
-            description="이번 학기 과목과 키워드를 등록하면, AI 대화를 가져올 때 공부한 대화만 골라낼 수 있어요."
+            description="과목 이름과 수업에 자주 나오는 키워드를 위에서 등록해 주세요. 키워드는 퀴즈에서 다룰 개념이 되고, AI 대화를 가져올 때 공부한 대화를 고르는 데도 써요."
           />
         ) : (
           <ul className="flex flex-col gap-3">
@@ -112,7 +138,7 @@ function CoursePage() {
   return (
     <SubPage
       title="내 과목"
-      description="이번 학기 과목을 등록하면 공부한 대화를 과목별로 골라 드려요"
+      description="이번 학기 과목과 키워드를 등록해요. 자료·퀴즈·대화 가져오기가 모두 과목을 기준으로 돼요"
     >
       <AsyncBoundary>
         <CourseManager />
