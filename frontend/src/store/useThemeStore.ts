@@ -83,3 +83,22 @@ export const useThemeStore = create<ThemeState>()(
 darkQuery().addEventListener('change', () => {
   if (useThemeStore.getState().preference === 'system') applyTheme('system');
 });
+
+// 인쇄(PDF로 받기·Ctrl+P)는 늘 밝은 화면으로 한다. 브라우저는 인쇄할 때 배경색을 빼고 글자색만 남겨서,
+// 다크 모드의 밝은 글자가 흰 종이에 흐리게 찍힌다. 색 토큰이 :root에서 서서히 바뀌는 전환이 끼면
+// 중간 색으로 찍히므로 theme-vt로 전환을 끈 채 바꾼다
+let darkBeforePrint = false;
+window.addEventListener('beforeprint', () => {
+  const root = document.documentElement;
+  darkBeforePrint = root.classList.contains('dark');
+  if (!darkBeforePrint) return;
+  root.classList.add('theme-vt');
+  root.classList.remove('dark');
+});
+window.addEventListener('afterprint', () => {
+  if (!darkBeforePrint) return;
+  darkBeforePrint = false;
+  const root = document.documentElement;
+  root.classList.add('dark');
+  requestAnimationFrame(() => root.classList.remove('theme-vt'));
+});
