@@ -172,6 +172,19 @@
     @apply bg-surface font-sans break-keep text-ink antialiased;
   }
 
+  /* 인쇄(PDF로 받기)는 배경색까지 찍는다. 브라우저는 기본으로 배경을 빼서 순서 번호 원·숙련도 막대·모델 칸 색이 사라진다.
+     인쇄 때는 늘 밝은 화면이라(useThemeStore) 잉크 부담이 작고, 페이지 바탕만 흰 종이로 둔다 */
+  @media print {
+    html {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      @apply bg-surface-raised;
+    }
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
   }
