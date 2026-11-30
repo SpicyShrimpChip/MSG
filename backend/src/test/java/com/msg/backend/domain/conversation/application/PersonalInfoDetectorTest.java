@@ -72,4 +72,12 @@ class PersonalInfoDetectorTest {
 		assertThat(detector.containsPersonalInfo("")).isFalse();
 		assertThat(detector.containsPersonalInfo(null)).isFalse();
 	}
+
+	@Test
+	void 걸린_규칙_이름을_규칙_순서로_돌려준다() {
+		assertThat(detector.detectedKinds("서버 192.168.0.1, 메일 test@example.com, 계좌 110-123-456789"))
+				.containsExactly("email", "account", "ip");
+		assertThat(detector.detectedKinds("TCP는 연결 지향이다")).isEmpty();
+		assertThat(detector.detectedKinds(null)).isEmpty();
+	}
 }

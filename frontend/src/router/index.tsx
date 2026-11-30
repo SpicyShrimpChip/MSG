@@ -218,6 +218,19 @@ export const router = createBrowserRouter([
         lazy: lazyPage(() => import('@/pages/search/SearchPage')),
       },
 
+      // 개발 서버 전용 확인 화면. 운영 빌드에서는 import.meta.env.DEV가 false로 바뀌어 이 줄과 화면 코드가 빠진다
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'dev/mask',
+              handle: {
+                title: '가리기 확인 (개발 전용)',
+              } satisfies RouteHandle,
+              lazy: lazyPage(() => import('@/pages/dev/DevMaskPage')),
+            },
+          ]
+        : []),
+
       {
         path: '*',
         handle: { title: '페이지를 찾을 수 없어요' } satisfies RouteHandle,
