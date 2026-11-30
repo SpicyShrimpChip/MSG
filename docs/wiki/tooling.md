@@ -167,3 +167,17 @@
 - 원인: 컴퓨터 이름과 사용자 이름이 같아서(`이름\이름`) 사용자 이름만 적은 권한이 사용자가 아니라 컴퓨터 계정(`이름\`)에 들어갔다. 상속을 끊어 내 계정의 권한이 모두 사라졌다.
 - 해결: 관리자 PowerShell에서 `takeown /f <키>` → `icacls <키> /inheritance:r /grant:r "$(whoami):F"` → 잘못 들어간 항목은 `ssh` 오류 메시지의 SID로 `icacls <키> /remove "*<SID>"`. 결과가 `whoami` 한 줄만 남은 뒤 접속됐다.
 - 다음에는: Windows 권한은 `$env:USERNAME` 대신 `$(whoami)`(컴퓨터\사용자)로 준다. 바꾼 뒤 `icacls <키>`로 남은 항목이 내 계정 하나인지 보고 접속한다.
+
+## 서버 `backend.env`에 키를 붙여 넣었더니 compose가 "unexpected character"로 파일을 못 읽는다 (2026-11-30, docs/wiki-server-env)
+
+- 상황: Windows 터미널에서 SSH로 서버에 들어가 `nano backend.env`에 AI 키를 붙여 넣었다. 붙여 넣기 단축키를 몇 가지 시도한 뒤 `./deploy.sh`가 `line 1: unexpected character ";" in variable name "61;1;6;…;52c# …"`로 멈췄다. nano에서 Shift+Insert는 붙여 넣기가 아니라 "File to insert"(파일 끼워 넣기) 창을 열었다.
+- 원인: 터미널 장치 응답 형식(`…;52c`)의 글자가 nano 입력으로 들어가 파일 첫 줄 앞에 박혔다. compose가 파일을 못 읽고 멈춰서 서버는 옛 설정 그대로 돌고 있었다.
+- 해결: `sed -i '1s/^[^#]*#/#/' backend.env`로 첫 줄 앞 글자를 지웠다. 키 줄은 값을 출력하지 않고 이름·길이·허용 글자만 보는 `awk`로 확인했다.
+- 다음에는: 비밀값 파일을 nano로 고친 뒤 `./deploy.sh` 전에 `grep -nE '[0-9]+(;[0-9]+){4,}c' backend.env`로 섞인 글자가 없는지 본다(줄 번호만 나온다). nano 안에서 Shift+Insert는 쓰지 않는다.
+
+## 서버 키를 바꾼 뒤 컨테이너 안 키 길이로 확인했는데 옛 키와 길이가 같아 구분되지 않았다 (2026-11-30, docs/wiki-server-env)
+
+- 상황: `backend.env`의 AI 키를 바꾼 뒤 화면에서 분석이 "API 키가 맞지 않아" 실패했다. 컨테이너 안 키 길이(`echo ${#OPENAI_API_KEY}`)가 새 키 길이와 같아 반영된 줄 알았다.
+- 원인: 앞선 오류로 `deploy.sh`가 멈춰 백엔드 컨테이너가 다시 만들어지지 않았다. 옛 키도 같은 제공사·형식이라 길이가 같았다.
+- 해결: `docker compose ps backend`의 `CREATED`가 하루 전인 것을 보고 `./deploy.sh`를 다시 돌렸다. `CREATED`가 방금으로 바뀐 뒤 퀴즈가 만들어졌다.
+- 다음에는: env 파일을 바꾼 뒤에는 `CREATED`로 반영을 확인한다. 키가 진짜인지는 괄호 안에서 키를 읽어 제공사 모델 목록 API의 상태 코드만 본다. 목록이 200이어도 지출 한도(Anthropic은 키가 아니라 조직 전체에 걸린다)에 걸리면 호출은 거절되니, 마지막은 화면에서 기능 하나로 확인한다.
