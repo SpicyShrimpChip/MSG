@@ -122,6 +122,7 @@ git fetch && git push origin origin/main:production
 
 ## 배포 뒤 점검표
 
+- [ ] 서버에서 `~/MSG/deploy/check.sh`가 "모두 정상이에요"로 끝나는지 (디스크·백업·자동 배포 타이머·이미지 태그·재시작·스왑을 읽기만 해서 본다. 언제 돌려도 된다)
 - [ ] 가입(Turnstile) → 로그인 → 새로고침해도 로그인 유지(Refresh 쿠키) → 로그아웃
 - [ ] 접속 IP: `docker compose logs backend`에서 로그인 실패를 여러 번 내 본 뒤, 다른 기기(휴대폰 데이터)에서는 막히지 않는지
 - [ ] 자료 업로드 15MB 안팎(Vercel 전달에서 크기 제한이 있는지 문서로 확인하지 못함)
