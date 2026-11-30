@@ -1,6 +1,7 @@
 package com.msg.backend.domain.conversation.application;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -83,6 +84,18 @@ public class PersonalInfoDetector {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * 걸린 규칙 이름(secret·email·rrn·card·phone·account·ip, 규칙 순서). 개발 전용 확인 화면(/dev/mask)용이고
+	 * 가져오기 판단은 containsPersonalInfo를 쓴다. 찾은 글자는 돌려주지 않는다.
+	 */
+	public List<String> detectedKinds(String text) {
+		if (text == null || text.isEmpty()) {
+			return List.of();
+		}
+		return RULES.stream().filter(rule -> matchesAny(text, List.of(rule)))
+				.map(rule -> rule.kind().name().toLowerCase(Locale.ROOT)).toList();
 	}
 
 	static boolean isExampleIp(String ip) {
