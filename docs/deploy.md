@@ -106,7 +106,8 @@ git fetch && git push origin origin/main:production
 
 - 빨리 감기만 되고, 보호 규칙("production protection")이 강제 푸시와 삭제를 막는다.
 - **프론트:** Vercel이 production 브랜치를 배포한다(1분 안팎).
-- **백엔드:** 서버의 `deploy/auto-deploy.sh`(systemd 타이머 `msg-auto-deploy`, 1분마다)가 production이 바뀐 것을 보고, production의 마지막 백엔드 변경 커밋 이미지(`sha-<앞 7자리>`)로 서버를 바꾼다. 레포를 production으로 맞추고 `.env`의 `BACKEND_IMAGE`를 바꾼 뒤 `./deploy.sh`. 이미지가 아직 없으면(main 머지 직후) Backend CI가 올릴 때까지 1분마다 다시 본다. Caddyfile이 바뀌었으면 Caddy도 다시 띄운다. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
+- **백엔드:** 서버의 `deploy/auto-deploy.sh`(systemd 타이머 `msg-auto-deploy`, 1분마다)가 production이 바뀐 것을 보고, production의 마지막 백엔드 변경 커밋 이미지(`sha-<앞 7자리>`)로 서버를 바꾼다. 이미지를 먼저 받고, 레포를 production으로 맞춘 뒤 그 태그로 `./deploy.sh`를 돌려 응답을 확인한 다음에 `.env`의 `BACKEND_IMAGE`를 고친다. 이미지가 아직 없거나 받지 못하면(main 머지 직후, 네트워크) 1분마다 다시 본다. Caddyfile이 바뀌었으면 Caddy도 다시 띄운다. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
+- **새 이미지가 2분 안에 응답하지 않으면** 이전 이미지로 되돌리고 그 태그를 `deploy/.auto-deploy-failed`에 적어, 같은 이미지는 다시 시도하지 않는다(매분 서비스가 끊기지 않게). 고친 커밋을 내보내면 태그가 바뀌어 다시 시도한다. 같은 이미지로 다시 하려면 그 파일을 지운다. 이때 `systemctl status msg-auto-deploy`가 failed로 보이고 Verify production도 실패한다.
 - **확인:** `.github/workflows/verify-production.yml`이 운영 주소 `/api` 응답의 `X-Backend-Version`(Caddy가 `.env`의 `BACKEND_IMAGE`를 붙임)이 기대한 이미지가 될 때까지 기다린다. 20분 안에 안 바뀌면 실패(Actions 탭·메일). 비밀값 없이 공개 주소만 부른다.
 - 백엔드 변경이 있으면 보통 2~3분, 화면만 바뀌면 1분 안팎이다. 두 쪽이 몇 분 차이로 바뀌므로 API 응답은 필드를 더하기만 하고, 빼거나 바꿀 때는 두 번에 나눠 내보낸다(먼저 새 필드 추가 → 프론트가 옮긴 뒤 옛 필드 제거).
 - DB 마이그레이션이 든 내보내기는 직전 백업을 확인하고 내보낸다(서버 `docker compose logs backend`로 Flyway 결과를 본다).
@@ -165,7 +166,9 @@ EC2 주소(sslip.io)는 숨긴 주소가 아니라 누구나 바로 요청할 �
 
 ## 백업과 복원
 
-- `deploy/backup.sh`가 매일 DB(`pg_dump` custom 형식)와 업로드 파일(tar)을 `deploy/backups/`에 남기고 **7일 지난 것은 지운다.** 백업에도 개인정보가 있으므로 서버 밖으로 옮기지 않는다. 탈퇴한 사용자의 정보도 백업에서 7일 안에 지워진다(처리방침 5번).
+- `deploy/backup.sh`가 매일 DB(`pg_dump` custom 형식)와 업로드 파일(tar)을 `deploy/backups/`에 남기고 **7일이 된 것은 지운다**(최근 7벌). 백업에도 개인정보가 있으므로 서버 밖으로 옮기지 않는다. 탈퇴한 사용자의 정보도 백업에서 7일 안에 지워진다(처리방침 5번).
+- 덤프의 목차를 읽고 압축 파일을 검사한 뒤에만 백업으로 남긴다. 실패하면 만들던 파일을 지우고 옛 백업도 지우지 않는다. 결과는 `~/msg-backup.log`에 남는다.
+- **백업이 빠졌을 때 알림(선택):** healthchecks.io 같은 무료 확인 서비스에서 "하루 한 번" 검사를 만들고, 그 주소를 crontab 줄 앞에 `BACKUP_PING_URL=<주소> `로 붙인다. 백업이 성공할 때마다 그 주소를 불러, 하루 넘게 안 오면 서비스가 메일을 보낸다.
 - 서버(디스크)가 통째로 망가지면 위 백업도 같이 잃는다. 그래서 디스크 스냅샷을 **12시간마다 자동으로**(한국 새벽 4시·오후 4시) 찍어 서버 밖에 7일 보관한다(EC2 → 수명 주기 관리자, 대상 태그 `Name=msg-backend`). 디스크가 암호화되어 있어 스냅샷도 암호화된다. 잃을 수 있는 데이터는 최대 12시간치다. 시연 직전 등 중요한 시점에는 하나를 수동으로 더 만든다(콘솔 → EC2 → 볼륨 → 스냅샷 생성).
 - **복원** (같은 서버나 새 서버, 백엔드를 멈춘 상태에서):
   ```bash
