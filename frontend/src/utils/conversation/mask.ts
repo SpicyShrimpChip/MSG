@@ -3,7 +3,15 @@ import { oneLine } from './shared';
 import type { ParsedConversation } from './types';
 
 export type MaskKind =
-  'secret' | 'email' | 'rrn' | 'card' | 'phone' | 'ip' | 'name' | 'custom';
+  | 'secret'
+  | 'email'
+  | 'rrn'
+  | 'card'
+  | 'phone'
+  | 'account'
+  | 'ip'
+  | 'name'
+  | 'custom';
 
 export const MASK_LABELS: Record<MaskKind, string> = {
   secret: '[키·토큰]',
@@ -11,6 +19,7 @@ export const MASK_LABELS: Record<MaskKind, string> = {
   rrn: '[주민등록번호]',
   card: '[카드번호]',
   phone: '[전화번호]',
+  account: '[계좌번호]',
   ip: '[IP]',
   name: '[이름]',
   custom: '[가린 단어]',
