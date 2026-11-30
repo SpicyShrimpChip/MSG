@@ -1,8 +1,6 @@
-import { useState, type SubmitEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
-import * as m from 'motion/react-m';
 import { MATERIALS_QUERY_KEY, uploadMaterial } from '@/api';
 import {
   AsyncBoundary,
@@ -11,24 +9,18 @@ import {
   FormRow,
   SelectInput,
   SubPage,
-  TextInput,
   Spinner,
 } from '@/components';
+import { MATERIAL_EXTENSIONS, MATERIAL_MAX_SIZE_MB } from '@/constants';
+import { useCourses } from '@/hooks';
+import { MATERIAL_FORMAT_LABEL, formatSemester } from '@/utils';
+import UploadFileList from './components/UploadFileList';
 import {
-  FADE_UP,
-  MATERIAL_EXTENSIONS,
-  MATERIAL_MAX_SIZE_MB,
-  MATERIAL_TITLE_MAX_LENGTH,
-} from '@/constants';
-import { useCourses, useSingleFlightMutation } from '@/hooks';
-import {
-  MATERIAL_FORMAT_LABEL,
-  createRequestKey,
-  formatSemester,
-  isNoResponseError,
-  normalizeKeyword,
-  validateMaterialFile,
-} from '@/utils';
+  MAX_FILES_PER_UPLOAD,
+  addFiles,
+  uploadQueue,
+  type UploadItem,
+} from './uploadQueue';
 
 const ACCEPT = MATERIAL_EXTENSIONS.map((ext) => `.${ext}`).join(',');
 const ACCEPT_LABEL = `${MATERIAL_FORMAT_LABEL} · ${MATERIAL_MAX_SIZE_MB}MB까지`;
@@ -36,59 +28,50 @@ const ACCEPT_LABEL = `${MATERIAL_FORMAT_LABEL} · ${MATERIAL_MAX_SIZE_MB}MB까�
 function MaterialUploadForm() {
   const { data: courses } = useCourses();
   const [courseId, setCourseId] = useState('');
-  const [title, setTitle] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string>();
+  const [items, setItems] = useState<UploadItem[]>([]);
+  const [rejected, setRejected] = useState<string[]>([]);
   const [agreed, setAgreed] = useState(false);
-  // 같은 올리기가 두 번 저장되지 않게 하는 요청 키. 서버는 같은 키면 이미 올린 자료를 돌려준다.
-  // 응답을 못 받은 실패(시간 초과·연결 끊김)는 서버가 저장했을 수 있어 다시 보낼 때 같은 키를 쓰고, 파일을 바꾸면 새 키로 바꾼다
-  const [requestKey, setRequestKey] = useState(createRequestKey);
+  const [uploading, setUploading] = useState(false);
+  // 두 번 눌러도 한 번만 올린다(상태는 다시 그린 뒤에야 바뀐다)
+  const lockRef = useRef(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  // 올리면 목록을 새로 받고, 요약이 만들어지는 과정을 볼 수 있게 자료 상세로 옮겨 간다
-  const mutation = useSingleFlightMutation({
-    mutationFn: uploadMaterial,
-    onSuccess: (material) => {
-      void queryClient.invalidateQueries({ queryKey: MATERIALS_QUERY_KEY });
-      navigate(`/materials/${material.id}`);
-    },
-    onError: (error) => {
-      if (!isNoResponseError(error)) setRequestKey(createRequestKey());
-    },
-  });
-
   const hasCourses = courses.length > 0;
+  const pending = items.filter((item) => item.status !== 'done');
+  const failedCount = items.filter((item) => item.status === 'failed').length;
 
-  const handleFileChange = (picked: File | undefined) => {
-    mutation.reset();
-    setRequestKey(createRequestKey());
-    if (!picked) {
-      setFile(null);
-      setFileError(undefined);
-      return;
-    }
-    const error = validateMaterialFile(picked);
-    setFileError(error);
-    setFile(error ? null : picked);
-    // 제목이 비어 있으면 파일 이름을 제안한다
-    if (!error && !title) {
-      setTitle(
-        picked.name.replace(/\.[^.]+$/, '').slice(0, MATERIAL_TITLE_MAX_LENGTH),
-      );
-    }
+  const handleFiles = (picked: File[]) => {
+    const added = addFiles(items, picked);
+    setItems(added.items);
+    setRejected(added.rejected);
   };
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const trimmed = normalizeKeyword(title);
-    if (!file || !agreed || !courseId || !trimmed) return;
-    mutation.mutate({
-      courseId: Number(courseId),
-      title: trimmed,
-      file,
-      requestKey,
-    });
+    if (lockRef.current || !agreed || !courseId || pending.length === 0) return;
+    lockRef.current = true;
+    setUploading(true);
+    setRejected([]);
+    try {
+      const result = await uploadQueue(items, Number(courseId), {
+        upload: uploadMaterial,
+        onChange: (index, item) =>
+          setItems((prev) => prev.map((old, i) => (i === index ? item : old))),
+      });
+      void queryClient.invalidateQueries({ queryKey: MATERIALS_QUERY_KEY });
+      if (result.every((item) => item.status === 'done')) {
+        // 하나면 요약이 만들어지는 과정을 볼 수 있게 자료 상세로, 여러 개면 목록으로
+        navigate(
+          result.length === 1
+            ? `/materials/${result[0].materialId}`
+            : '/materials',
+        );
+      }
+    } finally {
+      lockRef.current = false;
+      setUploading(false);
+    }
   };
 
   return (
@@ -107,6 +90,7 @@ function MaterialUploadForm() {
               id="material-course"
               required
               value={courseId}
+              disabled={uploading}
               onChange={(e) => setCourseId(e.target.value)}
               className="w-full"
             >
@@ -123,31 +107,40 @@ function MaterialUploadForm() {
           label="자료 파일"
           htmlFor="material-file"
           required
-          error={fileError ?? ''}
+          error={rejected.join(' ')}
         >
           <FileDropZone
             id="material-file"
             accept={ACCEPT}
-            title={file ? file.name : '파일을 끌어다 놓거나 눌러서 고르세요'}
-            description={
-              file ? '다른 파일을 고르려면 다시 눌러 주세요' : ACCEPT_LABEL
+            multiple
+            busy={uploading}
+            title={
+              items.length > 0
+                ? '파일을 더 고르려면 다시 눌러 주세요'
+                : '파일을 끌어다 놓거나 눌러서 고르세요'
             }
-            aria-invalid={fileError ? true : undefined}
+            description={`${ACCEPT_LABEL} · 한 번에 ${MAX_FILES_PER_UPLOAD}개까지`}
+            aria-invalid={rejected.length > 0 ? true : undefined}
             aria-describedby="material-file-error"
-            onFiles={(files) => handleFileChange(files[0])}
+            onFiles={handleFiles}
           />
         </FormRow>
-        <FormRow label="자료 제목" htmlFor="material-title" required>
-          <TextInput
-            id="material-title"
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={MATERIAL_TITLE_MAX_LENGTH}
-            placeholder="운영체제 3주차 정리 노트"
+        {items.length > 0 && (
+          <UploadFileList
+            items={items}
+            busy={uploading}
+            onTitle={(index, title) =>
+              setItems((prev) =>
+                prev.map((item, i) =>
+                  i === index ? { ...item, title } : item,
+                ),
+              )
+            }
+            onRemove={(index) =>
+              setItems((prev) => prev.filter((_, i) => i !== index))
+            }
           />
-        </FormRow>
+        )}
       </div>
 
       <section className="rounded-2xl border border-line p-5">
@@ -172,24 +165,38 @@ function MaterialUploadForm() {
         </label>
       </section>
 
-      <AnimatePresence>
-        {mutation.isError && (
-          <m.p {...FADE_UP} role="alert" className="text-body text-danger">
-            {mutation.error.message}
-          </m.p>
-        )}
-      </AnimatePresence>
+      {failedCount > 0 && !uploading && (
+        <p role="alert" className="text-body text-danger">
+          {failedCount}개를 올리지 못했어요. 이유를 확인하고 다시 올려 주세요.
+          올린 파일은 다시 올리지 않아요.
+        </p>
+      )}
 
       <div className="flex">
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full"
-          disabled={mutation.isPending || !agreed || !file || !hasCourses}
-        >
-          {mutation.isPending && <Spinner size={18} />}
-          {mutation.isPending ? '올리는 중…' : '자료 올리기'}
-        </Button>
+        {/* 실패한 파일을 빼서 남은 것이 모두 올린 파일이면 목록으로 가는 버튼 */}
+        {pending.length === 0 && items.length > 0 ? (
+          <Button to="/materials" size="lg" className="w-full">
+            올린 자료 보기
+          </Button>
+        ) : (
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={
+              uploading || !agreed || pending.length === 0 || !hasCourses
+            }
+          >
+            {uploading && <Spinner size={18} />}
+            {uploading
+              ? '올리는 중…'
+              : failedCount > 0
+                ? `남은 ${pending.length}개 다시 올리기`
+                : pending.length > 1
+                  ? `자료 ${pending.length}개 올리기`
+                  : '자료 올리기'}
+          </Button>
+        )}
       </div>
     </form>
   );
@@ -200,7 +207,7 @@ function MaterialUploadPage() {
     <SubPage
       narrow="form"
       title="자료 올리기"
-      description="공부할 자료를 올리면 요약과 핵심 개념을 정리해 드려요"
+      description="공부할 자료를 올리면 요약과 핵심 개념을 정리해 드려요. 여러 파일을 한 번에 올릴 수 있어요"
     >
       <AsyncBoundary>
         <MaterialUploadForm />
