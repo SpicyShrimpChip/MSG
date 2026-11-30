@@ -36,6 +36,7 @@ graphify-out/
 # 운영 서버 비밀값·백업 (deploy/)
 deploy/backend.env
 deploy/backups/
+deploy/.auto-deploy-failed
 
 # 파이썬 실행 때 생기는 캐시
 __pycache__/
