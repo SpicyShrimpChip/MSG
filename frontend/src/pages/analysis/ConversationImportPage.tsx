@@ -1,7 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Info } from 'lucide-react';
-import { AsyncBoundary, Card, Notice, SubPage } from '@/components';
+import { AsyncBoundary, Card, SubPage } from '@/components';
 import { useCourses, useMe, useSavedMaskWords } from '@/hooks';
 import {
   chosenConversations,
@@ -11,6 +9,7 @@ import {
   type MaskOptions,
   type MergedImport,
 } from '@/utils';
+import AnalysisConsentNotice from './components/AnalysisConsentNotice';
 import CourseQuickForm from './components/import/CourseQuickForm';
 import FileStep from './components/import/FileStep';
 import ImportSteps from './components/import/ImportSteps';
@@ -108,18 +107,7 @@ function ConversationImportPage() {
       <ImportSteps current={step} />
 
       {/* 서버는 동의하지 않은 사용자의 대화를 받지 않는다(403). 보내기 전에 미리 알려 준다 */}
-      {me && !me.aiAnalysisConsent && (
-        <Notice icon={Info}>
-          <p>
-            AI 대화 분석에 동의해야 대화를 보낼 수 있어요. 파일 읽기와 개인정보
-            가리기는 지금도 해 볼 수 있고, 동의는{' '}
-            <Link to="/mypage" className="text-primary underline">
-              마이페이지
-            </Link>
-            에서 할 수 있어요.
-          </p>
-        </Notice>
-      )}
+      <AnalysisConsentNotice where="import" />
 
       {step === 0 && (
         <AsyncBoundary>

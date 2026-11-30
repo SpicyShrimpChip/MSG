@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock, UserRound } from 'lucide-react';
 import {
@@ -216,6 +216,15 @@ function AiConsentSection({ me }: { me: User }) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const { clear: clearMaskWords } = useSavedMaskWords(me.id);
+  // 분석 화면의 "마이페이지에서 동의하기"(/mypage#mypage-ai-consent)로 왔으면 이 칸으로 내려간다
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#mypage-ai-consent') {
+      document
+        .getElementById('mypage-ai-consent')
+        ?.scrollIntoView({ block: 'start' });
+    }
+  }, [hash]);
   const mutation = useSingleFlightMutation({
     mutationFn: (aiAnalysis: boolean) => updateConsents({ aiAnalysis }),
     onSuccess: (user) => {
