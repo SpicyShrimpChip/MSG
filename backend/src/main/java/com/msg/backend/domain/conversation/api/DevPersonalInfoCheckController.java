@@ -17,13 +17,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 개발 전용: 프론트 개발 화면(/dev/mask)이 가린 글을 서버 개인정보 검사(PersonalInfoDetector)에도 걸리는지 확인한다.
- * app.dev-tools.enabled(DEV_TOOLS_ENABLED)가 true일 때만 만들어지고, prod 프로필에서는 켜도 만들지 않는다.
+ * app.dev-tools.enabled(DEV_TOOLS_ENABLED)가 true이고 기본 프로필(H2 메모리 DB)일 때만 만들어진다.
+ * local(PostgreSQL)·prod 프로필에서는 켜도 만들지 않는다(실제 데이터가 있을 수 있는 서버에 열리지 않게).
  * 로그인한 사용자만 부를 수 있고(SecurityConfig 기본 규칙), 글을 저장하거나 로그에 남기지 않는다.
  */
 @Tag(name = "개발 전용")
 @RestController
 @RequestMapping("/api/dev")
-@Profile("!prod")
+@Profile("default")
 @ConditionalOnProperty(name = "app.dev-tools.enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class DevPersonalInfoCheckController {

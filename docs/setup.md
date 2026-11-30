@@ -128,7 +128,7 @@ export APP_LLM_OPENAI_BASE_URL=http://127.0.0.1:4010 APP_LLM_ANTHROPIC_BASE_URL=
 node tools/seed/seed-local.mjs
 ```
 
-**가리기 확인 화면** (`/dev/mask`): 개발 서버(`npm run dev`)에만 있고 운영 빌드에는 빠져요. 글과 과목 키워드를 넣으면 실제 가리기 결과와 가린 곳마다 종류, 그 대화가 키워드로 분석에 들어가는지 보여 줘요. 서버 재검사(`PersonalInfoDetector`)는 실제 API 모드(`VITE_USE_MOCK=false`, 5174 포트)에서 로그인하고 백엔드를 `DEV_TOOLS_ENABLED=true`로 띄웠을 때만 돼요.
+**가리기 확인 화면** (`/dev/mask`): 개발 서버(`npm run dev`)에만 있고 운영 빌드에는 빠져요. 글과 과목 키워드를 넣으면 실제 가리기 결과와 가린 곳마다 종류, 그 대화가 키워드로 분석에 들어가는지 보여 줘요. 서버 재검사(`PersonalInfoDetector`)는 실제 API 모드(`VITE_USE_MOCK=false`, 5174 포트)에서 로그인하고 백엔드를 기본 프로필(H2, `SPRING_PROFILES_ACTIVE=default`)과 `DEV_TOOLS_ENABLED=true`로 띄웠을 때만 돼요. `local`(PostgreSQL)·`prod` 프로필에서는 켜도 이 API가 생기지 않아요.
 
 ## VS Code로 DB 보기 (선택)
 

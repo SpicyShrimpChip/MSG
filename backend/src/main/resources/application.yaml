@@ -106,7 +106,7 @@ app:
     keep-days: 90
     cleanup-interval: 6h
 
-  # 개발 전용 API(/api/dev/**, 프론트 /dev/mask의 서버 재검사). prod 프로필에서는 켜도 만들지 않는다
+  # 개발 전용 API(/api/dev/**, 프론트 /dev/mask의 서버 재검사). 기본 프로필(H2)에서만 켜지고 local·prod에서는 켜도 만들지 않는다
   dev-tools:
     enabled: ${DEV_TOOLS_ENABLED:false}
 

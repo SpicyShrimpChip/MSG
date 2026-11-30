@@ -438,8 +438,9 @@ const server = http.createServer((req, res) => {
       } else {
         try {
           text = JSON.stringify(answerFor(feature, user, provider, mode === 'disagree'));
-        } catch (e) {
-          return send(res, 500, { error: { message: `가짜 AI 답 만들기 실패: ${e.message}` } });
+        } catch {
+          // 오류 메시지(JSON.parse 등)에는 받은 글 일부가 들어갈 수 있어 고정 문구만 돌려준다
+          return send(res, 500, { error: { message: `가짜 AI가 ${feature} 답을 만들지 못했어요.` } });
         }
       }
       send(res, 200, envelope(provider, text, model, Math.ceil((system.length + user.length) / 3)));

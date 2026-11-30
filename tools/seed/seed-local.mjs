@@ -12,6 +12,12 @@
 import { randomUUID } from 'node:crypto';
 
 const API = process.env.SEED_API || 'http://localhost:8080';
+// 고정된 테스트 비밀번호로 계정을 만드므로 이 컴퓨터의 백엔드에만 보낸다 (운영·공유 서버 금지)
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+if (!LOCAL_HOSTS.includes(new URL(API).hostname)) {
+  console.error(`✗ SEED_API(${API})가 이 컴퓨터 주소가 아니에요. 시드는 localhost 백엔드에만 써요.`);
+  process.exit(1);
+}
 const EMAIL = process.env.SEED_EMAIL || 'seed-user@example.com';
 // 로컬 전용 테스트 비밀번호 (8자 이상, 영문·숫자·특수문자)
 const PASSWORD = process.env.SEED_PASSWORD || 'LocalSeed-2026!';

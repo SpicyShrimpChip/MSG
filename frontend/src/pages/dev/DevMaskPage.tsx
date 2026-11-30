@@ -45,7 +45,7 @@ function serverErrorMessage(error: unknown): string {
       return '로그인해야 서버 재검사를 할 수 있어요. 실제 API 모드에서 로그인한 뒤 다시 눌러 주세요.';
     }
     if (error.status === 404 || error.status === 403) {
-      return '백엔드에 개발 전용 API가 없어요. 백엔드를 DEV_TOOLS_ENABLED=true로 띄워 주세요(docs/setup.md).';
+      return '백엔드에 개발 전용 API가 없어요. 백엔드를 기본 프로필(H2)과 DEV_TOOLS_ENABLED=true로 띄워 주세요(docs/setup.md).';
     }
     return error.message;
   }
