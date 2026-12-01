@@ -162,7 +162,7 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
 
       {/* ChatGPT 도움말은 준비 완료 메일을 확인한 뒤 추가한다 */}
       <p className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-ink-soft">
-        파일 받는 방법이 궁금하다면
+        내보내기 신청과 파일 받기는 PC 브라우저에서 하는 게 쉬워요.
         <Link
           to="/analysis/import/help/claude"
           className="inline-flex items-center gap-0.5 font-semibold text-primary hover:underline"

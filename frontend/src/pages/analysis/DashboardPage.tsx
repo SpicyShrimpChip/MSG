@@ -348,7 +348,7 @@ function CourseAnalysis({ course }: { course: Course }) {
           <EmptyState
             icon={<ChartColumn size={24} aria-hidden="true" />}
             title="아직 이 과목을 분석하지 않았어요"
-            description="공부한 대화를 가져온 뒤 분석하기를 누르면, 여러 AI 모델이 따로 읽고 개념마다 판단을 비교해 보여 드려요."
+            description="공부한 대화를 가져온 뒤 분석하기를 누르면, 여러 AI 모델이 따로 읽고 개념마다 판단을 비교해 보여 드려요. 대화 내보내기 파일은 PC 브라우저에서 받는 게 쉬워요."
             action={{ label: '대화 가져오기', to: '/analysis/import' }}
           />
         )
