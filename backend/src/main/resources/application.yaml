@@ -141,7 +141,9 @@ app:
     max-message-chars: 1500
     # 키워드가 들어간 메시지 앞뒤로 함께 보낼 메시지 수
     context-window: 1
-    max-output-tokens: 4000
+    # 생각하는 모델(Claude Haiku 5.5·Gemini 3.6 Flash)은 생각 토큰도 이 한도에 들어가 낮으면 JSON이 잘린다.
+    # 실제로 쓴 토큰만 과금되므로 한도를 올려도 비용은 같다 (아래 quiz의 출력 한도도 같은 이유)
+    max-output-tokens: 16000
     # 사용자 한 명이 24시간 안에 시작할 수 있는 분석 수 (분석 한 번에 모델 최대 3번 호출)
     daily-run-limit: 10
     running-timeout: 10m
@@ -178,8 +180,9 @@ app:
 
   # 퀴즈 만들기·AI 채점 (domain/quiz). 키가 없으면 만들기는 503, 주관식 의미 판단·서술형 채점은 "채점 대기"로 둔다
   quiz:
-    # 퀴즈를 만들 때 쓸 모델 순서. 설정된 첫 모델 하나만 부르고 실패하면 남은 시간 안에서 다음 모델로 넘어간다 (gpt, claude, gemini)
-    generation-providers: gpt, claude, gemini
+    # 퀴즈·요약·자료 개념 뽑기·개념 설명에 쓸 모델 순서. 설정된 첫 모델 하나만 부르고 실패하면 남은 시간 안에서 다음 모델로 넘어간다.
+    # Claude를 앞에 둔다: GPT-5.4 mini는 시험 대비 퀴즈에서 인지 수준을 고루 섞지 못해 검증(QuizGenerationParser)에 자주 떨어졌다
+    generation-providers: claude, gemini, gpt
     max-question-count: 10
     mock-exam-max-question-count: 20
     # 비용 상한 (24시간, 사용자 한 명): 만들기 요청 수, AI 채점 실행 수(처음·다시 채점), 실제 모델 요청 수(재시도·실패 포함)
@@ -191,11 +194,12 @@ app:
     grading-deadline: 100s
     # 마감 시각이 없는 옛 만들기 기록(V7)을 끝난 것으로 볼 시간
     running-timeout: 5m
-    generation-max-output-tokens: 6000
-    grading-max-output-tokens: 3000
+    # 응답 길이 상한. 생각 토큰이 포함되므로 낮추지 않는다 (analysis.max-output-tokens 주석)
+    generation-max-output-tokens: 16000
+    grading-max-output-tokens: 16000
     # 학습자료 핵심 개념 뽑기·개념 설명 응답 길이 상한
-    concept-max-output-tokens: 2000
-    concept-note-max-output-tokens: 3000
+    concept-max-output-tokens: 16000
+    concept-note-max-output-tokens: 16000
     # 개념 설명은 개념마다 한 번씩 부르므로 24시간 요청 수를 따로 둔다 (daily-model-call-limit도 함께 적용)
     concept-note-daily-limit: 40
     # 결과 판단 기준 (코드 규칙. 숙련도 점수 산식은 미결이라 여기서 만들지 않는다)
