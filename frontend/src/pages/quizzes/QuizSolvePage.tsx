@@ -23,6 +23,7 @@ import {
   Notice,
   SubPage,
   Spinner,
+  ConsentRequiredNotice,
 } from '@/components';
 import {
   QUESTION_TYPE_LABELS,
@@ -341,6 +342,7 @@ function QuizSolvePage() {
       title="퀴즈 풀기"
       description="문제를 풀고 제출하면 채점해요"
     >
+      <ConsentRequiredNotice kind="quiz" where="quizSolve" />
       <AsyncBoundary
         notFoundAction={{ label: '퀴즈 목록으로', to: '/quizzes' }}
       >

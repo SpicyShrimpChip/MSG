@@ -49,3 +49,4 @@ export {
 export { default as StartPaths } from './StartPaths';
 export { default as VerificationBadge } from './VerificationBadge';
 export { default as SourceQuote } from './SourceQuote';
+export { default as ConsentRequiredNotice } from './ConsentRequiredNotice';

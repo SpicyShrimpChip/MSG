@@ -26,6 +26,7 @@ import {
   StudyStatusBadge,
   SubPage,
   TEXT_LINK_CLASS,
+  ConsentRequiredNotice,
 } from '@/components';
 import { SUGGESTION_LABEL } from '@/constants';
 import { useMockData } from '@/store';
@@ -912,6 +913,7 @@ function CurriculumPage() {
       title="맞춤 커리큘럼"
       description="사전 테스트로 지금 수준을 확인하고, 부족한 개념부터 공부한 뒤 사후 평가로 얼마나 나아졌는지 확인해요"
     >
+      <ConsentRequiredNotice kind="quiz" where="curriculum" />
       <AsyncBoundary>
         <CurriculumContent />
       </AsyncBoundary>
