@@ -89,8 +89,8 @@ function AiQuizConsentSection({ me }: { me: User }) {
       <NoticeList items={AI_QUIZ_CONSENT_NOTICE} />
       <p className="text-body leading-relaxed text-ink-soft">
         {me.aiQuizConsent
-          ? '철회하면 AI로 퀴즈를 만들거나 주관식·서술형을 AI로 채점하지 않아요. 이미 만든 퀴즈와 채점 결과는 남아요.'
-          : '동의하지 않으면 AI 퀴즈 만들기와 주관식·서술형 AI 채점을 쓸 수 없어요. 객관식 채점은 그대로 돼요.'}
+          ? '철회하면 AI로 퀴즈나 자료 요약을 만들거나 주관식·서술형을 AI로 채점하지 않아요. 이미 만든 퀴즈·요약과 채점 결과는 남아요.'
+          : '동의하지 않으면 AI 퀴즈·자료 요약 만들기와 주관식·서술형 AI 채점을 쓸 수 없어요. 객관식 채점은 그대로 돼요.'}
       </p>
       <ErrorText error={mutation.error} />
       <div>
