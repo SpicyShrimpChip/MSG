@@ -20,6 +20,7 @@ import {
   ResultBeam,
   SelectInput,
   SubPage,
+  ConsentRequiredNotice,
 } from '@/components';
 import { useCourses, useProviders, useSingleFlightMutation } from '@/hooks';
 import type {
@@ -44,7 +45,6 @@ import AssessmentComparisonPanel from './components/AssessmentComparisonPanel';
 import ConceptList from './components/ConceptList';
 import DashboardSkeleton from './components/DashboardSkeleton';
 import LayoutSummary from './components/LayoutSummary';
-import AnalysisConsentNotice from './components/AnalysisConsentNotice';
 import ModelStatusPanel from './components/ModelStatusPanel';
 import StudyProgressPanel from './components/StudyProgressPanel';
 import SummaryStrip, {
@@ -427,7 +427,7 @@ function DashboardPage() {
       title="학습 대시보드"
       description="가져온 대화를 여러 AI 모델이 따로 읽고, 개념마다 판단과 근거를 비교해 보여 드려요"
     >
-      <AnalysisConsentNotice where="dashboard" />
+      <ConsentRequiredNotice kind="analysis" where="dashboard" />
       <AsyncBoundary fallback={<DashboardSkeleton withCourseRow />}>
         <Dashboard />
       </AsyncBoundary>

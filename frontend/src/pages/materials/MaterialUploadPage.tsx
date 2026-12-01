@@ -10,6 +10,7 @@ import {
   SelectInput,
   SubPage,
   Spinner,
+  ConsentRequiredNotice,
 } from '@/components';
 import { MATERIAL_EXTENSIONS, MATERIAL_MAX_SIZE_MB } from '@/constants';
 import { useCourses } from '@/hooks';
@@ -209,6 +210,7 @@ function MaterialUploadPage() {
       title="자료 올리기"
       description="공부할 자료를 올리면 요약과 핵심 개념을 정리해 드려요. 여러 파일을 한 번에 올릴 수 있어요"
     >
+      <ConsentRequiredNotice kind="quiz" where="materialUpload" />
       <AsyncBoundary>
         <MaterialUploadForm />
       </AsyncBoundary>

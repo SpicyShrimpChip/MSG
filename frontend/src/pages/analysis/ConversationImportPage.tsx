@@ -1,5 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { AsyncBoundary, Card, SubPage } from '@/components';
+import {
+  AsyncBoundary,
+  Card,
+  ConsentRequiredNotice,
+  SubPage,
+} from '@/components';
 import { useCourses, useMe, useSavedMaskWords } from '@/hooks';
 import {
   chosenConversations,
@@ -9,7 +14,6 @@ import {
   type MaskOptions,
   type MergedImport,
 } from '@/utils';
-import AnalysisConsentNotice from './components/AnalysisConsentNotice';
 import CourseQuickForm from './components/import/CourseQuickForm';
 import FileStep from './components/import/FileStep';
 import ImportSteps from './components/import/ImportSteps';
@@ -107,7 +111,7 @@ function ConversationImportPage() {
       <ImportSteps current={step} />
 
       {/* 서버는 동의하지 않은 사용자의 대화를 받지 않는다(403). 보내기 전에 미리 알려 준다 */}
-      <AnalysisConsentNotice where="import" />
+      <ConsentRequiredNotice kind="analysis" where="import" />
 
       {step === 0 && (
         <AsyncBoundary>

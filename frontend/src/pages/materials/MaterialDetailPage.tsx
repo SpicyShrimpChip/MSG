@@ -11,6 +11,7 @@ import {
   LIST_PANEL_CLASS,
   SubPage,
   Tabs,
+  ConsentRequiredNotice,
 } from '@/components';
 import { useCourses, useQuizzes } from '@/hooks';
 import type { MaterialDetail } from '@/types';
@@ -205,6 +206,7 @@ function MaterialDetailPage() {
       title="자료 상세"
       description="자료의 요약, 핵심 개념, 퀴즈를 한곳에서 볼 수 있어요"
     >
+      <ConsentRequiredNotice kind="quiz" where="materialDetail" />
       <AsyncBoundary
         notFoundAction={{ label: '학습자료 목록으로', to: '/materials' }}
       >
