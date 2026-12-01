@@ -26,6 +26,7 @@ import {
   TextInput,
   TEXT_LINK_CLASS,
   ToggleChip,
+  ConsentRequiredNotice,
 } from '@/components';
 import {
   DIFFICULTIES,
@@ -658,9 +659,6 @@ function QuizCreateForm({ me }: { me: User | null }) {
       </Notice>
 
       {!mockData && !ai.available && <ErrorText message={ai.message} />}
-      {!mockData && !me?.aiQuizConsent && (
-        <ErrorText message="AI로 퀴즈를 만들려면 AI 퀴즈 처리 동의가 필요해요(대화 분석 동의와 별도). 마이페이지에서 동의할 수 있어요." />
-      )}
       <AiWaitingStatus
         waiting={pendingKey !== null}
         failed={recoveredMessage !== null}
@@ -737,6 +735,7 @@ function QuizCreatePage() {
       title="퀴즈 만들기"
       description="공부하는 목적에 맞춰 AI가 문제를 만들고, 채점은 서버가 기준대로 해요"
     >
+      <ConsentRequiredNotice kind="quiz" where="quizCreate" />
       <AsyncBoundary>
         {mockData ? <QuizCreateForm me={null} /> : <QuizCreateWithProfile />}
       </AsyncBoundary>

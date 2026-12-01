@@ -216,12 +216,13 @@ function AiConsentSection({ me }: { me: User }) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const { clear: clearMaskWords } = useSavedMaskWords(me.id);
-  // 분석 화면의 "마이페이지에서 동의하기"(/mypage#mypage-ai-consent)로 왔으면 이 칸으로 내려간다
+  // 동의가 필요한 화면의 "마이페이지에서 동의하기"(ConsentRequiredNotice)로 왔으면 그 동의 칸으로 내려간다
+  // (#mypage-ai-consent: AI 대화 분석, #mypage-ai-quiz-consent: AI 퀴즈 처리. 두 칸이 다 그려진 뒤라 여기 한 곳에서)
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash === '#mypage-ai-consent') {
+    if (hash === '#mypage-ai-consent' || hash === '#mypage-ai-quiz-consent') {
       document
-        .getElementById('mypage-ai-consent')
+        .getElementById(hash.slice(1))
         ?.scrollIntoView({ block: 'start' });
     }
   }, [hash]);

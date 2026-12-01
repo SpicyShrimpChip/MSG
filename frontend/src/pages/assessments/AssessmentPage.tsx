@@ -30,6 +30,7 @@ import {
   SelectInput,
   SubPage,
   TEXT_LINK_CLASS,
+  ConsentRequiredNotice,
 } from '@/components';
 import {
   DIFFICULTIES,
@@ -406,6 +407,7 @@ function AssessmentPage() {
       title="사전·사후평가"
       description="학습자료로 공부 전 수준을 확인하고, 공부한 뒤 같은 개념으로 다시 평가해 얼마나 나아졌는지 비교해요"
     >
+      <ConsentRequiredNotice kind="quiz" where="assessment" />
       <AsyncBoundary>
         {mockData ? <MaterialPicker me={null} /> : <WithProfile />}
       </AsyncBoundary>
