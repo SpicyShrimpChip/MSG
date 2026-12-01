@@ -412,6 +412,10 @@ function QuizResultContent({ quizId }: { quizId: number }) {
         <h2 className="text-lg font-semibold text-heading">문제별 결과</h2>
         <AiLegend />
       </div>
+      <p className="-mt-2 text-body text-ink-soft">
+        문제와 정답·해설은 AI가 만들어서 틀릴 수 있어요. 이상한 문제는 자료와
+        함께 확인해 주세요.
+      </p>
 
       <ol className="flex flex-col gap-4">
         {quiz.questions.map((question, index) => {
