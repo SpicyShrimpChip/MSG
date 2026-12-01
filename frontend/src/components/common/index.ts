@@ -8,6 +8,7 @@ export { default as AiLegend } from './AiLegend';
 export { default as AiOrb } from './AiOrb';
 export { default as AiWaiting } from './AiWaiting';
 export { default as AiWaitingStatus } from './AiWaitingStatus';
+export { EXPECTED_SECONDS, type ExpectedSeconds } from './waitingTime';
 export { default as ResultBeam } from './ResultBeam';
 export { default as Button } from './Button';
 export { default as Card } from './Card';

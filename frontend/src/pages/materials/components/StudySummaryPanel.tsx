@@ -9,6 +9,7 @@ import {
 import {
   AiBadge,
   AiWaitingStatus,
+  EXPECTED_SECONDS,
   Card,
   Chip,
   Notice,
@@ -267,6 +268,7 @@ function StudySummaryPanel({
         waiting={summary.status === 'running'}
         failed={summary.status !== 'ready'}
         doneText="요약을 다 만들었어요."
+        expectedSeconds={EXPECTED_SECONDS.summary}
       >
         이 자료의 요약을 만들고 있어요.
       </AiWaitingStatus>
@@ -301,7 +303,8 @@ function StudySummaryPanel({
         error={mutation.error}
         pending={mutation.isPending}
         failed={mutation.isError}
-        pendingText="AI가 요약을 쓰고 서버가 원문 근거를 확인하는 중이에요. 최대 1분 40초 걸릴 수 있어요."
+        pendingText="AI가 요약을 쓰고 서버가 원문 근거를 확인하는 중이에요."
+        expectedSeconds={EXPECTED_SECONDS.summary}
         doneText="요약을 다 만들었어요."
         // 목적 버튼은 요청을 reset해 isPending을 끄므로, 목적마다 대기 알림을 새로 그려 끝난 것으로 읽지 않게 한다
         waitingKey={purpose}

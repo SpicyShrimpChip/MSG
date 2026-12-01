@@ -13,6 +13,7 @@ import { useMockData } from '@/store';
 import {
   AiNote,
   AiWaitingStatus,
+  EXPECTED_SECONDS,
   Button,
   Card,
   Checkbox,
@@ -232,8 +233,9 @@ function ConceptCard({
                 waiting={mutation.isPending}
                 failed={mutation.isError}
                 doneText="AI 설명을 다 썼어요."
+                expectedSeconds={EXPECTED_SECONDS.conceptNote}
               >
-                AI가 설명을 쓰는 중이에요. 1분 정도 걸릴 수 있어요.
+                AI가 설명을 쓰는 중이에요.
               </AiWaitingStatus>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -371,7 +373,8 @@ function MaterialConceptPanel({
         error={mutation.error}
         pending={mutation.isPending}
         failed={mutation.isError}
-        pendingText="AI가 개념을 찾는 중이에요. 최대 1분 40초 걸릴 수 있어요."
+        pendingText="AI가 개념을 찾는 중이에요."
+        expectedSeconds={EXPECTED_SECONDS.concepts}
         doneText="핵심 개념을 다 찾았어요."
         submitLabel="핵심 개념 뽑기"
         onSubmit={() => mutation.mutate()}

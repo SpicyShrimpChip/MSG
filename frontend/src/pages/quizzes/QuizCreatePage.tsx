@@ -11,6 +11,7 @@ import {
 import { useMockData } from '@/store';
 import {
   AiWaitingStatus,
+  EXPECTED_SECONDS,
   AsyncBoundary,
   Button,
   Card,
@@ -690,9 +691,9 @@ function QuizCreateForm({ me }: { me: User | null }) {
         waiting={mutation.isPending}
         failed={mutation.isError}
         state="connecting"
+        expectedSeconds={EXPECTED_SECONDS.quiz}
       >
-        AI가 문제를 만드는 중이에요. 최대 1분 40초 걸릴 수 있어요. 화면을 새로
-        고쳐도 결과를 다시 찾아 줘요.
+        AI가 문제를 만드는 중이에요. 화면을 새로 고쳐도 결과를 다시 찾아 줘요.
       </AiWaitingStatus>
       <div className="flex flex-wrap items-center gap-3">
         <Button

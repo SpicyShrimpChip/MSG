@@ -309,9 +309,16 @@ function CourseAnalysis({ course }: { course: Course }) {
         )}
         {/* 시작 요청은 금방 끝나고, 그 뒤로는 새로고침하거나 다른 화면에서 돌아와도 서버가 분석 중이면 이어서 보여 준다 */}
         {analyzing && (
-          <AiWaiting state="weaving">
-            모델마다 대화를 따로 읽고 있어요. 길면 2분쯤 걸려요. 다른 화면에
-            다녀와도 분석은 계속되고, 끝나면 이 화면에 결과가 나타나요.
+          <AiWaiting
+            state="weaving"
+            startedAt={
+              lastAttempt?.status === 'running'
+                ? lastAttempt.startedAt
+                : undefined
+            }
+          >
+            모델마다 대화를 따로 읽고 있어요. 다른 화면에 다녀와도 분석은
+            계속되고, 끝나면 이 화면에 결과가 나타나요.
           </AiWaiting>
         )}
         {!analyzing && lastAttempt?.status === 'failed' && (

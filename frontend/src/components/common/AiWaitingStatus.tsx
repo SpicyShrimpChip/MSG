@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { OrbState } from 'thinking-orbs';
 import AiWaiting from './AiWaiting';
+import type { ExpectedSeconds } from './waitingTime';
 import { nextDoneMessage } from './aiWaitingMessage';
 
 interface AiWaitingStatusProps {
@@ -11,6 +12,8 @@ interface AiWaitingStatusProps {
   // 대기가 성공으로 끝나면 화면 낭독기에 읽어 줄 문구. 끝나면 다른 화면으로 가는 곳은 비운다
   doneText?: string;
   state?: OrbState;
+  // 보통 걸리는 시간(초). AiWaiting과 같다
+  expectedSeconds?: ExpectedSeconds;
   // 대기 상자(AiWaiting)에 붙일 클래스
   className?: string;
   // 대기 중에 보여 줄 안내 글
@@ -25,6 +28,7 @@ function AiWaitingStatus({
   failed = false,
   doneText,
   state,
+  expectedSeconds,
   className,
   children,
 }: AiWaitingStatusProps) {
@@ -45,7 +49,11 @@ function AiWaitingStatus({
   return (
     <div aria-live="polite" className={waiting ? undefined : 'sr-only'}>
       {waiting ? (
-        <AiWaiting state={state} className={className}>
+        <AiWaiting
+          state={state}
+          expectedSeconds={expectedSeconds}
+          className={className}
+        >
           {children}
         </AiWaiting>
       ) : (
