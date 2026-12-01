@@ -104,7 +104,7 @@ function SignupAgreements({
         </h2>
         <NoticeList items={AI_QUIZ_CONSENT_NOTICE} />
         <p className="text-body leading-relaxed text-ink-soft">
-          동의하지 않아도 돼요. 동의하지 않으면 AI로 퀴즈를 만들거나
+          동의하지 않아도 돼요. 동의하지 않으면 AI로 퀴즈나 자료 요약을 만들거나
           주관식·서술형 답을 AI로 채점할 수 없고, 객관식 채점과 다른 기능은
           그대로 쓸 수 있어요. AI 대화 분석 동의와는 따로이고, 마이페이지에서
           언제든 바꿀 수 있어요.
