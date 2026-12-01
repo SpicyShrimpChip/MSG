@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ExpectedSeconds } from '@/components';
 import { Lock } from 'lucide-react';
 import {
   AiWaitingStatus,
@@ -22,6 +23,8 @@ interface MaterialAiSendCardProps {
   pending: boolean;
   failed: boolean;
   pendingText: ReactNode;
+  // 보통 걸리는 시간(EXPECTED_SECONDS)
+  expectedSeconds?: ExpectedSeconds;
   doneText: string;
   // 대기 알림을 새로 그려야 할 때 바꾸는 key (요약은 목적마다)
   waitingKey?: string;
@@ -44,6 +47,7 @@ function MaterialAiSendCard({
   pending,
   failed,
   pendingText,
+  expectedSeconds,
   doneText,
   waitingKey,
   submitLabel,
@@ -69,6 +73,7 @@ function MaterialAiSendCard({
         waiting={pending}
         failed={failed}
         doneText={doneText}
+        expectedSeconds={expectedSeconds}
       >
         {pendingText}
       </AiWaitingStatus>
