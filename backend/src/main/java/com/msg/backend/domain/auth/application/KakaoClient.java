@@ -12,6 +12,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * 카카오 REST API. 인가 코드로 토큰을 받아 사용자 정보를 읽고(토큰은 쓰고 버린다, 저장하지 않음), 탈퇴 때 연결을 끊는다.
@@ -19,7 +20,7 @@ import org.springframework.web.client.RestClientException;
  */
 @Slf4j
 @Component
-public class KakaoClient {
+public class KakaoClient implements SocialOAuthClient {
 
 	private final KakaoProperties properties;
 	private final RestClient restClient;
@@ -27,6 +28,39 @@ public class KakaoClient {
 	public KakaoClient(KakaoProperties properties) {
 		this.properties = properties;
 		this.restClient = RestClients.withTimeouts(Duration.ofSeconds(5), properties.timeout()).build();
+	}
+
+	@Override
+	public SocialProvider provider() {
+		return SocialProvider.KAKAO;
+	}
+
+	@Override
+	public boolean enabled() {
+		return properties.enabled();
+	}
+
+	@Override
+	public String authorizeUrl(String state) {
+		return UriComponentsBuilder.fromUriString(properties.authBaseUrl() + "/oauth/authorize")
+				.queryParam("response_type", "code")
+				.queryParam("client_id", properties.clientId())
+				.queryParam("redirect_uri", properties.redirectUri())
+				.queryParam("state", state)
+				.encode()
+				.build()
+				.toUriString();
+	}
+
+	@Override
+	public SocialSignIn signIn(String code) {
+		return new SocialSignIn(fetchProfile(code), "");
+	}
+
+	// 카카오는 동의하는 순간 연결된다. 회원번호로 연결을 끊는다(어드민 키로, 토큰은 쓰지 않는다)
+	@Override
+	public void discard(SocialSignIn signIn) {
+		unlink(signIn.profile().providerUserId());
 	}
 
 	public SocialProfile fetchProfile(String code) {

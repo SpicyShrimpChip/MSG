@@ -14,6 +14,7 @@ import com.zaxxer.hikari.HikariPoolMXBean;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.auth.dao.UserSocialAccountRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
+import com.msg.backend.support.FakeGoogleServer;
 import com.msg.backend.support.FakeKakaoServer;
 import com.msg.backend.support.IntegrationTest;
 import com.msg.backend.support.KakaoLoginFlow;
@@ -42,6 +43,8 @@ class SocialWithdrawalApiTest {
 	@Autowired
 	private FakeKakaoServer kakao;
 	@Autowired
+	private FakeGoogleServer google;
+	@Autowired
 	private UserRepository userRepository;
 	@Autowired
 	private UserSocialAccountRepository socialAccountRepository;
@@ -56,6 +59,7 @@ class SocialWithdrawalApiTest {
 	void setUp() {
 		clock.reset();
 		kakao.reset();
+		google.reset();
 		socialAccountRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
@@ -135,6 +139,20 @@ class SocialWithdrawalApiTest {
 	}
 
 	@Test
+	void 구글_사용자는_탈퇴를_입력해_탈퇴하고_연결_기록이_지워진다() throws Exception {
+		String token = socialSignup("google");
+		int googleCallsBefore = google.totalCalls();
+
+		withdraw(token, Map.of("confirmText", "탈퇴")).andExpect(status().isOk());
+
+		assertThat(userRepository.count()).isZero();
+		assertThat(socialAccountRepository.count()).isZero();
+		// 구글은 서버가 연결을 끊을 수 없어(토큰을 저장하지 않음) 부르지 않는다. 카카오 끊기도 부르지 않는다
+		assertThat(google.totalCalls()).isEqualTo(googleCallsBefore);
+		assertThat(kakao.calls(FakeKakaoServer.UNLINK)).isZero();
+	}
+
+	@Test
 	void 카카오가_없는_사용자가_탈퇴하면_연결_끊기를_부르지_않는다() throws Exception {
 		String token = TestApi.signupAndLogin(mockMvc, objectMapper, "plain@example.com", Map.of());
 
@@ -154,7 +172,11 @@ class SocialWithdrawalApiTest {
 
 	// 카카오로 처음 와서 가입을 마치고 Access Token을 돌려준다 (회원번호 4242, kakao@example.com)
 	private String kakaoSignup() throws Exception {
-		var ticket = KakaoLoginFlow.signupCookie(KakaoLoginFlow.login(mockMvc, null));
+		return socialSignup("kakao");
+	}
+
+	private String socialSignup(String provider) throws Exception {
+		var ticket = KakaoLoginFlow.signupCookie(KakaoLoginFlow.login(mockMvc, provider, null));
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("name", "카카오 사용자");
 		body.put("agreedTerms", true);

@@ -12,9 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-// 서버에 카카오 키가 없으면(로컬·CI·PR 미리보기) 카카오 로그인을 숨기고, 시작 주소로 와도 로그인 화면으로 돌려보낸다
+// 서버에 키가 없으면(로컬·CI·PR 미리보기) 그 소셜 로그인을 숨기고, 시작 주소로 와도 로그인 화면으로 돌려보낸다
 @IntegrationTest
-@TestPropertySource(properties = "app.oauth.kakao.client-id=")
+@TestPropertySource(properties = {"app.oauth.kakao.client-id=", "app.oauth.google.client-id="})
 class SocialAuthUnavailableTest {
 
 	@Autowired
@@ -30,6 +30,13 @@ class SocialAuthUnavailableTest {
 	@Test
 	void 키가_없으면_start는_로그인_화면으로_돌려보낸다() throws Exception {
 		mockMvc.perform(get("/api/auth/kakao/start"))
+				.andExpect(status().isFound())
+				.andExpect(header().string("Location", TestKakao.FRONTEND + "/login?socialError=unavailable"));
+	}
+
+	@Test
+	void 구글_키가_없으면_구글_start도_로그인_화면으로_돌려보낸다() throws Exception {
+		mockMvc.perform(get("/api/auth/google/start"))
 				.andExpect(status().isFound())
 				.andExpect(header().string("Location", TestKakao.FRONTEND + "/login?socialError=unavailable"));
 	}
