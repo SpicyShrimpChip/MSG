@@ -294,7 +294,7 @@ function QuizForm({ quizId }: { quizId: number }) {
         waiting={mutation.isPending && needsAi}
         failed={mutation.isError}
       >
-        AI가 주관식·서술형 답을 채점하는 중이에요. 최대 1분 40초 걸릴 수 있어요.
+        AI가 주관식·서술형 답을 채점하는 중이에요.
       </AiWaitingStatus>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

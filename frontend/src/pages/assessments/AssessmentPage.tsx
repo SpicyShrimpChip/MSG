@@ -18,6 +18,7 @@ import {
 } from '@/hooks';
 import {
   AiWaitingStatus,
+  EXPECTED_SECONDS,
   AsyncBoundary,
   Button,
   Card,
@@ -307,9 +308,10 @@ function MaterialAssessment({
           failed={mutation.isError}
           doneText="평가 문제를 만들었어요."
           state="connecting"
+          expectedSeconds={EXPECTED_SECONDS.quiz}
         >
           AI가 {mutation.variables === 'post' ? '사후' : '사전'}평가 문제를
-          만드는 중이에요. 최대 1분 40초 걸릴 수 있어요.
+          만드는 중이에요.
         </AiWaitingStatus>
         <div className="flex flex-wrap items-center gap-2">
           <Button

@@ -391,8 +391,7 @@ function QuizResultContent({ quizId }: { quizId: number }) {
           failed={regrade.isError}
           doneText="대기 중이던 답을 다시 채점했어요."
         >
-          AI가 대기 중인 답을 다시 채점하는 중이에요. 최대 1분 40초 걸릴 수
-          있어요.
+          AI가 대기 중인 답을 다시 채점하는 중이에요.
         </AiWaitingStatus>
         {date && (
           <p className="text-caption text-ink-muted">{date}에 푼 결과</p>
