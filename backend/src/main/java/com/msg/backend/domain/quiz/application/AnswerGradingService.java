@@ -128,13 +128,26 @@ public class AnswerGradingService {
 			Optional<ModelJudgments> parsed = parse(outcome.response().text(), byKey);
 			usage.record(userId, QuizAiCall.GRADING, null, runId, client, outcome,
 					parsed.isPresent() ? null : QuizModelFallback.INVALID_OUTPUT);
-			parsed.ifPresentOrElse(judged::add, () -> log.warn("{} 채점 답변이 약속한 형식이 아니다", provider));
+			parsed.ifPresentOrElse(judgments -> {
+				judged.add(judgments);
+				warnIfDropped(provider, judgments, byKey);
+			}, () -> log.warn("{} 채점 답변이 약속한 형식이 아니다", provider));
 		});
 		Map<Long, GradeOutcome> results = new HashMap<>();
 		byKey.forEach((key, item) -> results.put(item.question().getId(),
 				item.question().getType() == QuestionType.ESSAY ? essay(key, item, judged, clients.size())
 						: shortAnswer(key, judged, clients.size())));
 		return results;
+	}
+
+	// 답변 전체는 형식에 맞아도 문제별 판단이 형식 문제로 빠질 수 있다. 어느 모델이 빠졌는지 알 수 있게 개수만 남긴다 (답안·이유는 남기지 않음)
+	private static void warnIfDropped(LlmProvider provider, ModelJudgments judgments, Map<String, Item> byKey) {
+		long essays = byKey.values().stream().filter(item -> item.question().getType() == QuestionType.ESSAY).count();
+		long shorts = byKey.size() - essays;
+		if (judgments.essays().size() < essays || judgments.shorts().size() < shorts) {
+			log.warn("{} 채점 답변에서 형식에 맞지 않는 판단을 버렸다: 서술형 {}/{}, 주관식 {}/{}", provider,
+					judgments.essays().size(), essays, judgments.shorts().size(), shorts);
+		}
 	}
 
 	private String userPrompt(QuizMode mode, String jobField, Map<String, Item> byKey) {

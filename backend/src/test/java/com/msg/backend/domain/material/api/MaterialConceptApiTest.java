@@ -273,15 +273,15 @@ class MaterialConceptApiTest {
 
 	@Test
 	void 첫_모델의_답이_형식에_맞지_않으면_다음_모델로_넘어간다() throws Exception {
-		fakeLlm.get(LlmProvider.GPT).answer("{}");
-		fakeLlm.get(LlmProvider.CLAUDE).answer(CONCEPTS);
+		fakeLlm.get(LlmProvider.CLAUDE).answer("{}");
+		fakeLlm.get(LlmProvider.GEMINI).answer(CONCEPTS);
 		long material = upload("노트.txt", "VLAN은 브로드캐스트 도메인을 나눈다".getBytes());
 
 		extract(material, true).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data[0].conceptId").value("vlan"));
 		assertThat(jdbcTemplate.queryForList("select provider, outcome from quiz_ai_call where purpose = 'CONCEPTS'"
 				+ " order by id")).extracting(row -> row.get("provider") + ":" + row.get("outcome"))
-				.containsExactly("gpt:INVALID_OUTPUT", "claude:SUCCEEDED");
+				.containsExactly("claude:INVALID_OUTPUT", "gemini:SUCCEEDED");
 	}
 
 	@Test
