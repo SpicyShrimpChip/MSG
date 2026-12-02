@@ -24,23 +24,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 카카오에서 받은 프로필로 로그인·계정 연결·가입 마무리를 나눈다. 카카오 호출(KakaoClient)은 이 트랜잭션 밖에서 먼저 한다.
+ * 소셜 로그인 제공사(카카오·구글)에서 받은 프로필로 로그인·계정 연결·가입 마무리를 나눈다. 제공사 호출(SocialOAuthClient)은
+ * 이 트랜잭션 밖에서 먼저 한다. 제공사마다 따로 연결한다(한 사용자에 카카오 하나·구글 하나까지).
  *
  * <ol>
- *   <li>이미 연결된 카카오 회원번호면 그 사용자로 로그인한다.</li>
- *   <li>이메일이 없거나 카카오가 확인하지 않은 이메일이면 막는다(남의 이메일로 그 사람 계정에 연결되는 것 방지).</li>
+ *   <li>이미 연결된 제공사 회원번호면 그 사용자로 로그인한다.</li>
+ *   <li>이메일이 없거나 제공사가 확인하지 않은 이메일이면 막는다(남의 이메일로 그 사람 계정에 연결되는 것 방지).</li>
  *   <li>같은 이메일 회원이 있으면 바로 연결하지 않고 연결 확인 표를 준다. 그 계정의 비밀번호를 확인한 뒤에야 연결한다
  *       (linkWithPassword). 비밀번호 가입은 이메일 주인을 확인하지 않아 남이 미리 만든 계정일 수 있기 때문이다.
- *       그 회원에 다른 카카오가 이미 연결돼 있거나 비밀번호가 없는 계정이면 막는다.</li>
- *   <li>처음 온 사용자는 재가입 제한만 확인하고 DB에 쓰지 않은 채 가입 마무리 표(티켓)를 준다(카카오 정책: 가입 전 저장 금지).</li>
+ *       그 회원에 같은 제공사의 다른 계정이 이미 연결돼 있거나 비밀번호가 없는 계정이면 막는다.</li>
+ *   <li>처음 온 사용자는 재가입 제한만 확인하고 DB에 쓰지 않은 채 가입 마무리 표(티켓)를 준다(카카오 정책: 가입 전 저장 금지, 구글도 같게).</li>
  * </ol>
  */
 @Service
 @RequiredArgsConstructor
 public class SocialLoginService {
 
-	static final String LINK_TARGET_GONE_MESSAGE = "연결할 계정을 찾지 못했어요. 카카오 로그인을 다시 해 주세요.";
-	static final String ALREADY_LINKED_MESSAGE = "이 계정에는 이미 카카오가 연결되어 있어요.";
+	static final String LINK_TARGET_GONE_MESSAGE = "연결할 계정을 찾지 못했어요. 소셜 로그인을 처음부터 다시 해 주세요.";
+	static final String ALREADY_LINKED_MESSAGE = "이 계정에는 이미 %s 계정이 연결되어 있어요.";
 
 	private final UserRepository userRepository;
 	private final UserSocialAccountRepository socialAccountRepository;
@@ -95,8 +96,8 @@ public class SocialLoginService {
 	}
 
 	/**
-	 * 같은 이메일의 비밀번호 계정에 카카오를 연결한다. 로그인과 같은 비밀번호 확인·시도 제한(AuthService.login)을 거친 뒤 연결하고 로그인한다.
-	 * 틀리면 로그인과 같은 401·429. 그새 계정이 사라졌거나 카카오가 이미 연결됐으면 409.
+	 * 같은 이메일의 비밀번호 계정에 소셜 계정을 연결한다. 로그인과 같은 비밀번호 확인·시도 제한(AuthService.login)을 거친 뒤 연결하고 로그인한다.
+	 * 틀리면 로그인과 같은 401·429. 그새 계정이 사라졌거나 같은 제공사가 이미 연결됐으면 409.
 	 */
 	@Transactional
 	public LoginResult linkWithPassword(SocialProfile profile, String password, String clientIp) {
@@ -106,7 +107,7 @@ public class SocialLoginService {
 		if (socialAccountRepository.existsByUserIdAndProvider(user.getId(), profile.provider())
 				|| socialAccountRepository
 						.findByProviderAndProviderUserId(profile.provider(), profile.providerUserId()).isPresent()) {
-			throw new BusinessException(HttpStatus.CONFLICT, ALREADY_LINKED_MESSAGE);
+			throw new BusinessException(HttpStatus.CONFLICT, alreadyLinked(profile));
 		}
 		LoginResult result = authService.login(new LoginRequest(email, password), clientIp);
 		try {
@@ -114,9 +115,13 @@ public class SocialLoginService {
 					profile.providerUserId(), LocalDateTime.now(clock)));
 		} catch (DataIntegrityViolationException e) {
 			// 같은 표로 거의 동시에 연결한 경우 (이 트랜잭션의 세션 발급도 함께 되돌린다)
-			throw new BusinessException(HttpStatus.CONFLICT, ALREADY_LINKED_MESSAGE);
+			throw new BusinessException(HttpStatus.CONFLICT, alreadyLinked(profile));
 		}
 		return result;
+	}
+
+	private static String alreadyLinked(SocialProfile profile) {
+		return ALREADY_LINKED_MESSAGE.formatted(profile.provider().displayName());
 	}
 
 	private static SocialProfile normalized(SocialProfile profile, String email) {
@@ -124,8 +129,8 @@ public class SocialLoginService {
 	}
 
 	/**
-	 * 가입 마무리: 약관 동의를 받은 뒤에야 계정과 카카오 연결을 만들고 로그인한다.
-	 * 같은 이메일 회원이 그새 생겼거나 같은 카카오가 이미 연결됐으면(같은 표로 두 번·동시에 가입) 409.
+	 * 가입 마무리: 약관 동의를 받은 뒤에야 계정과 소셜 연결을 만들고 로그인한다.
+	 * 같은 이메일 회원이 그새 생겼거나 같은 소셜 계정이 이미 연결됐으면(같은 표로 두 번·동시에 가입) 409.
 	 * 표는 10분 동안 유효하므로 재가입 제한을 여기서 한 번 더 확인한다.
 	 */
 	@Transactional

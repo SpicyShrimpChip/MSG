@@ -2,6 +2,7 @@ import type {
   DeleteAccountInput,
   LearningProfileInput,
   LoginInput,
+  LoginMethods,
   LoginResult,
   PendingSocialSignup,
   SignupInput,
@@ -77,6 +78,16 @@ export async function logout(): Promise<void> {
 
 export function getMe(): Promise<User> {
   return request<User>({ method: 'GET', url: '/users/me' });
+}
+
+export const LOGIN_METHODS_QUERY_KEY = ['me', 'login-methods'] as const;
+
+// 내 로그인 방법(비밀번호 여부, 연결된 카카오·구글). 확정: Swagger `회원` GET /api/users/me/login-methods. 마이페이지가 부른다
+export function getLoginMethods(): Promise<LoginMethods> {
+  return request<LoginMethods>({
+    method: 'GET',
+    url: '/users/me/login-methods',
+  });
 }
 
 // AI 동의를 바꾼다. 확정: Swagger `회원` PATCH /api/users/me/consents. 넘긴 항목만 보내고, 바뀐 내 정보를 돌려준다

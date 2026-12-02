@@ -30,6 +30,8 @@ const NOT_CHECKED: Record<string, string> = {
   completeSocialSignup: AUTH_ALWAYS_SERVER,
   logout: AUTH_ALWAYS_SERVER,
   getMe: '로그인했을 때만 부른다(useMe의 enabled)',
+  getLoginMethods:
+    '마이페이지만 부르고, 체험 중에는 마이페이지가 열리지 않는다',
   updateConsents: AUTH_ALWAYS_SERVER,
   updateLearningProfile: AUTH_ALWAYS_SERVER,
   linkSocialAccount: AUTH_ALWAYS_SERVER,

@@ -1,11 +1,15 @@
 package com.msg.backend.domain.user.application;
 
+import com.msg.backend.domain.auth.dao.UserSocialAccountRepository;
+import com.msg.backend.domain.auth.entity.UserSocialAccount;
 import com.msg.backend.domain.conversation.application.ConversationService;
 import com.msg.backend.domain.user.dao.UserRepository;
 import com.msg.backend.domain.user.dto.LearningProfileRequest;
+import com.msg.backend.domain.user.dto.LoginMethodsResponse;
 import com.msg.backend.domain.user.dto.UserResponse;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,12 +20,24 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
 	private final UserRepository userRepository;
+	private final UserSocialAccountRepository socialAccountRepository;
 	private final ConversationService conversationService;
 	private final LearningProfileValidator profileValidator;
 	private final Clock clock;
 
 	public UserResponse getMe(Long userId) {
 		return UserResponse.from(userRepository.getLoginUser(userId));
+	}
+
+	// 마이페이지 "로그인 방법": 비밀번호가 있는지와 연결된 소셜 로그인(SocialProvider 순서). 회원번호는 돌려주지 않는다
+	public LoginMethodsResponse getLoginMethods(Long userId) {
+		var user = userRepository.getLoginUser(userId);
+		var providers = socialAccountRepository.findAllByUserId(userId).stream()
+				.map(UserSocialAccount::getProvider)
+				.sorted(Comparator.naturalOrder())
+				.map(provider -> provider.apiValue())
+				.toList();
+		return new LoginMethodsResponse(user.hasPassword(), providers);
 	}
 
 	/**

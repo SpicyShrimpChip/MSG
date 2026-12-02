@@ -16,6 +16,16 @@ export interface User {
   hasPassword: boolean;
 }
 
+export type SocialProviderId = 'kakao' | 'google';
+
+// 마이페이지 "로그인 방법" (GET /api/users/me/login-methods). 백엔드 LoginMethodsResponse와 같은 모양
+export interface LoginMethods {
+  // 이메일·비밀번호로 로그인할 수 있는지. false면 소셜로만 가입한 계정
+  hasPassword: boolean;
+  // 연결된 소셜 로그인(카카오, 구글 순). 없으면 []
+  linkedProviders: SocialProviderId[];
+}
+
 export type LearningPurpose =
   'exam_prep' | 'self_development' | 'work' | 'undecided';
 
@@ -55,12 +65,12 @@ export interface SignupInput {
   turnstileToken?: string;
 }
 
-// 카카오에서 처음 온 사용자의 가입 마무리 정보 (GET /api/auth/social/pending, 서버 DB에는 아직 없다)
+// 소셜 로그인(카카오·구글)으로 처음 온 사용자의 가입 마무리 정보 (GET /api/auth/social/pending, 서버 DB에는 아직 없다)
 export interface PendingSocialSignup {
-  provider: 'kakao';
-  // 카카오가 확인한 이메일. 가입하면 이 이메일로 계정이 생긴다
+  provider: SocialProviderId;
+  // 제공사가 확인한 이메일. 가입하면 이 이메일로 계정이 생긴다
   email: string;
-  // 카카오 닉네임(선택 동의). 이름 칸의 처음 값으로 쓴다
+  // 카카오 닉네임·구글 이름. 이름 칸의 처음 값으로 쓴다
   nickname: string | null;
 }
 

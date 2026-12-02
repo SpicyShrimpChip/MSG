@@ -14,6 +14,11 @@ import com.zaxxer.hikari.HikariPoolMXBean;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.auth.dao.UserSocialAccountRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
+import com.msg.backend.domain.auth.entity.SocialProvider;
+import com.msg.backend.domain.auth.entity.UserSocialAccount;
+import com.msg.backend.domain.user.entity.User;
+import java.time.LocalDateTime;
+import com.msg.backend.support.FakeGoogleServer;
 import com.msg.backend.support.FakeKakaoServer;
 import com.msg.backend.support.IntegrationTest;
 import com.msg.backend.support.KakaoLoginFlow;
@@ -42,6 +47,8 @@ class SocialWithdrawalApiTest {
 	@Autowired
 	private FakeKakaoServer kakao;
 	@Autowired
+	private FakeGoogleServer google;
+	@Autowired
 	private UserRepository userRepository;
 	@Autowired
 	private UserSocialAccountRepository socialAccountRepository;
@@ -56,6 +63,7 @@ class SocialWithdrawalApiTest {
 	void setUp() {
 		clock.reset();
 		kakao.reset();
+		google.reset();
 		socialAccountRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
@@ -135,12 +143,58 @@ class SocialWithdrawalApiTest {
 	}
 
 	@Test
+	void 구글_사용자는_탈퇴를_입력해_탈퇴하고_연결_기록이_지워진다() throws Exception {
+		String token = socialSignup("google");
+		int googleCallsBefore = google.totalCalls();
+
+		withdraw(token, Map.of("confirmText", "탈퇴")).andExpect(status().isOk());
+
+		assertThat(userRepository.count()).isZero();
+		assertThat(socialAccountRepository.count()).isZero();
+		// 구글은 서버가 연결을 끊을 수 없어(토큰을 저장하지 않음) 부르지 않는다. 카카오 끊기도 부르지 않는다
+		assertThat(google.totalCalls()).isEqualTo(googleCallsBefore);
+		assertThat(kakao.calls(FakeKakaoServer.UNLINK)).isZero();
+	}
+
+	@Test
 	void 카카오가_없는_사용자가_탈퇴하면_연결_끊기를_부르지_않는다() throws Exception {
 		String token = TestApi.signupAndLogin(mockMvc, objectMapper, "plain@example.com", Map.of());
 
 		withdraw(token, Map.of("password", TestApi.PASSWORD)).andExpect(status().isOk());
 
 		assertThat(kakao.calls(FakeKakaoServer.UNLINK)).isZero();
+	}
+
+	@Test
+	void 로그인_방법은_비밀번호_여부와_연결된_제공사를_카카오_구글_순으로_돌려준다() throws Exception {
+		String passwordOnly = TestApi.signupAndLogin(mockMvc, objectMapper, "plain@example.com", Map.of());
+		loginMethods(passwordOnly).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.hasPassword").value(true))
+				.andExpect(jsonPath("$.data.linkedProviders.length()").value(0));
+
+		String googleOnly = socialSignup("google");
+		loginMethods(googleOnly)
+				.andExpect(jsonPath("$.data.hasPassword").value(false))
+				.andExpect(jsonPath("$.data.linkedProviders[0]").value("google"))
+				.andExpect(jsonPath("$.data.linkedProviders.length()").value(1))
+				// 제공사 회원번호는 주지 않는다
+				.andExpect(jsonPath("$.data.providerUserId").doesNotExist());
+
+		// 비밀번호 계정에 구글을 먼저, 카카오를 나중에 연결해도 카카오·구글 순서
+		String both = TestApi.signupAndLogin(mockMvc, objectMapper, "both@example.com", Map.of());
+		User user = userRepository.findByEmail("both@example.com").orElseThrow();
+		LocalDateTime now = LocalDateTime.now(clock);
+		socialAccountRepository.saveAndFlush(UserSocialAccount.link(user, SocialProvider.GOOGLE, "g-1", now));
+		socialAccountRepository.saveAndFlush(UserSocialAccount.link(user, SocialProvider.KAKAO, "k-1", now));
+		loginMethods(both)
+				.andExpect(jsonPath("$.data.hasPassword").value(true))
+				.andExpect(jsonPath("$.data.linkedProviders[0]").value("kakao"))
+				.andExpect(jsonPath("$.data.linkedProviders[1]").value("google"));
+	}
+
+	@Test
+	void 로그인하지_않으면_로그인_방법을_볼_수_없다() throws Exception {
+		mockMvc.perform(get("/api/users/me/login-methods")).andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -154,7 +208,11 @@ class SocialWithdrawalApiTest {
 
 	// 카카오로 처음 와서 가입을 마치고 Access Token을 돌려준다 (회원번호 4242, kakao@example.com)
 	private String kakaoSignup() throws Exception {
-		var ticket = KakaoLoginFlow.signupCookie(KakaoLoginFlow.login(mockMvc, null));
+		return socialSignup("kakao");
+	}
+
+	private String socialSignup(String provider) throws Exception {
+		var ticket = KakaoLoginFlow.signupCookie(KakaoLoginFlow.login(mockMvc, provider, null));
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("name", "카카오 사용자");
 		body.put("agreedTerms", true);
@@ -174,7 +232,12 @@ class SocialWithdrawalApiTest {
 				.content(objectMapper.writeValueAsString(body)));
 	}
 
-	private ResultActions me(String token) throws Exception {
+	private ResultActions loginMethods(String token) throws Exception {
+		return mockMvc.perform(get("/api/users/me/login-methods")
+				.header(HttpHeaders.AUTHORIZATION, TestApi.bearer(token)));
+	}
+
+		private ResultActions me(String token) throws Exception {
 		return mockMvc.perform(get("/api/users/me").header(HttpHeaders.AUTHORIZATION, TestApi.bearer(token)));
 	}
 }

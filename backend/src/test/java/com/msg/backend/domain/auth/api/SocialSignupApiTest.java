@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @IntegrationTest
 class SocialSignupApiTest {
 
-	private static final String EXPIRED = "가입 정보가 만료됐어요. 카카오 로그인을 다시 해 주세요.";
+	private static final String EXPIRED = "가입 정보가 만료됐어요. 소셜 로그인을 처음부터 다시 해 주세요.";
 
 	@Autowired
 	private MockMvc mockMvc;

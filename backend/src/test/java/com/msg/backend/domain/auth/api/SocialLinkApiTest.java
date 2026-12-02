@@ -119,7 +119,7 @@ class SocialLinkApiTest {
 	void 표가_없거나_만료되면_401() throws Exception {
 		TestApi.signupAndLogin(mockMvc, objectMapper, EMAIL, Map.of());
 		link(null, TestApi.PASSWORD).andExpect(status().isUnauthorized())
-				.andExpect(jsonPath("$.message").value("가입 정보가 만료됐어요. 카카오 로그인을 다시 해 주세요."));
+				.andExpect(jsonPath("$.message").value("가입 정보가 만료됐어요. 소셜 로그인을 처음부터 다시 해 주세요."));
 
 		Cookie ticket = linkTicket();
 		clock.advance(Duration.ofMinutes(11));

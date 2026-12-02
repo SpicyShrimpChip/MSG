@@ -8,19 +8,21 @@
 - **탈퇴 뒤 30일 재가입 제한**(`RejoinRestriction`, `app.rejoin`, `withdrawn_account`): 탈퇴 트랜잭션에서 정규화한 이메일의 HMAC-SHA256(키 `REJOIN_HASH_SECRET`)과 재가입 가능 시각만 남기고(이메일 원문·users 연결 없음), 가입할 때 기간 안이면 409, 기간이 지난 기록은 주기 작업이 지운다. 키가 없으면 기록도 확인도 하지 않는다.
 - **회원가입 봇 확인:** Cloudflare Turnstile(`SignupBotCheck`, `app.turnstile`). 비밀 키(`TURNSTILE_SECRET_KEY`)가 없으면 확인하지 않고(로컬·테스트), 운영 프로필은 `required: true`라 키가 없으면 서버가 뜨지 않는다. 확인 서버에 닿지 못하면 가입을 막는다(503). 같은 IP의 가입 시도는 `SignupAttemptLimiter`(`app.auth.signup-attempt`, 1시간 10번, 이메일 가입·카카오 가입 마무리 합계, 서버 메모리)로 제한한다.
 
-### 카카오 로그인
+### 소셜 로그인 (카카오·구글)
 
-`SocialAuthController`·`SocialLoginService`·`KakaoClient`, 설정 `app.oauth.kakao`·`app.frontend`. 계약은 `docs/frontend-requests.md` 5-11절.
+`SocialAuthController`·`SocialLoginService`, 제공사마다 `SocialOAuthClient` 구현(`KakaoClient`·`GoogleClient`), 설정 `app.oauth.kakao`·`app.oauth.google`·`app.frontend`. 계약은 `docs/frontend-requests.md` 5-11절. 제공사를 더하려면 `SocialProvider`에 값을, `SocialOAuthClient` 구현과 설정을 더하고 `SecurityConfig` 공개 주소에 시작·콜백을 적는다(마이그레이션은 필요 없다).
 
-- 브라우저가 `/api/auth/kakao/start` → 카카오 → `/api/auth/kakao/callback`으로 직접 이동하고, 끝나면 화면으로 302.
-- state는 `msg_oauth_state_<state>` 쿠키(탭마다 따로, SameSite=Lax, 10분, 한 번만)로 확인하고 맞지 않으면 카카오를 부르지 않는다. 돌아갈 경로는 `ReturnTo.sanitize`(사이트 안 경로만).
-- 연결된 카카오 회원번호면 로그인한다.
-- 카카오가 **확인한** 같은 이메일의 비밀번호 회원이면 **자동 연결하지 않고** 같은 서명 쿠키를 주고 연결 확인 화면으로 보내 그 계정의 비밀번호를 확인한 뒤(`POST /api/auth/social/link`, 로그인과 같은 시도 제한) 연결한다(비밀번호 가입은 이메일 주인을 확인하지 않아 남이 미리 만든 계정일 수 있다).
-- 처음 온 사용자는 **DB에 쓰지 않고** 서명한 가입 마무리 쿠키(`msg_social_signup`, JWT aud=social-signup, 10분)만 주고 약관 동의(`POST /api/auth/social/signup`) 때 계정과 `user_social_account`(회원번호만)를 만든다(카카오 정책: 가입 전 저장 금지).
-- 카카오로만 가입한 계정은 `password_hash`가 NULL이라 비밀번호 로그인은 없는 계정과 같게 실패하고, 탈퇴는 확인 문구 "탈퇴"로 한다.
+- 브라우저가 `/api/auth/{kakao|google}/start` → 제공사 → `/api/auth/{kakao|google}/callback`으로 직접 이동하고, 끝나면 화면으로 302.
+- state는 `msg_oauth_state_<state>` 쿠키(탭마다 따로, SameSite=Lax, 10분, 한 번만, Path는 제공사별 `/api/auth/kakao`·`/api/auth/google`)로 확인하고 맞지 않으면 제공사를 부르지 않는다. 돌아갈 경로는 `ReturnTo.sanitize`(사이트 안 경로만).
+- 연결된 제공사 회원번호면 로그인한다. 한 사용자에 제공사마다 하나씩(카카오 하나·구글 하나) 연결할 수 있다.
+- 제공사가 **확인한** 같은 이메일의 비밀번호 회원이면 **자동 연결하지 않고** 같은 서명 쿠키를 주고 연결 확인 화면으로 보내 그 계정의 비밀번호를 확인한 뒤(`POST /api/auth/social/link`, 로그인과 같은 시도 제한) 연결한다(비밀번호 가입은 이메일 주인을 확인하지 않아 남이 미리 만든 계정일 수 있다).
+- 처음 온 사용자는 **DB에 쓰지 않고** 서명한 가입 마무리 쿠키(`msg_social_signup`, JWT aud=social-signup, 10분)만 주고 약관 동의(`POST /api/auth/social/signup`) 때 계정과 `user_social_account`(회원번호만)를 만든다(카카오 정책: 가입 전 저장 금지, 구글도 같게).
+- 같은 이메일 계정이 비밀번호 없이 다른 소셜로만 가입했으면 계정 주인을 확인할 방법이 없어 `link_conflict`로 막는다.
+- 소셜로만 가입한 계정은 `password_hash`가 NULL이라 비밀번호 로그인은 없는 계정과 같게 실패하고, 탈퇴는 확인 문구 "탈퇴"로 한다.
 - 탈퇴가 커밋되면 카카오 연결 끊기(unlink, 어드민 키)를 부르고 실패해도 탈퇴는 되돌리지 않는다(트랜잭션 콜백이 아니라 컨트롤러가 서비스 반환 뒤에 부른다: `afterCommit`은 DB 연결을 반납하기 전이다).
-- 콜백에서 가입을 거절할 때(이메일 없음·확인 안 된 이메일·같은 이메일 계정 충돌·재가입 제한)도 카카오 동의 순간 이미 생긴 연결을 끊는다(`SocialAuthController.handleOrUnlink`, 실패해도 안내는 같음). 가입 마무리 화면에서 그냥 나간 경우는 서버에 남는 것이 없어 끊지 않는다.
-- 키(`KAKAO_*`)가 없으면 버튼 목록(`/api/auth/social/providers`)이 비고 시작 주소는 `socialError=unavailable`.
+- 콜백에서 가입을 거절할 때(이메일 없음·확인 안 된 이메일·같은 이메일 계정 충돌·재가입 제한)도 동의 순간 이미 생긴 제공사 쪽 연결을 정리한다(`SocialAuthController.handleOrDiscard` → `SocialOAuthClient.discard`: 카카오는 회원번호로 연결 끊기, 구글은 받은 토큰 폐기. 실패해도 안내는 같음). 가입 마무리 화면에서 그냥 나간 경우는 서버에 남는 것이 없어 정리하지 않는다.
+- 구글: 범위는 openid·email·profile, 사용자 정보는 userinfo의 `sub`·`email`·`email_verified`·`name`. 계정 고르기 화면(`prompt=select_account`)을 늘 띄운다. 토큰을 저장하지 않아 **탈퇴 때 구글 연결은 서버가 끊을 수 없고** 연결 기록만 지운다(처리방침에 "구글 계정 설정에서 해제"로 안내).
+- 키(`KAKAO_*`·`GOOGLE_*`)가 없는 제공사는 버튼 목록(`/api/auth/social/providers`)에서 빠지고 시작 주소는 `socialError=unavailable`.
 
 ## 2. 자료 올리기
 

@@ -9,6 +9,7 @@ import com.msg.backend.support.FakeKakaoServer;
 import com.msg.backend.support.IntegrationTest;
 import com.msg.backend.support.TestKakao;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -26,12 +27,19 @@ class SocialAuthApiTest {
 	@Autowired
 	private FakeKakaoServer kakao;
 
+	// 컨텍스트를 같이 쓰는 다른 테스트가 남긴 호출 수를 지운다(아래에서 "아직 부르지 않음"을 센다)
+	@BeforeEach
+	void setUp() {
+		kakao.reset();
+	}
+
 	@Test
-	void providers는_카카오를_돌려준다() throws Exception {
+	void providers는_키가_있는_제공사를_카카오_구글_순서로_돌려준다() throws Exception {
 		mockMvc.perform(get("/api/auth/social/providers"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.data[0]").value("kakao"))
-				.andExpect(jsonPath("$.data.length()").value(1));
+				.andExpect(jsonPath("$.data[1]").value("google"))
+				.andExpect(jsonPath("$.data.length()").value(2));
 	}
 
 	@Test
