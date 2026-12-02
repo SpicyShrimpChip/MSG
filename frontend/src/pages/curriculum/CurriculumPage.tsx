@@ -86,7 +86,7 @@ const conceptLink = (concept: FlowConcept) =>
 function FlowStepper({ flow }: { flow: CurriculumFlow }) {
   return (
     <nav aria-label="학습 단계">
-      <ol className="grid gap-2 sm:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {flow.stages.map((stage) => (
           <li key={stage.key}>
             <a
@@ -155,7 +155,7 @@ function StepSection({
       as="section"
       aria-labelledby={titleId}
       className={cn(
-        'flex flex-col gap-4 p-5 md:p-6',
+        'flex flex-col gap-4 p-4 sm:p-5 md:p-6',
         stage.status === 'current' && 'border-2 border-primary',
       )}
     >
@@ -174,7 +174,10 @@ function StepSection({
         {prev ? (
           <a
             href={`#${anchor(prev.key)}`}
-            className={cn(TEXT_LINK_CLASS, 'inline-flex items-center gap-1')}
+            className={cn(
+              TEXT_LINK_CLASS,
+              '-my-2 inline-flex items-center gap-1 py-2',
+            )}
           >
             <ArrowLeft size={14} aria-hidden="true" />
             이전: {prev.title}
@@ -185,7 +188,10 @@ function StepSection({
         {next && (
           <a
             href={`#${anchor(next.key)}`}
-            className={cn(TEXT_LINK_CLASS, 'inline-flex items-center gap-1')}
+            className={cn(
+              TEXT_LINK_CLASS,
+              '-my-2 inline-flex items-center gap-1 py-2',
+            )}
           >
             다음: {next.title}
             <ArrowRight size={14} aria-hidden="true" />
@@ -338,7 +344,7 @@ function ConceptStudyStep({
               <li
                 key={concept.conceptId}
                 className={cn(
-                  'flex flex-col gap-2 rounded-xl border p-4',
+                  'flex flex-col gap-2 rounded-xl border p-3 sm:p-4',
                   concept.priority || review
                     ? 'border-weakness/40 bg-weakness-soft'
                     : 'border-line',
@@ -573,7 +579,7 @@ function ConceptQuizStep({
   return (
     <StepSection flow={flow} stepKey="concept_quiz">
       {flow.concepts.length > 0 && (
-        <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
+        <ul className="flex flex-col divide-y divide-line rounded-xl border border-line max-sm:rounded-none max-sm:border-x-0">
           {flow.concepts.map((concept) =>
             concept.study ? (
               <StudiedConceptRow
@@ -718,7 +724,7 @@ function StepCard({
   const { evidence } = step;
   const percent = percentOf(evidence.score, evidence.maxScore);
   return (
-    <Card as="li" className="flex flex-col gap-3 p-5">
+    <Card as="li" className="flex flex-col gap-3 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-heading">
           <span className="mr-2 text-primary">{step.order}.</span>
@@ -767,7 +773,7 @@ function StepCard({
 function PriorityDetails({ data }: { data: Curriculum }) {
   if (data.steps.length === 0) return null;
   return (
-    <details className="group rounded-2xl border border-line bg-surface-raised p-5">
+    <details className="group rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
       <summary className="cursor-pointer font-semibold text-heading">
         개념별 복습 우선순위와 근거 보기
         <span className="ml-2 text-caption font-medium text-ink-muted">

@@ -55,7 +55,7 @@ function ConceptRow({
     <li
       id={rowId}
       className={cn(
-        'rounded-2xl border bg-surface-raised transition-colors',
+        'rounded-2xl border bg-surface-raised transition-colors max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent',
         open ? 'border-primary' : 'border-line',
       )}
     >
@@ -64,7 +64,7 @@ function ConceptRow({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2.5 px-4 py-4 text-left lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_auto_1.25rem] lg:gap-x-6 lg:px-5"
+        className="grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2.5 px-0 py-4 text-left sm:px-4 lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_auto_1.25rem] lg:gap-x-6 lg:px-5"
       >
         <span
           className="flex size-7 items-center justify-center rounded-full bg-primary text-caption font-semibold text-on-primary"
@@ -94,15 +94,16 @@ function ConceptRow({
             open && 'rotate-180',
           )}
         />
-        {/* 좁은 화면에서는 둘째 줄로 내려간다 */}
-        <span className="col-span-2 col-start-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
+        {/* 좁은 화면에서는 둘째 줄로 내려간다. 휴대폰에서는 번호 칸까지 써서 카드 폭 전체로 */}
+        <span className="col-span-3 col-start-1 sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
           {concept.mastery ? (
-            <MasteryMeter level={concept.mastery.level} />
+            <MasteryMeter level={concept.mastery.level} fill />
           ) : (
             <span className="text-caption text-ink-muted">숙련도 계산 전</span>
           )}
         </span>
-        <span className="col-span-2 col-start-2 flex gap-1.5 lg:col-span-1 lg:col-start-4 lg:row-start-1">
+        {/* 휴대폰에서는 모델 칸을 카드 폭에 맞춰 같은 너비로 나눈다(고정 너비면 오른쪽이 비어 깨져 보인다) */}
+        <span className="col-span-3 col-start-1 grid auto-cols-fr grid-flow-col gap-1.5 sm:col-span-2 sm:col-start-2 sm:flex lg:col-span-1 lg:col-start-4 lg:row-start-1">
           <span className="sr-only">모델별 판단 </span>
           {models.map((model) => {
             const judgment = concept.judgments.find(
@@ -124,7 +125,7 @@ function ConceptRow({
       {open && (
         <div
           id={bodyId}
-          className="grid gap-6 border-t border-line px-4 py-5 lg:grid-cols-2 lg:px-5"
+          className="grid gap-5 border-t border-line px-0 py-4 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-2 lg:px-5"
         >
           {/* 왼쪽: 코드가 계산한 값(숙련도 근거·변화) */}
           <div className="flex min-w-0 flex-col gap-4">
@@ -196,7 +197,7 @@ function ConceptList({
           이 과목 키워드로 판단한 개념이 없어요.
         </p>
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-3 max-sm:gap-0">
           {concepts.map((concept, index) => (
             <ConceptRow
               key={concept.concept}

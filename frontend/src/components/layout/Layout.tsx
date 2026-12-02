@@ -4,6 +4,7 @@ import DemoBanner from './DemoBanner';
 import Header from './Header';
 import Footer from './Footer';
 import NavigationProgress from './NavigationProgress';
+import PhoneHintBanner from './PhoneHintBanner';
 import PageTransition from './PageTransition';
 import RouteAnnouncer from './RouteAnnouncer';
 import { MAIN_CONTENT_ID } from './mainContent';
@@ -41,6 +42,8 @@ function Layout() {
         <DemoBanner />
         <Header />
       </div>
+      {/* 휴대폰 폭에서만 보이는 "컴퓨터가 편해요" 안내. 화면을 따라 붙지 않고 첫 화면 위에만 있다 */}
+      <PhoneHintBanner />
       {/* 코드로만 포커스하는 상자(건너뛰기 링크·화면 이동)라 포커스 테두리를 그리지 않는다 */}
       <main
         id={MAIN_CONTENT_ID}

@@ -45,7 +45,7 @@ function Tabs({ label, tabs, initialId }: TabsProps) {
       <div
         role="tablist"
         aria-label={label}
-        className="flex flex-wrap gap-1 border-b border-line"
+        className="flex flex-wrap gap-1 border-b border-line max-sm:gap-0"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === selectedId;
@@ -64,7 +64,7 @@ function Tabs({ label, tabs, initialId }: TabsProps) {
               onClick={() => setSelectedId(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={cn(
-                '-mb-px inline-flex items-center gap-1.5 border-b-3 px-4 py-3 font-medium',
+                '-mb-px inline-flex items-center gap-1.5 border-b-3 px-4 py-3 font-medium max-sm:px-2',
                 selected
                   ? 'border-primary text-heading'
                   : 'border-transparent text-ink-muted hover:text-heading',
