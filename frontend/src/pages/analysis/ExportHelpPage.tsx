@@ -1,13 +1,12 @@
 import { ArrowLeft, ChevronRight, Lock } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Card, Chip, Notice, SubPage } from '@/components';
+import { Button, Card, Notice, SubPage } from '@/components';
 import NotFoundPage from '@/pages/NotFoundPage';
 import { cn } from '@/utils';
 
 // 회사별 대화 내보내기 도움말. 로그인 없이 열린다(가입 전에 미리 신청해 둘 수 있게)
 // 다른 회사 화면 캡처는 넣지 않고 메뉴 이름만 글자로 보여 준다. 화면·메일·파일 구성은 공식 보장이 없어서
 // 실제로 받아 본 날짜를 checkedAt에 적고, 바뀌면 다시 받아 보고 고친다
-// ChatGPT는 준비 완료 메일(제목·버튼·걸린 시간)을 확인한 뒤 같은 모양으로 추가한다
 
 interface HelpStep {
   title: string;
@@ -27,9 +26,63 @@ interface ExportHelp {
   cautions: string[];
   checkedAt: string;
   officialUrl: string;
+  // 공식 도움말을 한국어로 볼 수 있는지 (링크 이름에 영어인지 알린다)
+  officialInKorean?: boolean;
 }
 
 const EXPORT_HELP: Record<string, ExportHelp> = {
+  // 2026-12-02 OpenAI 한국어 도움말로 확인(메뉴 이름·24시간·최대 7일·Business·Enterprise 불가).
+  // 로그인한 화면과 준비 완료 메일은 직접 보지 못했다. 메일 제목을 확인하면 mailSubject를 더한다
+  chatgpt: {
+    name: 'ChatGPT',
+    summary: 'ChatGPT에서 내 대화 파일을 받는 방법이에요.',
+    facts: [
+      {
+        label: '어디서',
+        value: '웹 · 모바일 앱',
+        note: 'PC 브라우저가 가장 쉬워요',
+      },
+      {
+        label: '기다리는 시간',
+        value: '메일이 올 때까지',
+        note: '길면 7일까지 걸려요',
+      },
+      {
+        label: '받는 링크',
+        value: '24시간 동안',
+        note: '지나면 다시 신청해야 해요',
+      },
+    ],
+    steps: [
+      {
+        title: '설정에서 데이터 내보내기를 눌러요',
+        description: '"데이터 내보내기" 줄의 [내보내기] 버튼이에요.',
+        path: ['설정', '데이터 제어', '내보내기'],
+      },
+      {
+        title: '확인 창에서 [내보내기 확인]을 눌러요',
+      },
+      {
+        title: '메일이 오면 [데이터 내보내기 다운로드]를 눌러요',
+        description: 'zip 파일 하나가 받아져요.',
+      },
+      {
+        title: '받은 zip 파일을 그대로 올려요',
+        description: '압축은 풀지 않아도 돼요.',
+      },
+    ],
+    cautions: [
+      '링크는 메일을 받은 뒤 24시간이 지나면 열리지 않아요. 1번부터 다시 신청해 주세요.',
+      '회사용(Business·Enterprise) 계정은 직접 내보낼 수 없어요.',
+      '지운 대화는 내보내기에 들어 있지 않아요.',
+      'zip 안의 사진·첨부 파일은 읽지 않고, 대화 글만 읽어요.',
+      '메일이 안 보이면 스팸함도 확인해 주세요.',
+    ],
+    checkedAt: '2026년 12월 2일',
+    officialUrl:
+      'https://help.openai.com/ko-kr/articles/7260999-exporting-your-chatgpt-history-and-data',
+    officialInKorean: true,
+  },
   // 2026-11-02 한국어 화면·메일로 확인. [Download data]는 zip이 아니라 링크 목록(manifest-....json, 6개)을 준다(2026-10-31 실제 파일). 공식 도움말: 웹·데스크톱만, 링크 24시간, Team·Enterprise는 소유자가 허용
   claude: {
     name: 'Claude',
@@ -84,12 +137,73 @@ const EXPORT_HELP: Record<string, ExportHelp> = {
     officialUrl:
       'https://support.claude.com/en/articles/9450526-export-your-claude-data',
   },
+  // 2026-12-02 한국어 계정 테이크아웃 화면·메일·실제 파일로 확인(형식 기본값 HTML, 크기 기본값 2GB)
+  gemini: {
+    name: 'Gemini',
+    summary: 'Google 테이크아웃에서 Gemini 대화 파일을 받는 방법이에요.',
+    facts: [
+      {
+        label: '어디서',
+        value: 'PC 브라우저',
+        note: 'takeout.google.com에서 해요',
+      },
+      {
+        label: '기다리는 시간',
+        value: '몇 분에서 며칠',
+        note: '대화가 적으면 금방 와요',
+      },
+      {
+        label: '받는 링크',
+        value: '7일 동안',
+        note: '지나면 다시 신청해야 해요',
+      },
+    ],
+    steps: [
+      {
+        title: 'Google 테이크아웃에서 [모두 선택 해제]를 눌러요',
+        description: '제품 목록 오른쪽 위에 있어요.',
+      },
+      {
+        title: '[내 활동]만 체크하고 Gemini 앱만 남겨요',
+        description: '버튼 글자가 "제품 1개 선택됨"으로 바뀌면 돼요.',
+        path: [
+          '모든 활동 데이터 포함됨',
+          '모두 선택 해제',
+          'Gemini 앱',
+          '확인',
+        ],
+      },
+      {
+        title: '맨 아래 [다음 단계]를 누르고 [내보내기 생성]을 눌러요',
+        description: '파일 형식·크기는 기본값 그대로 두면 돼요.',
+      },
+      {
+        title: '메일이 오면 파일을 받아 zip 그대로 올려요',
+        description:
+          '메일의 [Google 테이크아웃 요청 관리]를 누르고 [다운로드]로 받아요. 여러 개로 나뉘었으면 함께 올려 주세요.',
+        mailSubject: 'Google 데이터 다운로드 가능',
+      },
+    ],
+    cautions: [
+      '"Workspace의 Gemini"나 "Gemini"가 아니라 "내 활동" 안의 "Gemini 앱"을 골라야 대화가 들어 있어요.',
+      '신청하자마자 오는 "Google 데이터 보관처리 요청됨" 메일은 신청 확인이에요. 파일은 다음 메일로 와요.',
+      '[보고서 보기]로 받은 파일에는 대화가 없어요. [다운로드]로 받은 zip을 올려 주세요.',
+      '"여러 형식"에서 활동 기록을 JSON으로 바꾸면 읽지 못해요. 기본값(HTML)으로 두세요.',
+      'Gemini 기록에는 대화 제목이 없어서 첫 질문이 제목이 돼요.',
+      '대화에 올렸던 사진·파일은 읽지 않고, 대화 글만 읽어요.',
+      '학교·회사 계정은 관리자가 내보내기를 막아 두었을 수 있어요.',
+    ],
+    checkedAt: '2026년 12월 2일',
+    officialUrl: 'https://support.google.com/gemini/answer/16920332?hl=ko',
+    officialInKorean: true,
+  },
 };
 
-// 서비스 바꾸기. 도움말이 아직 없는 서비스는 "준비 중"으로 보여 준다
+// 서비스 바꾸기
 const SERVICES = [
   { id: 'chatgpt', name: 'ChatGPT' },
   { id: 'claude', name: 'Claude' },
+  { id: 'gemini', name: 'Gemini' },
 ];
 
 function StepItem({ step, number }: { step: HelpStep; number: number }) {
@@ -183,7 +297,7 @@ function ExportHelpPage() {
               >
                 {name}
               </span>
-            ) : Object.hasOwn(EXPORT_HELP, id) ? (
+            ) : (
               <Link
                 key={id}
                 to={`/analysis/import/help/${id}`}
@@ -191,14 +305,6 @@ function ExportHelpPage() {
               >
                 {name}
               </Link>
-            ) : (
-              <span
-                key={id}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-body text-ink-muted"
-              >
-                {name}
-                <Chip>준비 중</Chip>
-              </span>
             ),
           )}
         </nav>
@@ -269,7 +375,8 @@ function ExportHelpPage() {
               rel="noopener noreferrer"
               className="font-semibold text-primary hover:underline"
             >
-              {help.name} 공식 도움말(영어, 새 탭)
+              {help.name} 공식 도움말({help.officialInKorean ? '' : '영어, '}새
+              탭)
             </a>
             을 확인해 주세요.
           </p>
