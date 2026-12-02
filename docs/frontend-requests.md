@@ -149,6 +149,7 @@ MaterialDetail = MaterialSummary & {
 | POST   | `/api/auth/refresh`      | - (refresh 쿠키)                                                                | `{ accessToken: string }` + 새 refresh 쿠키          |
 | POST   | `/api/auth/logout`       | - (refresh 쿠키)                                                                | 없음 (세션 폐기, 쿠키 삭제)                          |
 | GET    | `/api/users/me`          | -                                                                               | `User`                                               |
+| GET    | `/api/users/me/login-methods` | - | `{ hasPassword, linkedProviders: ("kakao" \| "google")[] }` (마이페이지 "로그인 방법", 카카오·구글 순, 회원번호는 주지 않음) |
 | PATCH  | `/api/users/me/consents` | `{ aiAnalysis?: boolean, aiQuiz?: boolean }` (보낸 것만 바꿈, 둘 다 없으면 400) | `User`                                               |
 | PATCH  | `/api/users/me/profile`  | `LearningProfileInput`                                                          | `User` (학습 목적·관심 직무)                         |
 | DELETE | `/api/users/me`          | `{ password?, confirmText? }`                                                   | 없음 (탈퇴: 내 모든 데이터 삭제)                     |
