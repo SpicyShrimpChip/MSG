@@ -196,20 +196,20 @@ export const router = createBrowserRouter([
         handle: { title: '회원가입' } satisfies RouteHandle,
         lazy: lazyPage(() => import('@/pages/auth/SignupPage')),
       },
-      // 카카오 로그인이 끝나 돌아오는 화면 (서버 콜백이 보낸다, 로그인 없이 연다)
+      // 소셜 로그인(카카오·Google)이 끝나 돌아오는 화면 (서버 콜백이 보낸다, 로그인 없이 연다)
       {
         path: 'signup/social',
-        handle: { title: '카카오로 가입하기' } satisfies RouteHandle,
+        handle: { title: '소셜 계정으로 가입하기' } satisfies RouteHandle,
         lazy: lazyPage(() => import('@/pages/auth/SocialSignupPage')),
       },
       {
         path: 'auth/social/done',
-        handle: { title: '카카오 로그인' } satisfies RouteHandle,
+        handle: { title: '소셜 로그인' } satisfies RouteHandle,
         lazy: lazyPage(() => import('@/pages/auth/SocialDonePage')),
       },
       {
         path: 'auth/social/link',
-        handle: { title: '카카오 계정 연결' } satisfies RouteHandle,
+        handle: { title: '소셜 계정 연결' } satisfies RouteHandle,
         lazy: lazyPage(() => import('@/pages/auth/SocialLinkPage')),
       },
       {

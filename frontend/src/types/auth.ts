@@ -12,7 +12,7 @@ export interface User {
   learningPurpose: LearningPurpose;
   jobField: JobField | null;
   jobFieldOther: string | null;
-  // 비밀번호로 로그인할 수 있는지. 카카오로만 가입한 계정은 false (탈퇴 때 비밀번호 대신 "탈퇴"를 입력한다)
+  // 비밀번호로 로그인할 수 있는지. 소셜(카카오·Google)로만 가입한 계정은 false (탈퇴 때 비밀번호 대신 "탈퇴"를 입력한다)
   hasPassword: boolean;
 }
 
@@ -74,7 +74,7 @@ export interface PendingSocialSignup {
   nickname: string | null;
 }
 
-// 카카오 가입 마무리 (POST /api/auth/social/signup). 일반 가입에서 이메일·비밀번호·자동 가입 방지 확인만 뺐다
+// 소셜 가입 마무리 (POST /api/auth/social/signup). 일반 가입에서 이메일·비밀번호·자동 가입 방지 확인만 뺐다
 export interface SocialSignupInput {
   name: string;
   agreedTerms: boolean;
@@ -86,7 +86,7 @@ export interface SocialSignupInput {
   jobFieldOther?: string | null;
 }
 
-// 탈퇴 확인 (DELETE /api/users/me). 비밀번호가 있는 계정은 password, 없는 계정(카카오로만 가입)은 confirmText "탈퇴"
+// 탈퇴 확인 (DELETE /api/users/me). 비밀번호가 있는 계정은 password, 없는 계정(카카오·Google로만 가입)은 confirmText "탈퇴"
 export type DeleteAccountInput = { password: string } | { confirmText: string };
 
 export interface LoginInput {

@@ -12,13 +12,13 @@ import {
 } from '@/components';
 import { useSingleFlightMutation } from '@/hooks';
 import type { PendingSocialSignup } from '@/types';
-import { safeReturnTo } from '@/utils';
+import { SOCIAL_PROVIDER_NAME, safeReturnTo } from '@/utils';
 import AuthCard from './components/AuthCard';
 import SocialPendingError from './components/SocialPendingError';
 
-// 카카오 계정 연결 화면 (/auth/social/link?returnTo=).
-// 카카오가 확인한 이메일로 이미 비밀번호 계정이 있을 때 온다. 비밀번호 가입은 이메일 주인을 확인하지 않아
-// 남이 미리 만든 계정일 수 있으므로, 그 계정의 비밀번호를 확인한 뒤에야 카카오를 연결하고 로그인한다
+// 소셜 계정 연결 화면 (/auth/social/link?returnTo=).
+// 제공사(카카오·Google)가 확인한 이메일로 이미 비밀번호 계정이 있을 때 온다. 비밀번호 가입은 이메일 주인을 확인하지 않아
+// 남이 미리 만든 계정일 수 있으므로, 그 계정의 비밀번호를 확인한 뒤에야 그 소셜 계정을 연결하고 로그인한다
 function SocialLinkPage() {
   const [searchParams] = useSearchParams();
   const returnTo = safeReturnTo(searchParams.get('returnTo'));
@@ -31,7 +31,14 @@ function SocialLinkPage() {
   });
 
   return (
-    <AuthCard title="카카오 계정 연결" description="이미 가입한 계정이 있어요">
+    <AuthCard
+      title={
+        pending.data
+          ? `${SOCIAL_PROVIDER_NAME[pending.data.provider]} 계정 연결`
+          : '계정 연결'
+      }
+      description="이미 가입한 계정이 있어요"
+    >
       {pending.isPending ? (
         <LoadingFallback />
       ) : pending.isError ? (
@@ -51,6 +58,7 @@ interface SocialLinkFormProps {
 function SocialLinkForm({ pending, returnTo }: SocialLinkFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const providerName = SOCIAL_PROVIDER_NAME[pending.provider];
   const [password, setPassword] = useState('');
   const mutation = useSingleFlightMutation({
     mutationFn: linkSocialAccount,
@@ -70,8 +78,9 @@ function SocialLinkForm({ pending, returnTo }: SocialLinkFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
       <p className="text-body leading-relaxed text-ink-soft">
-        이 이메일로 가입한 계정이 있어요. 계정의 비밀번호를 한 번 확인하면
-        카카오를 연결하고, 다음부터는 카카오로 바로 로그인할 수 있어요.
+        이 이메일로 가입한 계정이 있어요. 계정의 비밀번호를 한 번 확인하면{' '}
+        {providerName} 계정을 연결하고, 다음부터는 {providerName}로 바로
+        로그인할 수 있어요.
       </p>
       <FormRow label="이메일" htmlFor="social-link-email">
         <TextInput
