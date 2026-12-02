@@ -237,10 +237,18 @@ class MaterialSummaryApiTest {
 		generate("exam_prep", false, false).andExpect(status().isBadRequest());
 		generate("unknown", true, false).andExpect(status().isBadRequest());
 
-		long personal = upload("연락.txt", "공개키 암호 문의는 me@example.com 으로".getBytes());
-		generateFor(token, personal, "exam_prep", true).andExpect(status().isUnprocessableEntity())
-				.andExpect(jsonPath("$.data.reason").value("PERSONAL_INFO"))
-				.andExpect(jsonPath("$.message").value("자료 본문에 이메일·전화번호 같은 개인정보가 있어 외부 AI로 보내지 않았어요."));
+		// 개인정보가 있으면 막지 않고 가린 채 보내며, 어디서 무엇을 가렸는지 알려 준다(가린 글자는 응답에 없다)
+		// 가짜 요약의 인용문이 있는 글에 이메일 한 줄을 더한 자료
+		long personal = upload("연락.txt",
+				"Public key encryption uses a key pair\n\nVLAN splits broadcast domains\n\n문의는 me@example.com 으로".getBytes());
+		int sentBefore = fakeLlm.get(LlmProvider.GPT).requests().size();
+		generateFor(token, personal, "exam_prep", true).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.maskedPersonalInfo[0].location").value("문단 3"))
+				.andExpect(jsonPath("$.data.maskedPersonalInfo[0].kind").value("이메일"))
+				.andExpect(jsonPath("$.data.maskedPersonalInfo[0].count").value(1));
+		String sentPersonal = fakeLlm.get(LlmProvider.GPT).requests().get(sentBefore).user();
+		assertThat(sentPersonal).doesNotContain("me@example.com").contains("[가린 개인정보]");
+		int sentAfterPersonal = fakeLlm.get(LlmProvider.GPT).requests().size();
 		long scanned = upload("스캔.pdf", TestPdfs.withPages((String) null));
 		generateFor(token, scanned, "exam_prep", true).andExpect(status().isUnprocessableEntity())
 				.andExpect(jsonPath("$.data.reason").value("NO_TEXT"))
@@ -253,7 +261,8 @@ class MaterialSummaryApiTest {
 		mockMvc.perform(patch("/api/users/me/consents").header(HttpHeaders.AUTHORIZATION, bearer(token))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"aiQuiz\":false}")).andExpect(status().isOk());
 		generate("exam_prep", true, false).andExpect(status().isForbidden());
-		assertThat(fakeLlm.get(LlmProvider.GPT).requests()).isEmpty();
+		// 가린 자료 요약 말고는 모델을 부르지 않았다
+		assertThat(fakeLlm.get(LlmProvider.GPT).requests()).hasSize(sentAfterPersonal);
 	}
 
 	@Test

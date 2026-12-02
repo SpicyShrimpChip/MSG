@@ -22,7 +22,8 @@ public record StudySummaryResponse(
 		@Schema(description = "AI에 보낸 자료 위치 (서버가 고른 쪽·슬라이드·문단)") List<String> sourceScope,
 		@Schema(description = "자료가 길어 일부만 보냈는지") boolean sourceTruncated,
 		Content content,
-		@Schema(description = "원문에서 확인한 인용의 위치와 개수") List<SourceRef> sources) {
+		@Schema(description = "원문에서 확인한 인용의 위치와 개수") List<SourceRef> sources,
+		@Schema(description = "보내기 전에 가린 개인정보(위치·종류·개수). 없으면 []") List<MaskedPersonalInfo> maskedPersonalInfo) {
 
 	public record GeneratedBy(String provider, String model) {
 	}
@@ -55,6 +56,6 @@ public record StudySummaryResponse(
 
 	public static StudySummaryResponse none(Long materialId, String purpose) {
 		return new StudySummaryResponse(materialId, purpose, "none", false, false, null, null, null, null, null,
-				List.of(), false, null, List.of());
+				List.of(), false, null, List.of(), List.of());
 	}
 }

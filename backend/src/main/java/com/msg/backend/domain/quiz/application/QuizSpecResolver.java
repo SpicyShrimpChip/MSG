@@ -403,7 +403,7 @@ class QuizSpecResolver {
 		return pre != null && pre.isMaterialContentUsed() && !contentProperties.enabled() ? "DISABLED" : null;
 	}
 
-	// 본문을 읽어 개념이 나오는 부분을 고른다. 읽지 못하거나 개인정보가 있으면 본문 없이(이유만 남김)
+	// 본문을 읽어 개념이 나오는 부분을 고른다. 읽지 못하면 본문 없이(이유만 남김). 개인정보로 보이는 곳은 가리고 보낸다
 	private Content read(ContentPlan plan) {
 		Material material = plan.material();
 		List<String> concepts = plan.concepts();
@@ -418,11 +418,8 @@ class QuizSpecResolver {
 		if (selection.text().isBlank()) {
 			return Content.none(MaterialTextExtractor.Status.EMPTY.name());
 		}
-		if (personalInfoDetector.containsPersonalInfoExceptIp(selection.text())) {
-			// 보낼 부분에 개인정보 패턴이 있으면 보내지 않고 과목·개념으로만 만든다
-			return Content.none("PERSONAL_INFO");
-		}
-		return new Content(selection.text(), note, selection.locations(), source.missingTerms(concepts));
+		return new Content(MaterialAiGate.mask(personalInfoDetector, selection.text()).text(), note, selection.locations(),
+				source.missingTerms(concepts));
 	}
 
 	// 사전평가 문제들이 다룬 개념 (과목 키워드 이름으로, 처음 나온 순서)

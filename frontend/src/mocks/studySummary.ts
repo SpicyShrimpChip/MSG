@@ -126,6 +126,8 @@ const SAMPLE: StudySummary = {
     { location: '문단 2', count: 2 },
     { location: '문단 3', count: 1 },
   ],
+  // 노트에 적힌 조교 연락처를 가리고 보낸 예
+  maskedPersonalInfo: [{ location: '문단 3', kind: '이메일', count: 1 }],
 };
 
 const none = (materialId: number, purpose: StudySummaryPurpose) =>
@@ -144,6 +146,7 @@ const none = (materialId: number, purpose: StudySummaryPurpose) =>
     sourceTruncated: false,
     content: null,
     sources: [],
+    maskedPersonalInfo: [],
   }) satisfies StudySummary;
 
 export function mockGetStudySummary(

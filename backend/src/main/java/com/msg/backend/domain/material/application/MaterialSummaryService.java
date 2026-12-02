@@ -4,6 +4,7 @@ import com.msg.backend.domain.course.entity.Course;
 import com.msg.backend.domain.material.dao.MaterialConceptRepository;
 import com.msg.backend.domain.material.dao.MaterialRepository;
 import com.msg.backend.domain.material.dao.MaterialSummaryRepository;
+import com.msg.backend.domain.material.dto.MaskedPersonalInfo;
 import com.msg.backend.domain.material.dto.StudySummaryResponse;
 import com.msg.backend.domain.material.entity.Material;
 import com.msg.backend.domain.material.entity.MaterialConcept;
@@ -160,7 +161,7 @@ public class MaterialSummaryService {
 			if (!summary.hasResult()) {
 				return summary.isRunningAt(now)
 						? new StudySummaryResponse(materialId, purpose.apiValue(), "running", false, false, null, null,
-								null, null, null, List.of(), false, null, List.of())
+								null, null, null, List.of(), false, null, List.of(), List.of())
 						: StudySummaryResponse.none(materialId, purpose.apiValue());
 			}
 			return toResponse(summary, false, staleReason(summary), summary.isRunningAt(now));
@@ -169,7 +170,7 @@ public class MaterialSummaryService {
 
 	private record Prepared(Long summaryId, QuizMode purpose, String sentText, List<String> scope, boolean truncated,
 			String hash, String courseName, String jobLabel, List<LlmClient> clients, Instant deadline,
-			StudySummaryResponse reused) {
+			StudySummaryResponse reused, List<MaskedPersonalInfo> masked) {
 	}
 
 	/** 요약 만들기 (같은 지시문의 요약이 있고 regenerate가 아니면 다시 쓴다) */
@@ -225,8 +226,9 @@ public class MaterialSummaryService {
 	private record Planned(Material material, String courseName, List<String> focus, StudySummaryResponse reused) {
 	}
 
-	// (2)의 결과: 보낼 글과 그 위치, 원본 해시
-	private record Selected(String text, List<String> scope, boolean truncated, String hash) {
+	// (2)의 결과: 보낼 글(개인정보를 가린 글)과 그 위치, 원본 해시, 가린 곳
+	private record Selected(String text, List<String> scope, boolean truncated, String hash,
+			List<MaskedPersonalInfo> masked) {
 	}
 
 	// 진행 중 409·재사용·보내기 전 확인. (1)과 (3)이 같은 순서로 부른다 (사용자 행을 잠근 트랜잭션 안에서)
@@ -272,7 +274,7 @@ public class MaterialSummaryService {
 				null);
 	}
 
-	// (2) 트랜잭션 밖: 본문을 읽고 보낼 부분을 고르고 그 부분의 개인정보를 검사한다
+	// (2) 트랜잭션 밖: 본문을 읽고 보낼 부분을 고르고 그 부분의 개인정보를 가린다
 	private Selected select(Planned planned) {
 		MaterialTextExtractor.Extracted extracted = gate.read(planned.material(), contentProperties.sourceMaxChars());
 		// 요약은 자료 전체를 다루므로 예산 안에 들어가면 모두 보내고, 길 때만 핵심 개념·과목 키워드가 나오는 부분을 고른다
@@ -284,12 +286,12 @@ public class MaterialSummaryService {
 			throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY,
 					MaterialAiGate.unreadableMessage(MaterialTextExtractor.Status.EMPTY), Map.of("reason", "EMPTY"));
 		}
-		// 요약은 고른 부분만 보내므로 그 부분을 검사한다
-		gate.requireNoPersonalInfo(selection.text());
+		// 요약은 고른 부분만 보내므로 그 부분의 개인정보를 가린다(막지 않고 가린 곳을 요약과 함께 알려 준다)
+		MaterialAiGate.Masked masked = gate.maskPersonalInfo(selection.text());
 		// 어느 파일로 만들었는지 기록으로만 남긴다 (조회·재사용 때 비교하지 않는다)
 		String hash = hash(planned.material());
-		return new Selected(selection.text(), selection.locations(), selection.truncated() || extracted.truncated(),
-				hash);
+		return new Selected(masked.text(), selection.locations(), selection.truncated() || extracted.truncated(),
+				hash, masked.masked());
 	}
 
 	// (3) 다시 잠가 (1)과 같은 확인을 하고 진행 중 기록을 남긴다
@@ -298,7 +300,8 @@ public class MaterialSummaryService {
 		LocalDateTime now = LocalDateTime.now(clock);
 		Checked checked = check(userId, materialId, purpose, confirmed, regenerate, now);
 		if (checked.reused() != null) {
-			return new Prepared(null, purpose, null, null, false, null, null, null, null, null, checked.reused());
+			return new Prepared(null, purpose, null, null, false, null, null, null, null, null, checked.reused(),
+					List.of());
 		}
 		Optional<MaterialSummary> existing = checked.existing();
 		Instant deadline = clock.instant().plus(quizProperties.generationDeadline());
@@ -318,7 +321,7 @@ public class MaterialSummaryService {
 		User user = checked.user();
 		String jobLabel = JobField.labelOf(user.getJobField(), user.getJobFieldOther());
 		return new Prepared(summary.getId(), purpose, selected.text(), selected.scope(), selected.truncated(),
-				selected.hash(), planned.courseName(), jobLabel, checked.clients(), deadline, null);
+				selected.hash(), planned.courseName(), jobLabel, checked.clients(), deadline, null, selected.masked());
 	}
 
 	private StudySummaryResponse save(Long userId, Prepared prepared, MaterialSummaryParser.Parsed parsed,
@@ -331,7 +334,8 @@ public class MaterialSummaryService {
 		}
 		String json;
 		try {
-			json = objectMapper.writeValueAsString(new Stored(parsed.content(), parsed.verification(), parsed.sources()));
+			json = objectMapper.writeValueAsString(
+					new Stored(parsed.content(), parsed.verification(), parsed.sources(), prepared.masked()));
 		} catch (JsonProcessingException e) {
 			throw new IllegalStateException(e);
 		}
@@ -357,9 +361,9 @@ public class MaterialSummaryService {
 		}
 	}
 
-	// 저장 형식: 요약 내용·검증 개수·출처
+	// 저장 형식: 요약 내용·검증 개수·출처·가린 개인정보(위치·종류만. 이 칸이 생기기 전에 저장한 요약은 null)
 	record Stored(StudySummaryResponse.Content content, StudySummaryResponse.Verification verification,
-			List<StudySummaryResponse.SourceRef> sources) {
+			List<StudySummaryResponse.SourceRef> sources, List<MaskedPersonalInfo> masked) {
 	}
 
 	private StudySummaryResponse toResponse(MaterialSummary summary, boolean reused, String staleReason,
@@ -377,7 +381,8 @@ public class MaterialSummaryService {
 				running ? "running" : "ready", reused, staleReason != null, staleReason,
 				new StudySummaryResponse.GeneratedBy(summary.getProvider(), summary.getModel()),
 				summary.getPromptVersion(), summary.getCreatedAt(), stored.verification(), scope,
-				summary.isSourceTruncated(), stored.content(), stored.sources() == null ? List.of() : stored.sources());
+				summary.isSourceTruncated(), stored.content(), stored.sources() == null ? List.of() : stored.sources(),
+				stored.masked() == null ? List.of() : stored.masked());
 	}
 
 	private static String staleReason(MaterialSummary summary) {
