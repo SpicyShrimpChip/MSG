@@ -127,9 +127,14 @@ public class PersonalInfoDetector {
 		return false;
 	}
 
+	// 0과 1로만 된 숫자는 이진수다(이산수학·컴퓨터구조 자료의 "1011101011000"). 주민등록번호·카드번호로 보지 않는다(mask.rs is_binary와 같다)
+	static boolean isBinary(String digits) {
+		return digits.chars().allMatch(c -> c == '0' || c == '1');
+	}
+
 	private static boolean isValidRrn(String matched) {
 		String digits = matched.replaceAll("\\D", "");
-		if (digits.length() != 13) {
+		if (digits.length() != 13 || isBinary(digits)) {
 			return false;
 		}
 		int month = Integer.parseInt(digits.substring(2, 4));
@@ -161,7 +166,7 @@ public class PersonalInfoDetector {
 
 	private static boolean passesLuhn(String matched) {
 		String digits = matched.replaceAll("\\D", "");
-		if (digits.length() < 13 || digits.length() > 19) {
+		if (digits.length() < 13 || digits.length() > 19 || isBinary(digits)) {
 			return false;
 		}
 		int sum = 0;

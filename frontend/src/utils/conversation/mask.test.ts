@@ -45,6 +45,9 @@ describe('maskText', () => {
     expect(
       maskText('901301-1234567').matches.some((m) => m.kind === 'rrn'),
     ).toBe(false);
+    // 0·1로만 된 이진수는 주민등록번호·카드번호로 보지 않는다 (서버 PersonalInfoDetector와 같다)
+    expect(maskText('이진수 1011101011000을 16진수로').matches).toEqual([]);
+    expect(maskText('1010101010101010').matches).toEqual([]);
   });
 
   it('Luhn 검사를 통과한 카드번호만 가린다', () => {
