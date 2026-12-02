@@ -38,22 +38,28 @@ if ! git merge-base --is-ancestor "$prod" "$main"; then
 fi
 git log --oneline "$prod..$main" | sed 's/^/  /'
 
-echo "== main 마지막 커밋의 CI"
-runs=$(gh run list -R "$REPO" --branch main --commit "$main" --json name,status,conclusion \
-  --jq '.[] | "\(.name)|\(.status)|\(.conclusion)"')
-if [ -z "$runs" ]; then
-  warn "main ${main:0:7}에 돈 CI가 없어요(아직 시작 전일 수 있어요)"
-else
-  while IFS='|' read -r name status conclusion; do
-    if [ "$status" != completed ]; then
-      warn "$name: 아직 도는 중"
-    elif [ "$conclusion" = success ] || [ "$conclusion" = skipped ]; then
-      ok "$name"
-    else
-      warn "$name: $conclusion"
-    fi
-  done <<<"$runs"
-fi
+# 프론트·백엔드 CI는 그 폴더가 바뀐 main 푸시에서만 돈다(paths 필터). 그래서 main 끝 커밋이 아니라
+# 각 폴더를 마지막으로 바꾼 main 커밋의 CI를 본다. 이번에 그 폴더가 안 바뀌었으면 운영에 이미 있는 것이라 볼 필요가 없다
+echo "== CI (이번에 바뀐 쪽만)"
+check_ci() {
+  local label="$1" workflow="$2" dir="$3"
+  if [ -z "$(git diff --name-only "$prod" "$main" -- "$dir" ".github/workflows/$workflow" | head -n 1)" ]; then
+    ok "$label: 이번에 바뀐 것 없음"
+    return
+  fi
+  local commit result
+  commit=$(git log -1 --format=%H "$main" -- "$dir" ".github/workflows/$workflow")
+  result=$(gh run list -R "$REPO" --workflow "$workflow" --branch main --commit "$commit" \
+    --json status,conclusion --jq '.[0] | "\(.status)|\(.conclusion)"')
+  case "$result" in
+    "completed|success") ok "$label (${commit:0:7})" ;;
+    "") warn "$label: ${commit:0:7}의 CI가 아직 없어요(시작 전일 수 있어요)" ;;
+    completed*) warn "$label (${commit:0:7}): ${result#*|}" ;;
+    *) warn "$label (${commit:0:7}): 아직 도는 중" ;;
+  esac
+}
+check_ci "Frontend CI" frontend-ci.yml frontend
+check_ci "Backend CI" backend-ci.yml backend
 
 echo "== 백엔드"
 backend_changed=$(git diff --name-only "$prod" "$main" -- backend | head -n 1)

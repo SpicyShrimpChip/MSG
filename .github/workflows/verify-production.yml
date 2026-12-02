@@ -70,11 +70,14 @@ jobs:
           else
             commits=$(git log -1 --format='- %s' HEAD)
           fi
+          footer="백엔드 ${WANT##*:}"
           if [ "$STATUS" = success ]; then
-            msg=$(printf '✅ 운영 반영됨: production `%s` · 백엔드 `%s`\n%s' "$short" "${WANT##*:}" "$commits")
-            DISCORD_WEBHOOK="$PRODUCTION_WEBHOOK" .github/scripts/discord-notify.sh "$msg"
+            DISCORD_WEBHOOK="$PRODUCTION_WEBHOOK" .github/scripts/discord-notify.sh \
+              --title "✅ 운영 반영됨 · production $short" --color green --url "$RUN_URL" --footer "$footer" "$commits"
           else
-            msg=$(printf '❌ 운영 확인 실패: production `%s`의 백엔드가 `%s`로 바뀌지 않았어요\n%s\n%s' "$short" "${WANT##*:}" "$commits" "$RUN_URL")
-            DISCORD_WEBHOOK="$PRODUCTION_WEBHOOK" .github/scripts/discord-notify.sh "$msg"
-            DISCORD_WEBHOOK="$UPTIME_WEBHOOK" .github/scripts/discord-notify.sh "$msg"
+            desc=$(printf '20분 안에 운영 백엔드가 %s로 바뀌지 않았어요. 서버에서 journalctl -u msg-auto-deploy 를 확인해 주세요.\n%s' "${WANT##*:}" "$commits")
+            for hook in "$PRODUCTION_WEBHOOK" "$UPTIME_WEBHOOK"; do
+              DISCORD_WEBHOOK="$hook" .github/scripts/discord-notify.sh \
+                --title "❌ 운영 확인 실패 · production $short" --color red --url "$RUN_URL" --footer "$footer" "$desc"
+            done
           fi

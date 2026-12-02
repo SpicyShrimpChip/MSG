@@ -41,7 +41,7 @@ jobs:
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_UPTIME_WEBHOOK }}
         run: |
-          .github/scripts/discord-notify.sh "🔔 시험 알림: 업타임 감시가 이 채널로 알림을 보낼 수 있어요."
+          .github/scripts/discord-notify.sh --title "🔔 시험 알림" --color gray             --footer "uptime.yml 손으로 실행" "업타임 감시가 이 채널로 알림을 보낼 수 있어요."
 
       # 한 번 실패로는 알리지 않는다. 20초 간격으로 세 번 다 실패해야 내려간 것으로 본다(잠깐 끊김·배포 중 재시작)
       - name: 운영 확인
@@ -72,7 +72,7 @@ jobs:
           if [ "$UP" = true ]; then
             if [ -n "$issue" ]; then
               gh issue close "$issue" --comment "$now 복구됨. 운영이 다시 응답해요."
-              .github/scripts/discord-notify.sh "✅ 운영 복구됨 ($now). 이슈 #$issue를 닫았어요."
+              .github/scripts/discord-notify.sh --title "✅ 운영 복구됨" --color green                 --url "$(gh issue view "$issue" --json url --jq .url)" --footer "$now"                 "운영이 다시 응답해요. 장애 이슈 #$issue를 닫았어요."
             fi
             exit 0
           fi
@@ -83,4 +83,5 @@ jobs:
           gh label create "$LABEL" --color B60205 --description "업타임 감시(uptime.yml)가 열고 닫는 이슈" --force
           url=$(gh issue create --label "$LABEL" --title "운영 사이트 응답 없음 ($now)" \
             --body "업타임 감시가 $SITE_URL/api/notices 에서 세 번 연속 정상 응답을 받지 못했어요($now). 복구되면 이 이슈를 자동으로 닫아요. 서버 확인은 docs/deploy.md \"배포 뒤 점검표\"와 deploy/check.sh. 실행 기록: $RUN_URL")
-          .github/scripts/discord-notify.sh "🚨 운영 응답 없음 ($now): $SITE_URL 가 세 번 연속 응답하지 않았어요. 서버에서 ./check.sh, docker compose ps 를 확인해 주세요. $url"
+          desc=$(printf '%s 가 20초 간격으로 세 번 연속 응답하지 않았어요.\n서버에서 `./check.sh`, `docker compose ps` 를 확인해 주세요.\n복구되면 이 채널과 이슈에 자동으로 알려요.' "$SITE_URL")
+          .github/scripts/discord-notify.sh --title "🚨 운영 응답 없음" --color red --url "$url" --footer "$now" "$desc"
