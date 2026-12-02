@@ -10,7 +10,7 @@ export interface ImportedMessage {
 export interface ImportedConversation {
   // 내보내기 파일 안의 대화 id. 같은 대화를 다시 보내면 서버가 중복 저장하지 않는다
   clientId: string;
-  source: 'chatgpt' | 'claude';
+  source: 'chatgpt' | 'claude' | 'gemini';
   // 500자까지 (넘으면 잘라 보낸다)
   title: string;
   createdAt?: string;

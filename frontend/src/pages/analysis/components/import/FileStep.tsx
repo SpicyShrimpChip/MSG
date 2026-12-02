@@ -148,7 +148,7 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
 
       <FileDropZone
         id="conversation-file"
-        accept=".zip,.json,application/zip,application/json"
+        accept=".zip,.json,.html,application/zip,application/json,text/html"
         multiple
         busy={reading}
         title={
@@ -156,7 +156,7 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
             ? '파일을 읽는 중이에요'
             : '내보낸 zip 파일을 여기에 놓거나 눌러서 고르세요'
         }
-        description="ChatGPT, Claude에서 받은 zip을 압축 풀지 않고 올려도 돼요. 압축을 푼 conversations.json도 괜찮아요."
+        description="ChatGPT, Claude, Gemini에서 받은 zip을 압축 풀지 않고 올려도 돼요. 여러 개면 한꺼번에 골라 주세요."
         onFiles={(files) => void handleFiles(files)}
       />
 

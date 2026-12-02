@@ -4,4 +4,5 @@ import type { ConversationSource } from '@/utils';
 export const SOURCE_NAME: Record<ConversationSource, string> = {
   chatgpt: 'ChatGPT',
   claude: 'Claude',
+  gemini: 'Gemini',
 };

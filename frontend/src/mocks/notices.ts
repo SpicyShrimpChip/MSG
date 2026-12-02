@@ -17,7 +17,7 @@ const SAMPLE: NoticeDetail[] = [
     id: 3,
     title: 'AI 대화 가져오기를 열었어요',
     content:
-      'ChatGPT, Claude에서 내보낸 대화 파일을 가져올 수 있어요. 파일은 내 브라우저에서 읽고, 공부한 대화 중 내가 고른 것만 개인정보를 가린 뒤 보내요. 메인 화면의 "AI 대화 가져오기"에서 시작해 보세요.',
+      'ChatGPT, Claude, Gemini에서 내보낸 대화 파일을 가져올 수 있어요. 파일은 내 브라우저에서 읽고, 공부한 대화 중 내가 고른 것만 개인정보를 가린 뒤 보내요. 메인 화면의 "AI 대화 가져오기"에서 시작해 보세요.',
     createdAt: '2026-10-24',
     updatedAt: null,
   },

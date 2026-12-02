@@ -70,7 +70,7 @@ export function parseConversationExport(
     return {
       ok: false,
       title: '대화 기록 파일이 아니에요',
-      message: 'ChatGPT나 Claude에서 내보낸 zip을 그대로 올려 주세요.',
+      message: 'ChatGPT, Claude, Gemini에서 내보낸 zip을 그대로 올려 주세요.',
     };
   }
 
