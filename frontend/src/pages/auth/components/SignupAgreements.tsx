@@ -20,7 +20,7 @@ interface SignupAgreementsProps {
   onAiConsentChange: (checked: boolean) => void;
   aiQuizConsent: boolean;
   onAiQuizConsentChange: (checked: boolean) => void;
-  // 개인정보 수집·이용 안내 항목. 카카오 가입은 KAKAO_SIGNUP_NOTICE(비밀번호 없음, 카카오 회원번호)
+  // 개인정보 수집·이용 안내 항목. 소셜 가입은 socialSignupNotice(비밀번호 없음, 제공사 회원번호)
   requiredNotice?: Notice[];
 }
 

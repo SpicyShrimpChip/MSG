@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { refreshAccessToken } from '@/api';
 import { safeReturnTo, socialLoginErrorPath } from '@/utils';
 
-// 카카오 로그인이 끝나 이미 가입한 사용자가 돌아오는 화면 (/auth/social/done?returnTo=).
+// 소셜 로그인이 끝나 이미 가입한 사용자가 돌아오는 화면 (/auth/social/done?returnTo=).
 // 서버가 콜백에서 Refresh 쿠키를 심어 두었으니, 그 쿠키로 Access Token을 받아 로그인을 이어 간 뒤 원래 화면으로 간다
 function SocialDonePage() {
   const navigate = useNavigate();

@@ -25,7 +25,7 @@ const NOT_CHECKED: Record<string, string> = {
   signup: AUTH_ALWAYS_SERVER,
   login: AUTH_ALWAYS_SERVER,
   getSocialProviders:
-    '체험 중에는 KakaoLoginButton이 부르지 않는다(enabled: !demoActive)',
+    '체험 중에는 SocialLoginButtons가 부르지 않는다(enabled: !demoActive)',
   getPendingSocialSignup: AUTH_ALWAYS_SERVER,
   completeSocialSignup: AUTH_ALWAYS_SERVER,
   logout: AUTH_ALWAYS_SERVER,

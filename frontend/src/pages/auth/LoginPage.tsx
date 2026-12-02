@@ -17,7 +17,7 @@ import {
 } from '@/components';
 import { safeReturnTo, socialErrorMessage } from '@/utils';
 import AuthCard from './components/AuthCard';
-import KakaoLoginButton from './components/KakaoLoginButton';
+import SocialLoginButtons from './components/SocialLoginButtons';
 import MockAuthNotice from './components/MockAuthNotice';
 
 interface LoginLocationState {
@@ -33,10 +33,10 @@ function LoginPage() {
   const state = (useLocation().state ?? {}) as LoginLocationState;
   const [email, setEmail] = useState(state.signedUpEmail ?? '');
   const [password, setPassword] = useState('');
-  // 카카오 로그인이 실패해 돌아온 경우 (?socialError=코드). 취소는 문구 없이 돌아온다
+  // 소셜 로그인이 실패해 돌아온 경우 (?socialError=코드). 취소는 문구 없이 돌아온다
   const [searchParams] = useSearchParams();
   const socialError = socialErrorMessage(searchParams.get('socialError'));
-  // 돌아갈 화면: 로그인 가드가 넘긴 값, 없으면 카카오 로그인이 실패해 돌아오며 주소에 실려 온 값(?returnTo=, 사이트 안 경로만)
+  // 돌아갈 화면: 로그인 가드가 넘긴 값, 없으면 소셜 로그인이 실패해 돌아오며 주소에 실려 온 값(?returnTo=, 사이트 안 경로만)
   const returnToParam = searchParams.get('returnTo');
   const from =
     state.from ?? (returnToParam ? safeReturnTo(returnToParam) : undefined);
@@ -107,7 +107,7 @@ function LoginPage() {
         >
           로그인
         </Button>
-        <KakaoLoginButton returnTo={from} divider="before" />
+        <SocialLoginButtons returnTo={from} divider="before" />
         <p className="text-body text-ink-soft">
           아직 계정이 없나요?{' '}
           <Link
