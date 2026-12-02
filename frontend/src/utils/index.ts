@@ -7,6 +7,7 @@ export * from './keywords';
 export * from './layout';
 export * from './semester';
 export * from './material';
+export * from './sourceLocations';
 export * from './password';
 export * from './maskWords';
 export * from './search';
