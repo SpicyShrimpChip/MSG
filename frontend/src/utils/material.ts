@@ -48,6 +48,9 @@ export function materialContentBlockedReason(
   return null;
 }
 
+// 동의 안내 끝 문장. 화면(MaterialAiSendCard)이 이 문장을 보면 "마이페이지"를 동의 칸으로 가는 링크로 그린다
+export const MYPAGE_QUIZ_CONSENT_HINT = '마이페이지에서 동의할 수 있어요.';
+
 // AI 퀴즈 기능(개념 뽑기·요약·평가)을 쓸 수 없는 이유 (AI 연결 없음 → AI 퀴즈 처리 동의 없음 순). 쓸 수 있으면 null.
 // action은 "AI로 ○○려면"에 들어갈 말(예: '요약을 만들'). 내 정보를 아직 못 읽었으면(undefined) 막지 않는다
 export function aiQuizBlockedReason(
@@ -57,6 +60,6 @@ export function aiQuizBlockedReason(
 ): string | null {
   if (!ai.available) return ai.message;
   if (aiQuizConsent === false)
-    return `AI로 ${action}려면 AI 퀴즈 처리 동의가 필요해요. 마이페이지에서 동의할 수 있어요.`;
+    return `AI로 ${action}려면 AI 퀴즈 처리 동의가 필요해요. ${MYPAGE_QUIZ_CONSENT_HINT}`;
   return null;
 }
