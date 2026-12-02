@@ -509,7 +509,7 @@ function QuizCreateForm({ me }: { me: User | null }) {
           )}
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3 rounded-xl border border-line p-4">
+        <fieldset className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-0 max-sm:pb-0">
           <legend className="px-1 text-body font-semibold text-heading">
             <BookText
               size={16}

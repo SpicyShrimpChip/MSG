@@ -30,7 +30,8 @@ function Disclosure({
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-1.5 self-start text-body font-medium text-primary hover:underline print:hidden"
+        // 글자 줄 높이만큼만 눌려 휴대폰에서 누르기 어려워서, 위아래 여백으로 누르는 영역만 키운다(자리는 그대로)
+        className="-my-2 inline-flex items-center gap-1.5 self-start py-2 text-body font-medium text-primary hover:underline print:hidden"
       >
         {label}
         <ChevronDown

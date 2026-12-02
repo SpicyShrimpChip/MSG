@@ -37,7 +37,7 @@ function SignupAgreements({
     <div className="flex flex-col gap-5">
       <section
         aria-labelledby="signup-notice-title"
-        className="flex flex-col gap-3 rounded-2xl border border-line p-6"
+        className="flex flex-col gap-3 rounded-2xl border border-line p-4 sm:p-6"
       >
         <h2 id="signup-notice-title" className="font-semibold text-heading">
           개인정보 수집·이용 안내
@@ -71,7 +71,7 @@ function SignupAgreements({
 
       <section
         aria-labelledby="signup-ai-title"
-        className="flex flex-col gap-3 rounded-2xl border border-line p-6"
+        className="flex flex-col gap-3 rounded-2xl border border-line p-4 sm:p-6"
       >
         <h2 id="signup-ai-title" className="font-semibold text-heading">
           AI 대화 분석 동의{' '}
@@ -96,7 +96,7 @@ function SignupAgreements({
 
       <section
         aria-labelledby="signup-ai-quiz-title"
-        className="flex flex-col gap-3 rounded-2xl border border-line p-6"
+        className="flex flex-col gap-3 rounded-2xl border border-line p-4 sm:p-6"
       >
         <h2 id="signup-ai-quiz-title" className="font-semibold text-heading">
           AI 퀴즈 처리 동의{' '}

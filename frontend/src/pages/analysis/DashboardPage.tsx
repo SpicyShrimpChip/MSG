@@ -264,14 +264,14 @@ function CourseAnalysis({ course }: { course: Course }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
         <p className="text-body text-ink-soft">
           모델 {providers.length}개 중 {configured}개 설정됨
           {judged !== null && judged < configured && (
             <> · 지난 분석에서는 {judged}개만 판단했어요</>
           )}
         </p>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 max-sm:flex-col-reverse max-sm:items-stretch">
           {run && (
             // 브라우저 인쇄 창에서 "PDF로 저장"을 고르면 이 화면을 PDF로 받을 수 있다 (상단바·버튼은 인쇄에서 빠진다)
             <Button

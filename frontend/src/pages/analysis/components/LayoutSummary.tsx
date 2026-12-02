@@ -57,7 +57,7 @@ function LayoutSummary({
       <button
         type="button"
         onClick={onToggleDefault}
-        className="text-caption font-semibold text-ink-soft underline-offset-4 hover:text-heading hover:underline print:hidden"
+        className="-my-2 py-2 text-caption font-semibold text-ink-soft underline-offset-4 hover:text-heading hover:underline print:hidden"
       >
         {usingDefault ? 'AI 배치로 보기' : '기본 배치로 보기'}
       </button>

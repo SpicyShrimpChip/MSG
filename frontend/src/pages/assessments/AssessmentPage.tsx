@@ -253,7 +253,7 @@ function MaterialAssessment({
 
         {/* 본문 보내기가 꺼져 있으면(꺼진 이유는 위 "핵심 개념 뽑기" 칸에 있다) 이 칸을 그리지 않는다. useContent는 false로 시작해 요청에 본문 사용이 실리지 않는다 */}
         {ai.materialContentEnabled && (
-          <fieldset className="flex flex-col gap-2 rounded-xl border border-line p-4">
+          <fieldset className="flex min-w-0 flex-col gap-2 rounded-xl border border-line p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-0 max-sm:pb-0">
             <legend className="px-1 text-body font-semibold text-heading">
               자료 본문 쓰기 (선택)
             </legend>

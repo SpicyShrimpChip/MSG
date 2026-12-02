@@ -46,13 +46,16 @@ const STAGE_STYLE: Record<
 
 const SEGMENTS = [1, 2, 3];
 
-// 숙련도 단계 하나: 세 칸 막대 + 아이콘 + 단계 이름. 숫자 점수는 보여 주지 않는다
+// 숙련도 단계 하나: 세 칸 막대 + 아이콘 + 단계 이름. 숫자 점수는 보여 주지 않는다.
+// fill: 휴대폰에서 세 칸을 카드 폭에 맞춰 늘린다(아래 모델 칸 3등분과 줄을 맞춘다)
 function MasteryMeter({
   level,
   size = 'sm',
+  fill = false,
 }: {
   level: MasteryStage;
   size?: 'sm' | 'lg';
+  fill?: boolean;
 }) {
   const style = STAGE_STYLE[level];
   const Icon = style.icon;
@@ -62,15 +65,23 @@ function MasteryMeter({
       className={cn(
         'inline-flex',
         large ? 'items-center gap-3' : 'flex-col gap-1.5',
+        fill && 'max-sm:flex max-sm:w-full',
       )}
     >
-      <span className="flex gap-1" aria-hidden="true">
+      <span
+        className={cn(
+          'flex gap-1',
+          fill && 'max-sm:grid max-sm:grid-cols-3 max-sm:gap-1.5',
+        )}
+        aria-hidden="true"
+      >
         {SEGMENTS.map((index) => (
           <span
             key={index}
             className={cn(
               'rounded-full',
               large ? 'h-2 w-7' : 'h-1.5 w-5',
+              fill && 'max-sm:w-auto',
               index <= style.filled ? style.on : style.off,
             )}
           />

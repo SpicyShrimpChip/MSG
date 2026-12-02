@@ -92,7 +92,7 @@ function LoginMethodsSection() {
     <Card
       as="section"
       aria-labelledby="mypage-login-methods"
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-4 p-4 sm:p-6"
     >
       <h2
         id="mypage-login-methods"
@@ -155,7 +155,7 @@ function AiQuizConsentSection({ me }: { me: User }) {
     <Card
       as="section"
       aria-labelledby="mypage-ai-quiz-consent"
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-4 p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
@@ -235,7 +235,7 @@ function LearningProfileSection({ me }: { me: User }) {
     <Card
       as="section"
       aria-labelledby="mypage-learning"
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-4 p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="mypage-learning" className="text-lg font-semibold text-heading">
@@ -328,7 +328,7 @@ function AiConsentSection({ me }: { me: User }) {
     <Card
       as="section"
       aria-labelledby="mypage-ai-consent"
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-4 p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
@@ -395,7 +395,7 @@ function MaskWordsSection({ me }: { me: User }) {
     <Card
       as="section"
       aria-labelledby="mypage-mask-words"
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-4 p-4 sm:p-6"
     >
       <h2 id="mypage-mask-words" className="text-lg font-semibold text-heading">
         대화 가져올 때 가릴 단어
@@ -452,7 +452,7 @@ function DeleteAccountSection({ me }: { me: User }) {
     <Card
       as="section"
       aria-labelledby="mypage-delete"
-      className="flex flex-col gap-4 p-6"
+      className="flex flex-col gap-4 p-4 sm:p-6"
     >
       <h2 id="mypage-delete" className="text-lg font-semibold text-heading">
         탈퇴하고 내 데이터 지우기

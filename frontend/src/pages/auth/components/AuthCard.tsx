@@ -22,6 +22,8 @@ function AuthCard({
       <div
         className={cn(
           'mx-auto flex w-full flex-col gap-6 rounded-2xl border border-line bg-surface-raised p-6 shadow-sm md:p-8',
+          // 휴대폰에서는 바깥 카드 테두리·여백을 빼 화면 폭을 다 쓴다(안쪽 안내 상자와 겹겹이 쌓이지 않게)
+          'max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none',
           // 회원가입은 학습 목적 선택·동의 안내 표가 길어서 넓게 둔다 (11/6: 576px → 768px)
           wide ? 'max-w-3xl' : 'max-w-md',
         )}

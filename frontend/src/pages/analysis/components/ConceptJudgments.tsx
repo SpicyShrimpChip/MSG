@@ -24,7 +24,7 @@ const EVIDENCE_KIND_LABEL: Record<JudgmentEvidence['kind'], string> = {
 
 function JudgmentCard({ judgment }: { judgment: ConceptJudgment }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line p-4">
+    <li className="flex flex-col gap-3 rounded-xl border border-line p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-0 max-sm:pb-0">
       <div className="flex items-center justify-between gap-2">
         <p className="font-semibold text-heading">
           {PROVIDER_LABEL[judgment.provider]}
