@@ -157,9 +157,12 @@ class MaterialConceptApiTest {
 		long personal = upload("연락.txt", "VLAN 문의 me@example.com".getBytes());
 
 		extract(material, false).andExpect(status().isBadRequest());
-		extract(personal, true).andExpect(status().isUnprocessableEntity())
-				.andExpect(jsonPath("$.data.reason").value("PERSONAL_INFO"))
-				.andExpect(jsonPath("$.message").value("자료 본문에 이메일·전화번호 같은 개인정보가 있어 외부 AI로 보내지 않았어요."));
+		// 개인정보는 막지 않고 가린 채 보낸다
+		extract(personal, true);
+		assertThat(fakeLlm.get(LlmProvider.GPT).requests()).hasSize(1);
+		assertThat(fakeLlm.get(LlmProvider.GPT).requests().get(0).user()).doesNotContain("me@example.com")
+				.contains("[가린 개인정보]");
+		fakeLlm.resetAll();
 		mockMvc.perform(patch("/api/users/me/consents").header(HttpHeaders.AUTHORIZATION, bearer(token))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"aiQuiz\":false}")).andExpect(status().isOk());
 		extract(material, true).andExpect(status().isForbidden());

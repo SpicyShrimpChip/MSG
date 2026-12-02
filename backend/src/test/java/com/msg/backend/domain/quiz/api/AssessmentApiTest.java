@@ -177,7 +177,7 @@ class AssessmentApiTest {
 	}
 
 	@Test
-	void 자료_본문은_확인했을_때만_보내고_읽을_수_없거나_개인정보가_있으면_보내지_않는다() throws Exception {
+	void 자료_본문은_확인했을_때만_보내고_읽을_수_없으면_보내지_않고_개인정보는_가려_보낸다() throws Exception {
 		useGenerator(LlmProvider.GPT);
 		long text = upload(token, courseId, "노트.md", "# NAT\nPAT는 포트로 단말을 나눈다".getBytes(), "text/markdown");
 		long slides = upload(token, courseId, "슬라이드.pptx",
@@ -212,9 +212,10 @@ class AssessmentApiTest {
 				.andExpect(jsonPath("$.data.materialContentUsed").value(true));
 		assertThat(lastPrompt()).contains("[p. 1]", "NAT maps private addresses");
 
+		// 개인정보는 본문을 버리지 않고 그 곳만 가려 보낸다
 		create(token, withContent(personal)).andExpect(status().isCreated())
-				.andExpect(jsonPath("$.data.materialContentNote").value("PERSONAL_INFO"));
-		assertThat(lastPrompt()).doesNotContain("me@example.com");
+				.andExpect(jsonPath("$.data.materialContentUsed").value(true));
+		assertThat(lastPrompt()).doesNotContain("me@example.com").contains("[가린 개인정보]");
 	}
 
 	@Test

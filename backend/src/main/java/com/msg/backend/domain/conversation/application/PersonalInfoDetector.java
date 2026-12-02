@@ -1,7 +1,10 @@
 package com.msg.backend.domain.conversation.application;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -97,6 +100,39 @@ public class PersonalInfoDetector {
 		return RULES.stream().filter(rule -> matchesAny(text, List.of(rule)))
 				.map(rule -> rule.kind().name().toLowerCase(Locale.ROOT)).toList();
 	}
+
+	/**
+	 * 찾은 개인정보 한 곳. kind는 사용자에게 보여 줄 종류 이름(예: "주민등록번호"), start·end는 글 안의 위치.
+	 * 찾은 글자 자체는 담지 않는다(로그·응답에 남지 않게).
+	 */
+	public record Finding(String kind, int start, int end) {
+	}
+
+	/**
+	 * 학습 자료 본문을 외부 AI로 보내기 전에 가릴 곳. containsPersonalInfoExceptIp와 같은 규칙(IP는 공인 주소만)이고,
+	 * 규칙 순서대로 먼저 찾은 곳이 겹치는 곳보다 앞선다(브라우저 가리기와 같은 순서). 글 앞에서부터 차례로 돌려준다.
+	 */
+	public List<Finding> findExceptExampleIp(String text) {
+		if (text == null || text.isEmpty()) {
+			return List.of();
+		}
+		List<Finding> found = new ArrayList<>();
+		for (Rule rule : RULES) {
+			Matcher matcher = rule.pattern().matcher(text);
+			while (matcher.find()) {
+				String matched = matcher.group();
+				boolean personal = rule.kind() == Kind.IP ? !isExampleIp(matched) : rule.validate().test(matched);
+				if (personal && found.stream().noneMatch(f -> f.start() < matcher.end() && matcher.start() < f.end())) {
+					found.add(new Finding(KIND_LABEL.get(rule.kind()), matcher.start(), matcher.end()));
+				}
+			}
+		}
+		found.sort(Comparator.comparingInt(Finding::start));
+		return found;
+	}
+
+	private static final Map<Kind, String> KIND_LABEL = Map.of(Kind.SECRET, "키·토큰", Kind.EMAIL, "이메일",
+			Kind.RRN, "주민등록번호", Kind.CARD, "카드번호", Kind.PHONE, "전화번호", Kind.ACCOUNT, "계좌번호", Kind.IP, "IP 주소");
 
 	static boolean isExampleIp(String ip) {
 		String[] parts = ip.split("\\.");

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { FileWarning, ShieldCheck, Sparkles } from 'lucide-react';
+import { EyeOff, FileWarning, ShieldCheck, Sparkles } from 'lucide-react';
 import {
   MATERIALS_QUERY_KEY,
   generateStudySummary,
@@ -191,6 +191,28 @@ function SummaryView({ summary }: { summary: StudySummary }) {
   );
 }
 
+// 보내기 전에 가린 개인정보: "p. 3 주민등록번호 1곳"처럼 위치와 종류만(가린 글자는 서버도 돌려주지 않는다).
+// 오탐이면 사용자가 그 쪽을 보고 알 수 있게, 진짜면 자료에서 지울 수 있게 한다
+function MaskedNotice({
+  masked,
+}: {
+  masked: StudySummary['maskedPersonalInfo'];
+}) {
+  if (!masked || masked.length === 0) return null;
+  const places = masked
+    .map(
+      (item) =>
+        `${item.location ? `${item.location} ` : ''}${item.kind} ${item.count}곳`,
+    )
+    .join(', ');
+  return (
+    <Notice icon={EyeOff} iconClassName="text-primary">
+      개인정보로 보이는 부분을 가리고 AI에 보냈어요: {places}. 가린 부분은
+      요약에 쓰이지 않았어요.
+    </Notice>
+  );
+}
+
 // 자료 요약본: 학습 목적별로 저장한 요약을 보여 주고, 없거나 바뀌었으면 만든다.
 // 만들기는 자료 본문(서버가 고른 부분)을 외부 AI로 보내므로 운영 설정·AI 퀴즈 처리 동의·이번 요청의 확인이 모두 있어야 한다
 function StudySummaryPanel({
@@ -278,6 +300,7 @@ function StudySummaryPanel({
       >
         이 자료의 요약을 만들고 있어요.
       </AiWaitingStatus>
+      {ready && <MaskedNotice masked={summary.maskedPersonalInfo} />}
       {ready ? (
         <SummaryView summary={summary} />
       ) : summary.status === 'running' ? null : (
@@ -292,9 +315,9 @@ function StudySummaryPanel({
         notice={
           <>
             자료가 짧으면 전체를, 길면 핵심 개념이 나오는 부분만 골라 최대
-            12,000자를 외부 생성형 AI로 보내요. 이메일·전화번호 같은 개인정보가
-            보이면 보내지 않아요. 같은 파일·같은 목적의 요약은 저장해 두고 다시
-            써요.
+            12,000자를 외부 생성형 AI로 보내요. 이메일·전화번호 같은 개인정보로
+            보이는 부분은 가리고 보내고, 어디를 가렸는지 요약 위에 알려 드려요.
+            같은 파일·같은 목적의 요약은 저장해 두고 다시 써요.
           </>
         }
         blockedReason={blockedReason}

@@ -41,6 +41,16 @@ public final class SourceText {
 	private static final Pattern COMPACT_MARKER = Pattern.compile("\\[(p\\.(\\d+)|슬라이드(\\d+)|문단(\\d+))]");
 	private static final Pattern TOKEN_SPLIT = Pattern.compile("[\\s\\p{Punct}·“”‘’「」『』()（）]+");
 
+	/** 위치 표시가 붙은 글(render·select 결과)에서 index 앞의 마지막 위치("p. 3"). 앞에 위치 표시가 없으면 null */
+	public static String locationBefore(String text, int index) {
+		Matcher matcher = MARKER_LINE.matcher(text);
+		String last = null;
+		while (matcher.find() && matcher.start() <= index) {
+			last = matcher.group(1);
+		}
+		return last;
+	}
+
 	/** 위치가 붙은 본문 한 부분. location이 null이면 첫 위치 표시 앞의 글 */
 	public record Section(int index, String location, String text) {
 

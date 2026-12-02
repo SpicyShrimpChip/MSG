@@ -121,6 +121,12 @@ export interface StudySummary {
     selfCheck: { question: string; hint: string | null }[];
   } | null;
   sources: { location: string; count: number }[];
+  // 보내기 전에 가린 개인정보(위치·종류·개수). 가린 글자는 없다. 서버 MaskedPersonalInfo
+  maskedPersonalInfo: {
+    location: string | null;
+    kind: string;
+    count: number;
+  }[];
 }
 
 // 요약본 만들기 (POST /api/materials/{id}/summary). 자료 본문을 외부 AI로 보내므로 이번 요청의 확인이 필요하다

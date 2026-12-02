@@ -269,11 +269,12 @@ public class MaterialConceptService {
 				course == null ? List.of() : List.copyOf(course.getKeywords()), clients);
 	}
 
-	// (2) 트랜잭션 밖에서 부른다. 개념 뽑기는 본문 전체(app.material-content.max-chars까지)를 보내므로 전체를 검사한다
+	// (2) 트랜잭션 밖에서 부른다. 개념 뽑기는 본문 전체(app.material-content.max-chars까지)를 보내므로 전체의 개인정보를 가린다
+	// (가린 곳은 응답이 개념 목록이라 따로 알리지 않는다. 화면 안내 "개인정보로 보이는 부분은 가리고 보내요")
 	private Prepared read(Checked checked) {
 		String text = gate.read(checked.material(), contentProperties.maxChars()).text();
-		gate.requireNoPersonalInfo(text);
-		return new Prepared(text, checked.courseName(), checked.keywords(), checked.clients());
+		return new Prepared(gate.maskPersonalInfo(text).text(), checked.courseName(), checked.keywords(),
+				checked.clients());
 	}
 
 	record Verified(String key, String name, String description, String location, String quote,
