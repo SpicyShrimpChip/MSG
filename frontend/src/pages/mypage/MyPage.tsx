@@ -17,6 +17,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  Disclosure,
   EmptyState,
   FormRow,
   LearningProfileFields,
@@ -168,12 +169,14 @@ function AiQuizConsentSection({ me }: { me: User }) {
           {me.aiQuizConsent ? '동의함' : '동의하지 않음'}
         </span>
       </div>
-      <NoticeList items={AI_QUIZ_CONSENT_NOTICE} />
       <p className="text-body leading-relaxed text-ink-soft">
         {me.aiQuizConsent
           ? '철회하면 AI로 퀴즈나 자료 요약을 만들거나 주관식·서술형을 AI로 채점하지 않아요. 이미 만든 퀴즈·요약과 채점 결과는 남아요.'
           : '동의하지 않으면 AI 퀴즈·자료 요약 만들기와 주관식·서술형 AI 채점을 쓸 수 없어요. 객관식 채점은 그대로 돼요.'}
       </p>
+      <Disclosure label="처리 내용 자세히 보기">
+        <NoticeList items={AI_QUIZ_CONSENT_NOTICE} />
+      </Disclosure>
       <ErrorText error={mutation.error} />
       <div>
         {me.aiQuizConsent ? (
@@ -339,12 +342,14 @@ function AiConsentSection({ me }: { me: User }) {
           {me.aiAnalysisConsent ? '동의함' : '동의하지 않음'}
         </span>
       </div>
-      <NoticeList items={AI_CONSENT_NOTICE} />
       <p className="text-body leading-relaxed text-ink-soft">
         {me.aiAnalysisConsent
           ? '철회하면 가져온 AI 대화와 그 대화로 계산한 분석 결과가 함께 지워져요. 학습 자료와 퀴즈 기록은 그대로 남아요.'
           : '동의하지 않아도 학습 자료로 공부하는 기능은 그대로 쓸 수 있어요. 동의하면 AI 대화 가져오기를 쓸 수 있어요.'}
       </p>
+      <Disclosure label="처리 내용 자세히 보기">
+        <NoticeList items={AI_CONSENT_NOTICE} />
+      </Disclosure>
 
       <ErrorText error={mutation.error} />
 
@@ -424,6 +429,8 @@ function DeleteAccountSection({ me }: { me: User }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  // 처음엔 한 줄 안내와 버튼만 둔다. 눌러야 지워지는 것 설명과 본인 확인 칸이 펼쳐진다(실수로 입력하지 않게, 페이지를 짧게)
+  const [open, setOpen] = useState(false);
   // 본인 확인: 지금 비밀번호를 다시 받는다 (서버가 확인).
   // 소셜(카카오·Google)로만 가입해 비밀번호가 없는 계정은 확인 문구 "탈퇴"를 받는다
   const [password, setPassword] = useState('');
@@ -450,59 +457,86 @@ function DeleteAccountSection({ me }: { me: User }) {
       <h2 id="mypage-delete" className="text-lg font-semibold text-heading">
         탈퇴하고 내 데이터 지우기
       </h2>
-      <p className="text-body leading-relaxed text-ink-soft">
-        계정과 함께 내 과목, 올린 자료와 원본 파일, 그 자료로 만든
-        퀴즈·사전·사후평가와 채점 결과, 가져온 AI 대화, 분석 결과와 피드백, 이
-        브라우저에 저장한 가릴 단어가 모두 지워지고 되돌릴 수 없어요. 내가 쓴
-        공지사항이 있으면 글은 남고 작성자만 지워져요. 탈퇴한 뒤 30일 동안은
-        같은 이메일로 다시 가입할 수 없어요. 카카오 로그인을 연결했다면 카카오
-        연결도 함께 끊어요. Google 연결은 Google 계정 설정의 "서드 파티 앱 및
-        서비스"에서 직접 해제해 주세요.
-      </p>
-      {me.hasPassword ? (
-        <FormRow
-          label="지금 비밀번호"
-          htmlFor="mypage-delete-password"
-          required
-        >
-          <PasswordInput
-            id="mypage-delete-password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              // 비밀번호를 고치면 "맞지 않아요" 같은 지난 오류를 지운다
-              if (mutation.isError) mutation.reset();
-            }}
-          />
-        </FormRow>
+      {!open ? (
+        <>
+          <p className="text-body leading-relaxed text-ink-soft">
+            계정과 내 모든 학습 데이터가 지워지고 되돌릴 수 없어요.
+          </p>
+          <div>
+            <Button variant="secondary" onClick={() => setOpen(true)}>
+              탈퇴 진행하기
+            </Button>
+          </div>
+        </>
       ) : (
-        <FormRow
-          label={`확인을 위해 "${DELETE_CONFIRM_TEXT}"라고 입력해 주세요`}
-          htmlFor="mypage-delete-confirm"
-          required
-        >
-          <TextInput
-            id="mypage-delete-confirm"
-            autoComplete="off"
-            value={confirmText}
-            onChange={(e) => {
-              setConfirmText(e.target.value);
-              if (mutation.isError) mutation.reset();
-            }}
-          />
-        </FormRow>
+        <>
+          <p className="text-body leading-relaxed text-ink-soft">
+            계정과 함께 내 과목, 올린 자료와 원본 파일, 그 자료로 만든
+            퀴즈·사전·사후평가와 채점 결과, 가져온 AI 대화, 분석 결과와 피드백,
+            이 브라우저에 저장한 가릴 단어가 모두 지워지고 되돌릴 수 없어요.
+            내가 쓴 공지사항이 있으면 글은 남고 작성자만 지워져요. 탈퇴한 뒤
+            30일 동안은 같은 이메일로 다시 가입할 수 없어요. 카카오 로그인을
+            연결했다면 카카오 연결도 함께 끊어요. Google 연결은 Google 계정
+            설정의 "서드 파티 앱 및 서비스"에서 직접 해제해 주세요.
+          </p>
+          {me.hasPassword ? (
+            <FormRow
+              label="지금 비밀번호"
+              htmlFor="mypage-delete-password"
+              required
+            >
+              <PasswordInput
+                id="mypage-delete-password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  // 비밀번호를 고치면 "맞지 않아요" 같은 지난 오류를 지운다
+                  if (mutation.isError) mutation.reset();
+                }}
+              />
+            </FormRow>
+          ) : (
+            <FormRow
+              label={`확인을 위해 "${DELETE_CONFIRM_TEXT}"라고 입력해 주세요`}
+              htmlFor="mypage-delete-confirm"
+              required
+            >
+              <TextInput
+                id="mypage-delete-confirm"
+                autoComplete="off"
+                value={confirmText}
+                onChange={(e) => {
+                  setConfirmText(e.target.value);
+                  if (mutation.isError) mutation.reset();
+                }}
+              />
+            </FormRow>
+          )}
+          <ErrorText error={mutation.error} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              disabled={request === null || mutation.isPending}
+              onClick={() => setConfirming(true)}
+            >
+              {mutation.isPending ? '지우는 중…' : '탈퇴하기'}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={mutation.isPending}
+              onClick={() => {
+                setOpen(false);
+                setPassword('');
+                setConfirmText('');
+                mutation.reset();
+              }}
+            >
+              취소
+            </Button>
+          </div>
+        </>
       )}
-      <ErrorText error={mutation.error} />
-      <div>
-        <Button
-          variant="secondary"
-          disabled={request === null || mutation.isPending}
-          onClick={() => setConfirming(true)}
-        >
-          {mutation.isPending ? '지우는 중…' : '탈퇴하기'}
-        </Button>
-      </div>
       <ConfirmDialog
         open={confirming}
         title="정말 탈퇴할까요?"
