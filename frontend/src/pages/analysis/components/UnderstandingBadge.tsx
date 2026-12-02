@@ -75,7 +75,7 @@ export function ModelVerdictMark({
 }) {
   const Icon = status ? STATUS_STYLE[status].icon : Minus;
   return (
-    <span className="flex w-16 flex-col items-center gap-1">
+    <span className="flex w-full flex-col items-center gap-1 sm:w-16">
       <span className="text-[11px] leading-none text-ink-muted">
         {provider}
       </span>
