@@ -207,7 +207,7 @@ function SelfCheckSection({
     <section
       id={SELF_CHECK_ID}
       aria-labelledby={`${SELF_CHECK_ID}-title`}
-      className="flex scroll-mt-28 flex-col gap-3 rounded-2xl bg-surface-muted p-5"
+      className="flex scroll-mt-28 flex-col gap-3 rounded-2xl bg-surface-muted p-4 sm:p-5"
     >
       <h4
         id={`${SELF_CHECK_ID}-title`}
@@ -222,7 +222,7 @@ function SelfCheckSection({
         {items.map((item, index) => (
           <li
             key={item.question}
-            className="flex break-inside-avoid flex-col gap-2 rounded-xl border border-line bg-surface-raised p-4"
+            className="flex break-inside-avoid flex-col gap-2 rounded-xl border border-line bg-surface-raised p-3 sm:p-4"
           >
             <p className="text-body font-medium text-heading">
               <span className="mr-2 text-primary">Q{index + 1}.</span>

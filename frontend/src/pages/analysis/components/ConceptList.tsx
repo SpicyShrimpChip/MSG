@@ -55,7 +55,7 @@ function ConceptRow({
     <li
       id={rowId}
       className={cn(
-        'rounded-2xl border bg-surface-raised transition-colors',
+        'rounded-2xl border bg-surface-raised transition-colors max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent',
         open ? 'border-primary' : 'border-line',
       )}
     >
@@ -64,7 +64,7 @@ function ConceptRow({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2.5 px-3 py-4 text-left sm:px-4 lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_auto_1.25rem] lg:gap-x-6 lg:px-5"
+        className="grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2.5 px-0 py-4 text-left sm:px-4 lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_auto_1.25rem] lg:gap-x-6 lg:px-5"
       >
         <span
           className="flex size-7 items-center justify-center rounded-full bg-primary text-caption font-semibold text-on-primary"
@@ -125,7 +125,7 @@ function ConceptRow({
       {open && (
         <div
           id={bodyId}
-          className="grid gap-5 border-t border-line px-3 py-4 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-2 lg:px-5"
+          className="grid gap-5 border-t border-line px-0 py-4 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-2 lg:px-5"
         >
           {/* 왼쪽: 코드가 계산한 값(숙련도 근거·변화) */}
           <div className="flex min-w-0 flex-col gap-4">
@@ -197,7 +197,7 @@ function ConceptList({
           이 과목 키워드로 판단한 개념이 없어요.
         </p>
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-3 max-sm:gap-0">
           {concepts.map((concept, index) => (
             <ConceptRow
               key={concept.concept}
