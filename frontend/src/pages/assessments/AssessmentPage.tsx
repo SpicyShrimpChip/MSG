@@ -278,6 +278,7 @@ function MaterialAssessment({
                 확인했어요. 본인이 이용 권한이 있는 자료예요.
                 <span className="block text-caption text-ink-soft">
                   이메일·전화번호 같은 개인정보로 보이는 부분은 가리고 보내요.
+                  이름·주소·학번은 가리지 못하니 자료에서 직접 지워 주세요.
                   교수님 강의자료·시험 문제 원문은 올리지 말아 주세요.
                 </span>
               </Checkbox>
