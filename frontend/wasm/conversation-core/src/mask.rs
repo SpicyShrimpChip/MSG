@@ -75,9 +75,14 @@ fn ascii_digits(matched: &str) -> Vec<u32> {
     matched.bytes().filter(u8::is_ascii_digit).map(|b| u32::from(b - b'0')).collect()
 }
 
+// 0과 1로만 된 숫자는 이진수다(이산수학·컴퓨터구조 자료의 "1011101011000"). 주민등록번호·카드번호로 보지 않는다
+fn is_binary(digits: &[u32]) -> bool {
+    digits.iter().all(|&d| d <= 1)
+}
+
 fn is_valid_rrn(matched: &str) -> bool {
     let digits = ascii_digits(matched);
-    if digits.len() != 13 {
+    if digits.len() != 13 || is_binary(&digits) {
         return false;
     }
     let month = digits[2] * 10 + digits[3];
@@ -116,7 +121,7 @@ fn is_account_shape(matched: &str) -> bool {
 // 카드번호는 숫자 자릿수만으로는 오탐이 많아서 Luhn 검사를 통과한 것만 가린다
 fn passes_luhn(matched: &str) -> bool {
     let digits = ascii_digits(matched);
-    if digits.len() < 13 || digits.len() > 19 {
+    if digits.len() < 13 || digits.len() > 19 || is_binary(&digits) {
         return false;
     }
     let mut sum = 0;
@@ -532,6 +537,12 @@ mod tests {
     fn 외국인등록번호도_가린다() {
         assert_eq!(mask("900101-5234567"), "[주민등록번호]");
         assert_eq!(mask("900101-9234567"), "900101-9234567");
+    }
+
+    #[test]
+    fn 이진수는_주민등록번호_카드번호로_보지_않는다() {
+        assert_eq!(mask("이진수 1011101011000을 16진수로"), "이진수 1011101011000을 16진수로");
+        assert_eq!(mask("1010101010101010"), "1010101010101010");
     }
 
     #[test]
