@@ -118,7 +118,7 @@ function MaterialUploadForm() {
             title={
               items.length > 0
                 ? '파일을 더 고르려면 다시 눌러 주세요'
-                : '파일을 끌어다 놓거나 눌러서 고르세요'
+                : '눌러서 고르거나 파일을 끌어다 놓으세요'
             }
             description={`${ACCEPT_LABEL} · 한 번에 ${MAX_FILES_PER_UPLOAD}개까지`}
             aria-invalid={rejected.length > 0 ? true : undefined}

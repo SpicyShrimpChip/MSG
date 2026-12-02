@@ -394,7 +394,7 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
           onClick={() => setAsTable((value) => !value)}
           className={cn(
             TEXT_LINK_CLASS,
-            'flex items-center gap-1 text-caption',
+            '-my-2 flex items-center gap-1 py-2 text-caption',
           )}
         >
           <Table2 size={14} aria-hidden="true" />
