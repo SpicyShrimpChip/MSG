@@ -5,6 +5,7 @@ import {
   type ConversationSourceReader,
   type ParsedConversation,
 } from '../types';
+import { titleFromMessages } from '../shared';
 
 // Gemini 대화는 Google 테이크아웃 "내 활동 › Gemini 앱"의 활동 기록(HTML, 기본 형식)으로 읽는다.
 // 2026-12-02 실제 내보내기(한국어 계정, HTML)로 확인함. 공식 형식 문서가 없어 바뀔 수 있다.
@@ -19,7 +20,11 @@ import {
 
 const NBSP = '\u00a0';
 // TODO(미결): 다른 언어 계정의 기록 종류 글은 실제 파일로 확인한 뒤 더한다
-const LABEL_PREFIXES = ['분기된'];
+// 앞에 붙는 글은 지금은 분기 표시뿐이다. 분기하면 원래 대화 전체가 새 대화로 복사되고
+// 복사본 활동마다 이 글이 붙는다(시각도 분기한 순간). 원래 대화가 기록에 없을 수도 있다
+const BRANCHED_LABELS = ['분기된'];
+// 분기한 대화는 원래 대화와 첫 질문이 같아 목록에서 구분되도록 제목 앞에 붙인다
+const BRANCHED_TITLE_PREFIX = '(분기) ';
 const LABEL_SUFFIXES = ['항목을 검색함'];
 
 const IMAGE_EXTENSIONS = new Set([
@@ -246,10 +251,14 @@ export function geminiHtmlToMarkdown(html: string): string {
     .trim();
 }
 
+function isBranched(lines: string[]): boolean {
+  return BRANCHED_LABELS.some((label) => lines[0]?.startsWith(label + NBSP));
+}
+
 function stripLabels(lines: string[]): string[] {
   const result = [...lines];
   if (result.length === 0) return result;
-  for (const label of LABEL_PREFIXES) {
+  for (const label of BRANCHED_LABELS) {
     if (result[0].startsWith(label + NBSP)) {
       result[0] = result[0].slice(label.length + 1);
       break;
@@ -272,6 +281,7 @@ function extensionOf(name: string): string | undefined {
 interface Activity {
   conversationId: string;
   time?: string;
+  branched: boolean;
   messages: ConversationMessage[];
 }
 
@@ -303,9 +313,10 @@ function readActivity(cell: string): Activity | null {
       ? lines.slice(0, Math.max(0, firstAttachment - 1))
       : lines;
 
-  const question = stripLabels(
-    questionLines.map((line) => decodeEntities(line.replace(/<[^>]*>/g, ''))),
-  )
+  const plainLines = questionLines.map((line) =>
+    decodeEntities(line.replace(/<[^>]*>/g, '')),
+  );
+  const question = stripLabels(plainLines)
     .join('\n')
     .replaceAll(NBSP, ' ')
     .trim();
@@ -329,6 +340,7 @@ function readActivity(cell: string): Activity | null {
   return {
     conversationId: link[1],
     time: toIso(decodeEntities(dateLine)),
+    branched: isBranched(plainLines),
     messages,
   };
 }
@@ -351,8 +363,11 @@ function readGeminiActivity(html: string): (ParsedConversation | null)[] {
     return {
       id,
       source: 'gemini',
-      // 기록에 대화 제목이 없다. 공통 단계(parse.ts)가 첫 질문으로 채운다
-      title: '',
+      // 기록에 대화 제목(Gemini가 자동으로 붙인 이름)이 없어 첫 질문으로 만든다.
+      // 분기한 대화가 아니면 공통 단계(parse.ts)가 채운다
+      title: activities.some((activity) => activity.branched)
+        ? BRANCHED_TITLE_PREFIX + titleFromMessages(messages)
+        : '',
       createdAt: activities.find((activity) => activity.time)?.time,
       messages,
     };

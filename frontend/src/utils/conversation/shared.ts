@@ -10,6 +10,22 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 // 줄바꿈·여러 칸 공백을 한 칸으로 (앞뒤 글 한 줄 미리보기용)
 export const oneLine = (text: string) => text.replace(/\s+/g, ' ');
 
+const UNTITLED = '제목 없는 대화';
+// 첫 질문으로 만드는 제목의 최대 글자 수
+const TITLE_MAX_LENGTH = 40;
+
+// 제목이 없는 대화는 첫 질문 앞부분으로 제목을 만든다 (Claude·Gemini는 제목 없는 대화가 있다)
+export function titleFromMessages(
+  messages: ParsedConversation['messages'],
+): string {
+  const first = messages.find((message) => message.role === 'user');
+  const line = oneLine(first?.text ?? '').trim();
+  if (!line) return UNTITLED;
+  return line.length > TITLE_MAX_LENGTH
+    ? `${line.slice(0, TITLE_MAX_LENGTH).trimEnd()}…`
+    : line;
+}
+
 // 최신 대화가 앞, 날짜 없는 대화는 맨 뒤 (Array.prototype.sort 비교 함수)
 export const compareLatestFirst = (
   a: ParsedConversation,

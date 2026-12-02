@@ -47,7 +47,7 @@ describe('Gemini 테이크아웃 활동 기록', () => {
   const file = activityFile([
     {
       conversation: 'aaa111',
-      question: `분기된${NBSP}행렬식은 왜 0이 되나요?`,
+      question: '행렬식은 왜 0이 되나요?',
       date: '2026. 10. 30. 오후 2:15:20 KST',
       answer:
         '<p>두 행이 &#39;같으면&#39; <strong>0</strong>이에요.</p>\n<ul>\n<li>행 교환</li>\n<li>상수배</li>\n</ul>',
@@ -112,6 +112,42 @@ describe('Gemini 테이크아웃 활동 기록', () => {
       { role: 'user', text: '답이 없는 질문' },
     ]);
     expect(unanswered?.createdAt).toBe('2026-07-31T09:54:56.000Z');
+  });
+
+  it('분기한 대화는 표시 글을 지우고 제목 앞에 (분기)를 붙인다', () => {
+    // 분기하면 원래 대화 전체가 복사되고 복사본 활동마다 "분기된"이 붙는다
+    const branched = activityFile([
+      {
+        conversation: 'branch',
+        question: `분기된${NBSP}두 번째 질문`,
+        date: '2026. 7. 12. 오전 9:00:01 KST',
+        answer: '<p>두 번째 답</p>',
+      },
+      {
+        conversation: 'branch',
+        question: `분기된${NBSP}처음 질문`,
+        date: '2026. 7. 12. 오전 9:00:00 KST',
+        answer: '<p>처음 답</p>',
+      },
+      {
+        conversation: 'origin',
+        question: '처음 질문',
+        date: '2026. 7. 11. 오후 3:00:00 KST',
+        answer: '<p>처음 답</p>',
+      },
+    ]);
+    const result = parseConversationExport('내활동.html', branched);
+    if (!result.ok) throw new Error(result.message);
+    const branch = result.conversations.find((c) => c.id === 'branch');
+    expect(branch?.title).toBe('(분기) 처음 질문');
+    expect(branch?.messages.map((message) => message.text)).toEqual([
+      '처음 질문',
+      '처음 답',
+      '두 번째 질문',
+      '두 번째 답',
+    ]);
+    const origin = result.conversations.find((c) => c.id === 'origin');
+    expect(origin?.title).toBe('처음 질문');
   });
 
   it('Gemini가 아닌 HTML은 대화 기록으로 보지 않는다', () => {
