@@ -210,6 +210,9 @@ function StudySummaryPanel({
   const { data: summary } = useSuspenseQuery({
     queryKey,
     queryFn: () => getStudySummary(materialId, purpose),
+    // 다른 탭이나 목적을 바꿔 다녀온 사이 서버가 만들고 있으면, 끝날 때까지 몇 초마다 다시 읽어 결과를 바로 보여 준다
+    refetchInterval: (query) =>
+      query.state.data?.status === 'running' ? 4000 : false,
   });
 
   const mutation = useSingleFlightMutation({
@@ -225,9 +228,12 @@ function StudySummaryPanel({
     },
   });
 
+  // 서버가 이미 이 목적의 요약을 만들고 있으면 버튼을 막는다(눌러도 서버가 409로 거절한다)
   const blockedReason =
-    materialContentBlockedReason(ai, fileName) ??
-    aiQuizBlockedReason(ai, me?.aiQuizConsent, '요약을 만들');
+    summary.status === 'running'
+      ? '이 자료의 요약을 만들고 있어요. 끝나면 위에 결과가 나와요.'
+      : (materialContentBlockedReason(ai, fileName) ??
+        aiQuizBlockedReason(ai, me?.aiQuizConsent, '요약을 만들'));
 
   const ready = summary.status === 'ready';
 
