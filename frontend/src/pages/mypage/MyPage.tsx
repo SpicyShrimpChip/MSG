@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
-import { Lock, UserRound } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { KeyRound, Lock, UserRound } from 'lucide-react';
 import {
+  LOGIN_METHODS_QUERY_KEY,
   ME_QUERY_KEY,
+  SOCIAL_PROVIDERS_QUERY_KEY,
   deleteAccount,
+  getLoginMethods,
+  getSocialProviders,
   updateConsents,
   updateLearningProfile,
 } from '@/api';
@@ -30,8 +34,14 @@ import {
 } from '@/hooks';
 import { useAuthStore } from '@/store';
 import type { User } from '@/types';
-import { DELETE_CONFIRM_TEXT, deleteAccountRequest } from '@/utils';
+import {
+  DELETE_CONFIRM_TEXT,
+  deleteAccountRequest,
+  loginMethodHint,
+  loginMethodRows,
+} from '@/utils';
 import { NoticeList } from '@/pages/auth/components/ConsentNotice';
+import SocialProviderLogo from '@/pages/auth/components/SocialProviderLogo';
 import {
   AI_CONSENT_NOTICE,
   AI_QUIZ_CONSENT_NOTICE,
@@ -57,6 +67,78 @@ function AccountInfo({ me }: { me: User }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+// 로그인 방법: 이메일·비밀번호와 연결된 카카오·Google. 연결·해제 버튼은 두지 않고, 연결하는 방법만 안내한다.
+// 내 정보와 따로 불러와 실패해도 다른 칸은 그대로 보인다(불러오는 동안·실패하면 이 칸만 숨긴다)
+function LoginMethodsSection() {
+  const methods = useQuery({
+    queryKey: LOGIN_METHODS_QUERY_KEY,
+    queryFn: getLoginMethods,
+  });
+  const providers = useQuery({
+    queryKey: SOCIAL_PROVIDERS_QUERY_KEY,
+    queryFn: getSocialProviders,
+    staleTime: Infinity,
+    retry: false,
+  });
+  if (!methods.data) return null;
+  const rows = loginMethodRows(methods.data, providers.data ?? []);
+  const hint = loginMethodHint(methods.data, rows);
+
+  return (
+    <Card
+      as="section"
+      aria-labelledby="mypage-login-methods"
+      className="flex flex-col gap-4 p-6"
+    >
+      <h2
+        id="mypage-login-methods"
+        className="text-lg font-semibold text-heading"
+      >
+        로그인 방법
+      </h2>
+      <dl className="flex flex-col divide-y divide-line">
+        {rows.map((row) => (
+          <div
+            key={row.key}
+            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0"
+          >
+            <dt className="flex items-center gap-2.5 text-body text-ink-soft">
+              {row.key === 'password' ? (
+                <KeyRound
+                  size={20}
+                  aria-hidden="true"
+                  className="shrink-0 text-ink-muted"
+                />
+              ) : (
+                <SocialProviderLogo provider={row.key} variant="badge" />
+              )}
+              {row.label}
+            </dt>
+            <dd
+              className={
+                row.connected
+                  ? 'text-body font-semibold text-heading'
+                  : 'text-body text-ink-muted'
+              }
+            >
+              {row.key === 'password'
+                ? row.connected
+                  ? '사용 중'
+                  : '없음'
+                : row.connected
+                  ? '연결됨'
+                  : '연결 안 됨'}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {hint && (
+        <p className="text-body leading-relaxed text-ink-soft">{hint}</p>
+      )}
+    </Card>
   );
 }
 
@@ -343,7 +425,7 @@ function DeleteAccountSection({ me }: { me: User }) {
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   // 본인 확인: 지금 비밀번호를 다시 받는다 (서버가 확인).
-  // 카카오로만 가입해 비밀번호가 없는 계정은 확인 문구 "탈퇴"를 받는다
+  // 소셜(카카오·Google)로만 가입해 비밀번호가 없는 계정은 확인 문구 "탈퇴"를 받는다
   const [password, setPassword] = useState('');
   const [confirmText, setConfirmText] = useState('');
   const request = deleteAccountRequest(me.hasPassword, password, confirmText);
@@ -374,7 +456,8 @@ function DeleteAccountSection({ me }: { me: User }) {
         브라우저에 저장한 가릴 단어가 모두 지워지고 되돌릴 수 없어요. 내가 쓴
         공지사항이 있으면 글은 남고 작성자만 지워져요. 탈퇴한 뒤 30일 동안은
         같은 이메일로 다시 가입할 수 없어요. 카카오 로그인을 연결했다면 카카오
-        연결도 함께 끊어요.
+        연결도 함께 끊어요. Google 연결은 Google 계정 설정의 "서드 파티 앱 및
+        서비스"에서 직접 해제해 주세요.
       </p>
       {me.hasPassword ? (
         <FormRow
@@ -440,6 +523,7 @@ function MyAccount() {
   return (
     <div className="flex flex-col gap-6">
       <AccountInfo me={me} />
+      <LoginMethodsSection />
       <LearningProfileSection me={me} />
       <AiConsentSection me={me} />
       <AiQuizConsentSection me={me} />

@@ -1,3 +1,5 @@
+import type { SocialProviderId } from '@/types';
+
 // 회원가입과 마이페이지가 함께 쓰는 개인정보 안내 문구 (항목·목적·근거·보유 기간)
 export interface Notice {
   label: string;
@@ -20,22 +22,43 @@ export const REQUIRED_NOTICE: Notice[] = [
   },
 ];
 
-// 카카오 가입 마무리 화면용. 비밀번호를 만들지 않고, 카카오에서 받은 정보는 이 화면에서 가입을 마칠 때 처음 저장한다
-// (카카오 정책: 가입 전 저장 금지). 닉네임은 이름 칸의 처음 값으로만 쓰고 따로 저장하지 않는다. 처리방침 2·4·11번과 같게 맞춘다
-export const KAKAO_SIGNUP_NOTICE: Notice[] = [
-  {
-    label: '항목',
-    value:
-      '카카오 회원번호, 카카오 계정 이메일, 이름(카카오 닉네임 제공에 동의했다면 처음 값으로 채워요). 비밀번호는 만들지 않아요',
-  },
-  { label: '목적', value: '회원 관리(카카오 로그인)와 학습 서비스 제공' },
-  REQUIRED_BASIS,
-  {
-    label: '보유 기간',
-    value:
-      '이 화면에서 가입을 마치지 않으면 저장하지 않아요. 가입하면 탈퇴할 때까지 보관하고, 탈퇴하면 바로 지우고 카카오 연결도 끊어요. 탈퇴 뒤 30일 동안은 같은 이메일로 다시 가입할 수 없도록, 카카오에서 받은 이메일을 되돌릴 수 없게 바꾼 값만 30일 보관해요',
-  },
-];
+// 소셜 가입 마무리 화면용. 비밀번호를 만들지 않고, 제공사에서 받은 정보는 이 화면에서 가입을 마칠 때 처음 저장한다
+// (카카오 정책: 가입 전 저장 금지, Google도 같게). 닉네임·이름은 이름 칸의 처음 값으로만 쓰고 따로 저장하지 않는다.
+// 처리방침 2·4·11번과 같게 맞춘다. Google은 서버가 연결을 끊을 수 없어(토큰을 저장하지 않음) 해제 방법을 안내한다
+const SOCIAL_SIGNUP_NOTICES: Record<SocialProviderId, Notice[]> = {
+  kakao: [
+    {
+      label: '항목',
+      value:
+        '카카오 회원번호, 카카오 계정 이메일, 이름(카카오 닉네임 제공에 동의했다면 처음 값으로 채워요). 비밀번호는 만들지 않아요',
+    },
+    { label: '목적', value: '회원 관리(카카오 로그인)와 학습 서비스 제공' },
+    REQUIRED_BASIS,
+    {
+      label: '보유 기간',
+      value:
+        '이 화면에서 가입을 마치지 않으면 저장하지 않아요. 가입하면 탈퇴할 때까지 보관하고, 탈퇴하면 바로 지우고 카카오 연결도 끊어요. 탈퇴 뒤 30일 동안은 같은 이메일로 다시 가입할 수 없도록, 카카오에서 받은 이메일을 되돌릴 수 없게 바꾼 값만 30일 보관해요',
+    },
+  ],
+  google: [
+    {
+      label: '항목',
+      value:
+        'Google 계정 고유 번호, Google 계정 이메일, 이름(Google 계정 이름을 처음 값으로 채워요). 비밀번호는 만들지 않아요',
+    },
+    { label: '목적', value: '회원 관리(Google 로그인)와 학습 서비스 제공' },
+    REQUIRED_BASIS,
+    {
+      label: '보유 기간',
+      value:
+        '이 화면에서 가입을 마치지 않으면 저장하지 않아요. 가입하면 탈퇴할 때까지 보관하고, 탈퇴하면 바로 지워요. Google 쪽 연결은 Google 계정 설정의 "서드 파티 앱 및 서비스"에서 해제할 수 있어요. 탈퇴 뒤 30일 동안은 같은 이메일로 다시 가입할 수 없도록, Google에서 받은 이메일을 되돌릴 수 없게 바꾼 값만 30일 보관해요',
+    },
+  ],
+};
+
+export function socialSignupNotice(provider: SocialProviderId): Notice[] {
+  return SOCIAL_SIGNUP_NOTICES[provider];
+}
 
 export const AI_CONSENT_NOTICE: Notice[] = [
   {

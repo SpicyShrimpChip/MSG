@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildSocialSignupInput,
   initialSocialName,
-  kakaoStartUrl,
+  loginMethodHint,
+  loginMethodRows,
+  socialStartUrl,
   safeReturnTo,
   socialErrorMessage,
   socialLoginErrorPath,
@@ -38,18 +40,21 @@ describe('safeReturnTo', () => {
   });
 });
 
-describe('kakaoStartUrl', () => {
-  it('돌아갈 경로를 인코딩해 붙인다', () => {
-    expect(kakaoStartUrl('/quizzes/3?tab=a')).toBe(
+describe('socialStartUrl', () => {
+  it('제공사 시작 주소에 돌아갈 경로를 인코딩해 붙인다', () => {
+    expect(socialStartUrl('kakao', '/quizzes/3?tab=a')).toBe(
       '/api/auth/kakao/start?returnTo=%2Fquizzes%2F3%3Ftab%3Da',
+    );
+    expect(socialStartUrl('google', '/analysis')).toBe(
+      '/api/auth/google/start?returnTo=%2Fanalysis',
     );
   });
 
   it('위험한 경로는 첫 화면으로 바꿔 붙인다', () => {
-    expect(kakaoStartUrl('//evil.com')).toBe(
-      '/api/auth/kakao/start?returnTo=%2F',
+    expect(socialStartUrl('google', '//evil.com')).toBe(
+      '/api/auth/google/start?returnTo=%2F',
     );
-    expect(kakaoStartUrl()).toBe('/api/auth/kakao/start?returnTo=%2F');
+    expect(socialStartUrl('kakao')).toBe('/api/auth/kakao/start?returnTo=%2F');
   });
 });
 
@@ -83,22 +88,22 @@ describe('socialErrorMessage', () => {
       '로그인 확인 시간이 지났어요. 다시 시도해 주세요.',
     );
     expect(socialErrorMessage('email_required')).toBe(
-      '카카오 계정의 이메일 제공에 동의해야 가입할 수 있어요.',
+      '로그인한 계정의 이메일 제공에 동의해야 가입할 수 있어요.',
     );
     expect(socialErrorMessage('email_unverified')).toBe(
-      '카카오 계정의 이메일 인증을 마친 뒤 다시 시도해 주세요.',
+      '로그인한 계정의 이메일 인증을 마친 뒤 다시 시도해 주세요.',
     );
     expect(socialErrorMessage('rejoin_restricted')).toBe(
       '탈퇴한 이메일은 30일 동안 다시 가입할 수 없어요.',
     );
     expect(socialErrorMessage('link_conflict')).toBe(
-      '이 이메일에는 다른 카카오 계정이 연결되어 있어요.',
+      '이 이메일로 가입한 계정에는 이 방법으로 연결할 수 없어요. 처음 가입한 방법으로 로그인해 주세요.',
     );
   });
 
   it('모르는 코드·장애는 일반 문구', () => {
     const general =
-      '카카오 로그인 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+      '소셜 로그인 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
     expect(socialErrorMessage('failed')).toBe(general);
     expect(socialErrorMessage('unavailable')).toBe(general);
     expect(socialErrorMessage('<script>')).toBe(general);
@@ -152,5 +157,65 @@ describe('buildSocialSignupInput', () => {
       },
     });
     expect(input.jobFieldOther).toBe('교육');
+  });
+});
+
+describe('loginMethodRows', () => {
+  it('비밀번호 줄과 켜진·연결된 제공사를 카카오, Google 순으로 만든다', () => {
+    const rows = loginMethodRows(
+      { hasPassword: true, linkedProviders: ['google'] },
+      ['kakao', 'google'],
+    );
+    expect(rows).toEqual([
+      { key: 'password', label: '이메일·비밀번호', connected: true },
+      { key: 'kakao', label: '카카오', connected: false },
+      { key: 'google', label: 'Google', connected: true },
+    ]);
+  });
+
+  it('서버에서 꺼진 제공사는 연결돼 있을 때만 보여 준다', () => {
+    expect(
+      loginMethodRows({ hasPassword: true, linkedProviders: [] }, [
+        'kakao',
+      ]).map((row) => row.key),
+    ).toEqual(['password', 'kakao']);
+    expect(
+      loginMethodRows(
+        { hasPassword: false, linkedProviders: ['google'] },
+        [],
+      ).map((row) => row.key),
+    ).toEqual(['password', 'google']);
+  });
+});
+
+describe('loginMethodHint', () => {
+  it('비밀번호 계정에 연결 안 된 제공사가 있으면 연결하는 방법을 알려 준다', () => {
+    const methods = {
+      hasPassword: true,
+      linkedProviders: [] as ('kakao' | 'google')[],
+    };
+    expect(
+      loginMethodHint(methods, loginMethodRows(methods, ['kakao', 'google'])),
+    ).toContain('비밀번호를 한 번 확인하고 연결돼요');
+  });
+
+  it('비밀번호 없는 계정은 연결할 수 없다고 알려 준다', () => {
+    const methods = {
+      hasPassword: false,
+      linkedProviders: ['kakao'] as ('kakao' | 'google')[],
+    };
+    expect(
+      loginMethodHint(methods, loginMethodRows(methods, ['kakao', 'google'])),
+    ).toBe('카카오로 가입한 계정이라 다른 로그인 방법은 연결할 수 없어요.');
+  });
+
+  it('모두 연결됐으면 안내가 없다', () => {
+    const methods = {
+      hasPassword: true,
+      linkedProviders: ['kakao', 'google'] as ('kakao' | 'google')[],
+    };
+    expect(
+      loginMethodHint(methods, loginMethodRows(methods, ['kakao', 'google'])),
+    ).toBeNull();
   });
 });
