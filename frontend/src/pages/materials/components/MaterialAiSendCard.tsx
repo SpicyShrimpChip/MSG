@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import type { ExpectedSeconds } from '@/components';
 import { Lock } from 'lucide-react';
 import {
@@ -8,7 +9,23 @@ import {
   Checkbox,
   ErrorText,
   Notice,
+  TEXT_LINK_CLASS,
 } from '@/components';
+import { MYPAGE_QUIZ_CONSENT_HINT } from '@/utils';
+
+// 막힌 이유. AI 퀴즈 처리 동의가 없어 막혔으면 "마이페이지"를 그 동의 칸으로 가는 링크로 그린다
+function BlockedReason({ reason }: { reason: string }) {
+  if (!reason.endsWith(MYPAGE_QUIZ_CONSENT_HINT)) return reason;
+  return (
+    <>
+      {reason.slice(0, -MYPAGE_QUIZ_CONSENT_HINT.length)}
+      <Link to="/mypage#mypage-ai-quiz-consent" className={TEXT_LINK_CLASS}>
+        마이페이지
+      </Link>
+      {MYPAGE_QUIZ_CONSENT_HINT.slice('마이페이지'.length)}
+    </>
+  );
+}
 
 interface MaterialAiSendCardProps {
   title: string;
@@ -61,7 +78,9 @@ function MaterialAiSendCard({
         {notice}
       </Notice>
       {blockedReason ? (
-        <p className="text-body text-ink-soft">{blockedReason}</p>
+        <p className="text-body text-ink-soft">
+          <BlockedReason reason={blockedReason} />
+        </p>
       ) : (
         <Checkbox checked={confirmed} onChange={onConfirmedChange}>
           {confirmLabel}
