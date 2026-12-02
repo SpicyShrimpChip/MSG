@@ -51,3 +51,30 @@ jobs:
           done
           echo "20분 안에 운영 백엔드가 $WANT로 바뀌지 않았어요. 서버에서 journalctl -u msg-auto-deploy를 확인해 주세요." >&2
           exit 1
+
+      # 결과를 Discord #production으로 보낸다(실패는 #server-uptime에도). 시크릿이 없으면 건너뛴다
+      - name: Discord로 결과 알리기
+        if: always()
+        env:
+          PRODUCTION_WEBHOOK: ${{ secrets.DISCORD_PRODUCTION_WEBHOOK }}
+          UPTIME_WEBHOOK: ${{ secrets.DISCORD_UPTIME_WEBHOOK }}
+          STATUS: ${{ job.status }}
+          WANT: ${{ steps.want.outputs.image }}
+          BEFORE: ${{ github.event.before }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          short=$(git rev-parse --short=7 HEAD)
+          # 이번에 나간 커밋(푸시 전 production 이후). 손으로 다시 돌렸거나 이전 커밋을 모르면 마지막 커밋 하나
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            commits=$(git log --format='- %s' "$BEFORE..HEAD" | head -n 10)
+          else
+            commits=$(git log -1 --format='- %s' HEAD)
+          fi
+          if [ "$STATUS" = success ]; then
+            msg=$(printf '✅ 운영 반영됨: production `%s` · 백엔드 `%s`\n%s' "$short" "${WANT##*:}" "$commits")
+            DISCORD_WEBHOOK="$PRODUCTION_WEBHOOK" .github/scripts/discord-notify.sh "$msg"
+          else
+            msg=$(printf '❌ 운영 확인 실패: production `%s`의 백엔드가 `%s`로 바뀌지 않았어요\n%s\n%s' "$short" "${WANT##*:}" "$commits" "$RUN_URL")
+            DISCORD_WEBHOOK="$PRODUCTION_WEBHOOK" .github/scripts/discord-notify.sh "$msg"
+            DISCORD_WEBHOOK="$UPTIME_WEBHOOK" .github/scripts/discord-notify.sh "$msg"
+          fi

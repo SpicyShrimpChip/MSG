@@ -108,11 +108,19 @@ git fetch && git push origin origin/main:production
 - **프론트:** Vercel이 production 브랜치를 배포한다(1분 안팎).
 - **백엔드:** 서버의 `deploy/auto-deploy.sh`(systemd 타이머 `msg-auto-deploy`, 1분마다)가 production이 바뀐 것을 보고, production의 마지막 백엔드 변경 커밋 이미지(`sha-<앞 7자리>`)로 서버를 바꾼다. 이미지를 먼저 받고, 레포를 production으로 맞춘 뒤 그 태그로 `./deploy.sh`를 돌려 응답을 확인한 다음에 `.env`의 `BACKEND_IMAGE`를 고친다. 이미지가 아직 없거나 받지 못하면(main 머지 직후, 네트워크) 1분마다 다시 본다. Caddyfile이 바뀌었으면 Caddy도 다시 띄운다. DB·업로드 파일·인증서는 볼륨에 있어 그대로 남는다.
 - **새 이미지가 2분 안에 응답하지 않으면** 이전 이미지로 되돌리고 그 태그를 `deploy/.auto-deploy-failed`에 적어, 같은 이미지는 다시 시도하지 않는다(매분 서비스가 끊기지 않게). 고친 커밋을 내보내면 태그가 바뀌어 다시 시도한다. 같은 이미지로 다시 하려면 그 파일을 지운다. 이때 `systemctl status msg-auto-deploy`가 failed로 보이고 Verify production도 실패한다.
-- **확인:** `.github/workflows/verify-production.yml`이 운영 주소 `/api` 응답의 `X-Backend-Version`(Caddy가 `.env`의 `BACKEND_IMAGE`를 붙임)이 기대한 이미지가 될 때까지 기다린다. 20분 안에 안 바뀌면 실패(Actions 탭·메일). 비밀값 없이 공개 주소만 부른다.
+- **확인:** `.github/workflows/verify-production.yml`이 운영 주소 `/api` 응답의 `X-Backend-Version`(Caddy가 `.env`의 `BACKEND_IMAGE`를 붙임)이 기대한 이미지가 될 때까지 기다린다. 20분 안에 안 바뀌면 실패(Actions 탭·메일). 결과는 팀 Discord로도 보낸다(아래 "알림").
 - 백엔드 변경이 있으면 보통 2~3분, 화면만 바뀌면 1분 안팎이다. 두 쪽이 몇 분 차이로 바뀌므로 API 응답은 필드를 더하기만 하고, 빼거나 바꿀 때는 두 번에 나눠 내보낸다(먼저 새 필드 추가 → 프론트가 옮긴 뒤 옛 필드 제거).
 - DB 마이그레이션이 든 내보내기는 직전 백업을 확인하고 내보낸다(서버 `docker compose logs backend`로 Flyway 결과를 본다).
 - **왜 서버가 받아 가나:** GitHub Actions가 서버에 명령을 보내는 방식(OIDC + SSM)은 이 AWS 계정이 무료 플랜이라 IAM 고급 기능이 막혀 쓸 수 없고, 오래 쓰는 AWS 키나 공개 레포의 셀프 호스티드 러너는 새면 서버 관리자 권한을 내준다. 서버가 공개 레포·공개 이미지에서 받아 오기만 하면 지킬 비밀도, 여는 포트도 없다.
 - 자동 배포 로그: 서버에서 `journalctl -u msg-auto-deploy -n 50`. 잠깐 멈추려면 `sudo systemctl stop msg-auto-deploy.timer`(다시 켜기는 `start`). 손으로 할 때는 `deploy/auto-deploy.sh`를 직접 실행하거나 `.env` 태그를 고쳐 `./deploy.sh`.
+
+## 알림 (팀 Discord)
+
+- **내보내기 결과:** Verify production이 끝나면 성공·실패를 레포 시크릿 `DISCORD_PRODUCTION_WEBHOOK` 채널로 보낸다(나간 커밋 목록 포함). 실패는 `DISCORD_UPTIME_WEBHOOK` 채널에도 보낸다.
+- **업타임 감시:** `.github/workflows/uptime.yml`이 5분마다 `/api/notices`를 세 번(20초 간격) 확인해 모두 실패하면 `DISCORD_UPTIME_WEBHOOK` 채널에 알리고 "운영 장애" 라벨 이슈를 연다. 복구되면 이슈를 닫고 복구를 알린다. 이슈가 열려 있는 동안은 다시 알리지 않는다. GitHub 예약 실행은 늦거나 건너뛸 수 있어 정확한 간격이 필요하면 외부 감시를 같은 웹훅에 더한다.
+- **시험:** Actions → Uptime → Run workflow에서 `test`를 켜면 확인 없이 시험 알림만 보낸다.
+- 웹훅 주소는 그 채널에 아무나 글을 올릴 수 있는 열쇠라 레포 시크릿에만 둔다(코드·이슈에 쓰지 않는다). 시크릿이 없으면 알림 단계만 건너뛴다. 보내는 일은 `.github/scripts/discord-notify.sh`가 한다(멘션은 울리지 않게 막는다).
+- PR·이슈 알림은 레포 Settings → Webhooks의 Discord 웹훅(주소 끝 `/github`)이 보낸다.
 
 ## 되돌리기
 
