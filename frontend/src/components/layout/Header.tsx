@@ -34,20 +34,27 @@ const HIDE_OFFSET = 160;
 
 const ACCOUNT_LINK_CLASS = 'font-medium text-ink-soft hover:text-heading';
 
-// 로그인하면 이름·마이페이지·로그아웃, 아니면 로그인·회원가입(버튼)
+// 로그인하면 이름·마이페이지·로그아웃, 아니면 로그인·회원가입(버튼).
+// 새로고침 직후 세션을 되살리는 동안(status unknown)과 내 정보를 받는 동안에는 칸을 비워 두고, 다 알게 되면 한 번에 그린다.
+// 그 사이 로그인·회원가입을 먼저 그리면 1초쯤 뒤 같은 자리에 로그아웃이 들어와, 회원가입을 누르려다 로그아웃되었다
 function useAccountItems(): { key: string; node: ReactNode }[] {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const authenticated = useAuthStore(
-    (state) => state.status === 'authenticated',
-  );
-  const { data: me } = useMe();
+  const status = useAuthStore((state) => state.status);
+  const { data: me, isPending: mePending } = useMe();
   const demoActive = useDemoStore((state) => state.active);
 
   // 체험 중에는 로그인·가입이 열려 있지 않으니 계정 칸을 비운다 (체험 중이라는 건 맨 위 띠가 알린다)
   if (demoActive) return [];
 
-  if (!authenticated) {
+  // 로그인한 적이 없는 브라우저는 restoreSession이 곧바로 anonymous로 바꾸므로 기다리는 일이 없다
+  if (status === 'unknown') return [];
+
+  // 내 정보를 받기 전에 마이페이지·로그아웃만 그리면 이름이 뒤늦게 끼어들어 버튼이 한 번 더 밀린다.
+  // 내 정보를 못 받았으면(오류) 이름 없이 그린다
+  if (status === 'authenticated' && mePending) return [];
+
+  if (status === 'anonymous') {
     return [
       {
         key: 'login',
