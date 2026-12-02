@@ -122,8 +122,7 @@ tools/release.sh --check  # 확인만
 ## 알림 (팀 Discord)
 
 - **내보내기 결과:** Verify production이 끝나면 성공·실패를 레포 시크릿 `DISCORD_PRODUCTION_WEBHOOK` 채널로 보낸다(나간 커밋 목록 포함). 실패는 `DISCORD_UPTIME_WEBHOOK` 채널에도 보낸다.
-- **업타임 감시:** `.github/workflows/uptime.yml`이 5분마다 `/api/notices`를 세 번(20초 간격) 확인해 모두 실패하면 `DISCORD_UPTIME_WEBHOOK` 채널에 알리고 "운영 장애" 라벨 이슈를 연다. 복구되면 이슈를 닫고 복구를 알린다. 이슈가 열려 있는 동안은 다시 알리지 않는다. GitHub 예약 실행은 늦거나 건너뛸 수 있어 정확한 간격이 필요하면 외부 감시를 같은 웹훅에 더한다.
-- **시험:** Actions → Uptime → Run workflow에서 `test`를 켜면 확인 없이 시험 알림만 보낸다.
+- **업타임 감시:** 레포 밖 외부 감시 서비스가 `/api/notices`(로그인 없이 Vercel → Caddy → 백엔드 → DB를 한 번에 지난다)를 확인해 `DISCORD_UPTIME_WEBHOOK` 채널로 알린다. GitHub 예약 실행(`schedule`)은 이 레포에서 한 번도 돌지 않아 쓰지 않는다.
 - 웹훅 주소는 그 채널에 아무나 글을 올릴 수 있는 열쇠라 레포 시크릿에만 둔다(코드·이슈에 쓰지 않는다). 시크릿이 없으면 알림 단계만 건너뛴다. 보내는 일은 `.github/scripts/discord-notify.sh`가 한다(멘션은 울리지 않게 막는다).
 - PR·이슈 알림은 레포 Settings → Webhooks의 Discord 웹훅(주소 끝 `/github`)이 보낸다.
 
