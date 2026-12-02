@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# 운영에 내보내기: production 브랜치를 main까지 빨리 감고, 운영이 새 버전으로 바뀌었는지까지 확인한다.
+# 쓰는 법(레포 어디서든): tools/release.sh          확인 → 물어본 뒤 내보내기 → 운영 확인
+#                        tools/release.sh --check  확인만 하고 내보내지 않는다
+# 필요한 것: git, gh(로그인된 상태), curl. 판단이 필요한 확인(제출 자료·큰 변경)은 /pre-merge-check release가 맡는다.
+# 배포 자체는 서버(deploy/auto-deploy.sh)와 Vercel이 한다. 흐름은 docs/deploy.md "운영에 내보내기"
+set -euo pipefail
+
+REPO=SpicyShrimpChip/MSG
+SITE_URL=https://lms-seven-tawny.vercel.app
+IMAGE=ghcr.io/spicyshrimpchip/msg-backend
+WAIT_MINUTES=20
+
+check_only=false
+case "${1:-}" in
+  --check) check_only=true ;;
+  "") ;;
+  *) echo "쓰는 법: tools/release.sh [--check]" >&2; exit 2 ;;
+esac
+
+cd "$(git rev-parse --show-toplevel)"
+problems=0
+ok() { echo "  정상      $*"; }
+warn() { echo "  확인 필요 $*"; problems=$((problems + 1)); }
+
+git fetch -q origin main production
+main=$(git rev-parse origin/main)
+prod=$(git rev-parse origin/production)
+
+echo "== 나갈 커밋 (production ${prod:0:7} → main ${main:0:7})"
+if [ "$main" = "$prod" ]; then
+  echo "  내보낼 것이 없어요. 운영이 이미 main과 같아요."
+  exit 0
+fi
+if ! git merge-base --is-ancestor "$prod" "$main"; then
+  echo "  production이 main의 조상이 아니라 빨리 감기가 안 돼요. production에 main에 없는 커밋이 있는지 보세요." >&2
+  exit 1
+fi
+git log --oneline "$prod..$main" | sed 's/^/  /'
+
+echo "== main 마지막 커밋의 CI"
+runs=$(gh run list -R "$REPO" --branch main --commit "$main" --json name,status,conclusion \
+  --jq '.[] | "\(.name)|\(.status)|\(.conclusion)"')
+if [ -z "$runs" ]; then
+  warn "main ${main:0:7}에 돈 CI가 없어요(아직 시작 전일 수 있어요)"
+else
+  while IFS='|' read -r name status conclusion; do
+    if [ "$status" != completed ]; then
+      warn "$name: 아직 도는 중"
+    elif [ "$conclusion" = success ] || [ "$conclusion" = skipped ]; then
+      ok "$name"
+    else
+      warn "$name: $conclusion"
+    fi
+  done <<<"$runs"
+fi
+
+echo "== 백엔드"
+backend_changed=$(git diff --name-only "$prod" "$main" -- backend | head -n 1)
+backend_commit=$(git log -1 --format=%H "$main" -- backend)
+want_image="$IMAGE:sha-${backend_commit:0:7}"
+if [ -z "$backend_changed" ]; then
+  ok "백엔드 변경 없음(운영 이미지 ${want_image##*:} 그대로)"
+else
+  echo "  배포될 이미지: $want_image"
+  image_run=$(gh run list -R "$REPO" --workflow backend-ci.yml --commit "$backend_commit" \
+    --json status,conclusion --jq '.[0] | "\(.status)|\(.conclusion)"')
+  case "$image_run" in
+    "completed|success") ok "Backend CI가 이미지를 올렸어요" ;;
+    "") warn "그 커밋의 Backend CI가 없어요. 이미지가 없으면 서버가 1분마다 기다려요" ;;
+    *) warn "그 커밋의 Backend CI: ${image_run/|/ }" ;;
+  esac
+fi
+
+echo "== DB 마이그레이션"
+migrations=$(git diff --name-only "$prod" "$main" -- backend/src/main/resources/db)
+if [ -z "$migrations" ]; then
+  ok "없음"
+else
+  echo "$migrations" | sed 's/^/  /'
+  warn "마이그레이션이 있어요. 서버에서 ./backup.sh로 직전 백업을 만들었는지 확인하세요(되돌리기는 docs/deploy.md \"되돌리기\")"
+fi
+
+if $check_only; then
+  echo "== 확인만 했어요(확인 필요 ${problems}개). 내보내려면 --check 없이 다시 실행하세요."
+  exit 0
+fi
+
+echo
+if [ "$problems" -gt 0 ]; then
+  echo "확인 필요가 ${problems}개 있어요."
+fi
+read -r -p "운영에 내보낼까요? (y/N) " answer
+if [ "$answer" != y ] && [ "$answer" != Y ]; then
+  echo "내보내지 않았어요."
+  exit 0
+fi
+
+# 푸시 전에 있던 Vercel 배포를 적어 두고, 푸시 뒤 새로 생긴 것(운영 배포)이 끝나기를 기다린다
+vercel_before=$(gh api "repos/$REPO/commits/$main/statuses" --jq '[.[] | select(.context == "Vercel") | .target_url] | unique | .[]')
+
+git push origin "$main:refs/heads/production"
+echo "== 내보냈어요. 운영이 바뀌기를 기다려요(최대 ${WAIT_MINUTES}분)"
+
+frontend_done=false
+backend_done=false
+for i in $(seq 1 $((WAIT_MINUTES * 4))); do
+  if ! $frontend_done; then
+    new_url=$(gh api "repos/$REPO/commits/$main/statuses" \
+      --jq '[.[] | select(.context == "Vercel" and .state == "success") | .target_url] | unique | .[]' |
+      grep -vxF -f <(printf '%s\n' "$vercel_before") | head -n 1 || true)
+    if [ -n "$new_url" ]; then
+      frontend_done=true
+      echo "  정상      화면(Vercel 운영 배포 끝): $new_url"
+    fi
+  fi
+  if ! $backend_done; then
+    have=$(curl -sS -m 15 -D - -o /dev/null "$SITE_URL/api/notices" 2>/dev/null | tr -d '\r' |
+      sed -n 's/^[Xx]-[Bb]ackend-[Vv]ersion: //p' | tail -n 1 || true)
+    if [ "$have" = "$want_image" ]; then
+      backend_done=true
+      echo "  정상      백엔드: $have"
+    fi
+  fi
+  if $frontend_done && $backend_done; then
+    echo "== 운영이 main ${main:0:7}으로 바뀌었어요. Actions의 Verify production도 같은 것을 확인해요."
+    exit 0
+  fi
+  sleep 15
+done
+
+$frontend_done || echo "  확인 필요 화면: ${WAIT_MINUTES}분 안에 Vercel 운영 배포가 끝나지 않았어요(Vercel 대시보드 확인)" >&2
+$backend_done || echo "  확인 필요 백엔드: 지금 ${have:-응답 없음}, 기대 $want_image. 서버에서 journalctl -u msg-auto-deploy -n 30 --no-pager" >&2
+exit 1
