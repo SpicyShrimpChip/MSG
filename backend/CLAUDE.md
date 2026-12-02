@@ -45,7 +45,7 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 - 모든 사용자 데이터 조회·수정은 로그인 사용자 소유인지 확인한다. 과목·자료는 `CourseRepository.getOwned`·`checkOwned`, `MaterialRepository.getOwned`(없거나 남의 것이면 404), 사용자 행 잠금은 `UserRepository.lockLoginUser`(없으면 401)를 쓴다.
 - DB 접속 정보, JWT 시크릿, LLM API 키, AWS 키는 `application.yaml`에 환경변수 참조로만 쓴다. CORS 허용 출처도 설정값(로컬 `http://localhost:5173`·`5174`, 운영 `CORS_ALLOWED_ORIGINS`).
 - 탈퇴 뒤 재가입 제한(`RejoinRestriction`, 1절)은 이메일 원문을 남기지 않는다(HMAC만). 기간·항목은 처리방침 2·4번과 같게 맞춘다.
-- 카카오 로그인(흐름은 1절): state 쿠키가 맞지 않으면 카카오를 부르지 않는다. 같은 이메일의 비밀번호 계정에 **자동 연결하지 않는다**(비밀번호 가입은 이메일 주인을 확인하지 않는다). 처음 온 사용자는 약관 동의 전 **DB에 쓰지 않는다**(카카오 정책). 가입을 거절할 때도 연결을 끊는다(동의 순간 이미 연결된다). 외부 API(unlink)는 `afterCommit`이 아니라 컨트롤러가 서비스 반환 뒤에 부른다(`afterCommit`은 DB 연결을 잡고 있다). 통합 테스트는 `TestKakao`·`FakeKakaoServer`로 돌아 실제 카카오를 부르지 않는다(`backend/.env`에 키가 있어도 덮는다).
+- 소셜 로그인(카카오·구글, 흐름은 1절): 제공사마다 다른 부분은 `SocialOAuthClient` 구현에만 두고 로그인·연결·가입 판단은 `SocialLoginService` 하나로 한다. state 쿠키가 맞지 않으면 제공사를 부르지 않는다. 같은 이메일의 비밀번호 계정에 **자동 연결하지 않는다**(비밀번호 가입은 이메일 주인을 확인하지 않는다). 처음 온 사용자는 약관 동의 전 **DB에 쓰지 않는다**(카카오 정책). 가입을 거절할 때도 제공사 쪽 연결을 정리한다(동의 순간 이미 연결된다, `discard`). 외부 API(unlink)는 `afterCommit`이 아니라 컨트롤러가 서비스 반환 뒤에 부른다(`afterCommit`은 DB 연결을 잡고 있다). 통합 테스트는 `TestKakao`·`TestGoogle`(가짜 서버 `FakeKakaoServer`·`FakeGoogleServer`)로 돌아 실제 제공사를 부르지 않는다(`backend/.env`에 키가 있어도 덮는다).
 - 가입 봇 확인(Turnstile, 1절): 외부 확인은 DB 트랜잭션 밖(컨트롤러)에서 먼저 한다. 통합 테스트는 모든 가입이 같은 IP라 가입 시도 제한을 끈다(`TestLlm`).
 - 업로드 파일은 확장자·크기와 **파일 내용**(실제 형식)을 검증한다(`MaterialFileInspector`). 브라우저가 보낸 MIME은 믿지 않고, 저장 위치(key)는 서버가 만들며 사용자가 보낸 파일 이름을 쓰지 않는다.
 - 자료 올리기의 `requestKey` 재전송·용량 상한은 사용자 행을 잠근 채 확인한다(2절, 동시 올리기로 넘기지 못하게). 파일을 저장하는 새 기능을 만들면 용량 합계에 넣는다.

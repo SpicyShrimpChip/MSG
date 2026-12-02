@@ -13,8 +13,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
- * 카카오 로그인을 브라우저처럼 따라간다: start로 state 쿠키를 받고, 카카오에서 돌아온 것처럼 callback을 부른다.
- * 카카오 쪽 응답은 FakeKakaoServer가 정한다.
+ * 소셜 로그인을 브라우저처럼 따라간다: start로 state 쿠키를 받고, 제공사에서 돌아온 것처럼 callback을 부른다.
+ * 제공사를 적지 않으면 카카오다. 제공사 쪽 응답은 FakeKakaoServer·FakeGoogleServer가 정한다.
  */
 public final class KakaoLoginFlow {
 
@@ -27,11 +27,15 @@ public final class KakaoLoginFlow {
 	}
 
 	// start를 불러 얻은 state와 쿠키
-	public record Started(String state, Cookie stateCookie) {
+	public record Started(String provider, String state, Cookie stateCookie) {
 	}
 
 	public static Started start(MockMvc mockMvc, String returnTo) throws Exception {
-		var request = get("/api/auth/kakao/start");
+		return start(mockMvc, "kakao", returnTo);
+	}
+
+	public static Started start(MockMvc mockMvc, String provider, String returnTo) throws Exception {
+		var request = get("/api/auth/" + provider + "/start");
 		if (returnTo != null) {
 			request.param("returnTo", returnTo);
 		}
@@ -41,7 +45,7 @@ public final class KakaoLoginFlow {
 		String header = stateSetCookie(response).orElseThrow();
 		String name = header.substring(0, header.indexOf('='));
 		String value = header.substring(name.length() + 1, header.indexOf(';'));
-		return new Started(state, new Cookie(name, value));
+		return new Started(provider, state, new Cookie(name, value));
 	}
 
 	// 응답의 state 쿠키 Set-Cookie 헤더 (이름이 탭마다 달라 앞부분으로 찾는다)
@@ -59,9 +63,9 @@ public final class KakaoLoginFlow {
 		return jar.values().toArray(Cookie[]::new);
 	}
 
-	// 카카오가 code와 state를 붙여 돌려보낸 것처럼 콜백을 부른다
+	// 제공사가 code와 state를 붙여 돌려보낸 것처럼 콜백을 부른다
 	public static MockHttpServletResponse callback(MockMvc mockMvc, Started started) throws Exception {
-		return mockMvc.perform(get("/api/auth/kakao/callback")
+		return mockMvc.perform(get("/api/auth/" + started.provider() + "/callback")
 						.param("code", "fake-code")
 						.param("state", started.state())
 						.cookie(started.stateCookie()))
@@ -71,6 +75,10 @@ public final class KakaoLoginFlow {
 	// start부터 callback까지 한 번에
 	public static MockHttpServletResponse login(MockMvc mockMvc, String returnTo) throws Exception {
 		return callback(mockMvc, start(mockMvc, returnTo));
+	}
+
+	public static MockHttpServletResponse login(MockMvc mockMvc, String provider, String returnTo) throws Exception {
+		return callback(mockMvc, start(mockMvc, provider, returnTo));
 	}
 
 	// 가입 마무리로 보내진 응답에서 가입 마무리 쿠키를 꺼낸다

@@ -87,7 +87,7 @@ AWS 콘솔 작업·비밀값 입력은 사람이 한다. 순서대로 하면 30�
    ```bash
    cp env.example .env && cp backend.env.example backend.env && chmod 600 .env backend.env
    nano .env          # BACKEND_HOST, ORIGIN_SECRET(openssl rand -hex 32), DB 비밀번호 3개
-   nano backend.env   # JWT_SECRET, AI 키·모델, TURNSTILE_SECRET_KEY, REJOIN_HASH_SECRET, KAKAO_*
+   nano backend.env   # JWT_SECRET, AI 키·모델, TURNSTILE_SECRET_KEY, REJOIN_HASH_SECRET, KAKAO_*, GOOGLE_*
    ```
 6. **이미지 받을 권한:** CI가 처음 올린 패키지는 비공개다. GitHub 조직 → Packages → `msg-backend` → Package settings → Change visibility → **Public**(공개 레포라 코드와 같은 수준, 이미지에 비밀값 없음). 비공개로 두려면 서버에서 `docker login ghcr.io`(패키지 읽기 권한만 있는 토큰)
 7. **띄우기:** `./deploy.sh` → "백엔드가 응답해요"가 나오면 바깥에서 확인: `curl https://<BACKEND_HOST>/api/notices`는 **404**(비밀 헤더가 없어서)가 맞고, `curl -H "X-Origin-Secret: <ORIGIN_SECRET>" https://<BACKEND_HOST>/api/notices`는 공지 목록이 온다. 비밀 값을 넣은 명령은 서버 안에서만 치고, 값은 괄호 안에서만 읽는다: `( set -a; . ./.env; curl -s -H "X-Origin-Secret: $ORIGIN_SECRET" https://$BACKEND_HOST/api/notices )`. 괄호 없이 `.env`를 읽으면 값이 쉘에 남아, 나중에 `.env`를 바꿔도 `docker compose`가 쉘에 남은 옛 값을 쓴다(컨테이너가 다시 만들어지지 않는다)
@@ -144,6 +144,7 @@ git fetch && git push origin origin/main:production
 | AI | `OPENAI_API_KEY`·`OPENAI_MODEL`, `ANTHROPIC_API_KEY`·`ANTHROPIC_MODEL`, `GEMINI_API_KEY`·`GEMINI_MODEL` (키나 모델 이름이 없으면 그 모델은 "미설정"), `AI_DAILY_CALL_LIMIT` (서비스 전체 하루 모델 호출 상한, 기본 500, 0이면 상한 없음. 제공사 콘솔 지출 한도와 함께 정한다), `AI_USER_DAILY_CALL_LIMIT` (사용자 한 명의 하루 모델 호출 몫, 분석·퀴즈·채점·개념 설명 합계, 기본 40, 0이면 없음. 계정 몇 개로 전체 상한을 다 쓰지 못하게 전체보다 훨씬 작게 둔다) |
 | 가입 | `TURNSTILE_SECRET_KEY` (Cloudflare Turnstile 비밀 키. **운영 프로필은 필수**라 비어 있으면 백엔드가 뜨지 않는다. 프론트 `VITE_TURNSTILE_SITE_KEY`와 같이 켠다). 같은 IP의 가입 시도는 1시간 10번까지다(`app.auth.signup-attempt`, 이메일·카카오 가입 합계. 접속 IP가 정확해야 하므로 아래 점검표의 접속 IP 확인을 같이 본다) |
 | 카카오 로그인 | `KAKAO_REST_API_KEY`·`KAKAO_CLIENT_SECRET` (카카오 개발자 콘솔의 REST API 키와 카카오 로그인용 Client Secret. 둘 중 하나나 `KAKAO_REDIRECT_URI`가 비면 카카오 버튼이 숨는다), `KAKAO_ADMIN_KEY` (탈퇴할 때와 가입을 거절할 때 카카오 연결 끊기에 쓴다. **카카오를 켜면 꼭 넣는다**: 비면 연결 끊기를 건너뛰어, 처리방침·약관의 "탈퇴하면 카카오 연결도 끊어요"와 어긋난다), `KAKAO_REDIRECT_URI` (`https://lms-seven-tawny.vercel.app/api/auth/kakao/callback`, 카카오 콘솔에 등록한 주소와 글자까지 같게), `FRONTEND_BASE_URL` (카카오 로그인이 끝나면 돌아갈 화면 주소, Vercel 주소) |
+| 구글 로그인 | `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET` (Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보의 OAuth 클라이언트 ID·보안 비밀번호), `GOOGLE_REDIRECT_URI` (`https://lms-seven-tawny.vercel.app/api/auth/google/callback`, 콘솔 "승인된 리디렉션 URI"와 글자까지 같게). 셋 중 하나라도 비면 구글 버튼이 숨는다. 동의 화면은 "프로덕션" 게시 상태여야 팀원 아닌 계정도 로그인된다(테스트 상태면 등록한 테스트 사용자만) |
 | 재가입 제한 | `REJOIN_HASH_SECRET` (탈퇴한 이메일의 HMAC 키, 32자 이상 무작위 값. 비우면 탈퇴 뒤 30일 재가입 제한이 꺼진다. 운영 중에는 바꾸지 않는다) |
 | 선택 | `MATERIAL_CONTENT_ENABLED` (기본 꺼짐. 처리방침에 확정한 뒤에만 켠다), `MATERIAL_USER_MAX_TOTAL_SIZE`·`MATERIAL_USER_MAX_COUNT` (사용자 한 명의 학습자료 저장 상한, 기본 200MB·100개, 0이면 없음. 업로드 폴더는 매일 백업에 통째로 묶여 7일치가 남으므로 디스크 20GB를 보고 정한다) |
 
