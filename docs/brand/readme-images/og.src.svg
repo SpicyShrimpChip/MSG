@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t d" style="--ring-gpt:#0f1b33;--ring-claude:#D97757;--bg:#f6f8fb;--card:#ffffff;--desk:#ffffff;--wall:#c9d3e3;--face:#e9edf5;--band:#1a2440;--line:#e3e9f3;--ink:#0f1b33;--muted:#5f6b80;--navy:#23407a;--navy-bg:#e9edf5;--navy-off:#d3dbea;--red:#c0392b;--red-bg:#fdecea;--green:#15803d;--green-bg:#e7f6ec;--logo-a:#1c1b19;--logo-b:#0f4c81">
+<title id="t">MSG · My Study Guide</title>
+<desc id="d">공부는 AI랑 했는데, 뭘 아는지는 몰랐죠. 흩어진 AI 공부 대화로 개념마다 아는 것과 모르는 것을 짚어 드려요. 세 AI가 같은 대화를 서로 모르게 읽고 판정한 그림.</desc>
+<style>.f{font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif}</style>
+<rect width="1200" height="630" style="fill:var(--bg)"/>
+<svg x="80" y="150" width="50" height="50" viewBox="0 0 512 512" aria-hidden="true"><mask id="ogap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><path d="M307.9 331.8A98.7 98.7 0 1 1 456 246.3A197.4 197.4 0 0 1 279.2 442.6A217.1 217.1 0 0 0 307.9 331.8Z" fill="#000" stroke="#000" stroke-width="28.6" stroke-linejoin="round"/></mask><path d="M120.9 304.2A129.9 129.9 0 1 1 315.7 191.8A259.7 259.7 0 0 1 83.2 450.1A285.7 285.7 0 0 0 120.9 304.2Z" mask="url(#ogap)" style="fill:var(--logo-a)"/><path d="M307.9 331.8A98.7 98.7 0 1 1 456 246.3A197.4 197.4 0 0 1 279.2 442.6A217.1 217.1 0 0 0 307.9 331.8Z" style="fill:var(--logo-b)"/></svg>
+<text x="140" y="192" class="f" font-size="48" font-weight="800" letter-spacing="-1" style="fill:var(--logo-a)">MSG</text>
+
+<text x="78" y="300" class="f" font-size="54" font-weight="800" letter-spacing="-1.5" style="fill:var(--ink)">공부는 AI랑 했는데,</text>
+<text x="78" y="370" class="f" font-size="54" font-weight="800" letter-spacing="-1.5" style="fill:var(--ink)">뭘 아는지는 몰랐죠</text>
+<text x="80" y="432" class="f" font-size="23" font-weight="500" style="fill:var(--muted)">흩어진 AI 공부 대화로 개념마다</text>
+<text x="80" y="468" class="f" font-size="23" font-weight="500" style="fill:var(--muted)">아는 것과 모르는 것을 짚어 드려요</text>
+<g transform="translate(590 190)">
+<defs class="ring"><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#9B72CB"/></linearGradient></defs>
+<text x="288" y="-8" text-anchor="middle" class="f" font-size="15" font-weight="600" style="fill:var(--muted)">내가 AI에게 물어본 말</text><path d="M50 0 H526 a20 20 0 0 1 20 20 v4 a20 20 0 0 1 -20 20 H300 l-12 10 l-12 -10 H50 a20 20 0 0 1 -20 -20 v-4 a20 20 0 0 1 20 -20 z" style="fill:var(--navy-bg);stroke:var(--line)"/>
+<text x="288" y="28" text-anchor="middle" class="f" font-size="16" font-weight="600" style="fill:var(--ink)">주말에 몰아서 자면 평일에 못 잔 거 다 채워지는 거지?</text>
+<path d="M288 54 V62 M288 62 C288 76 96 70 96 84 M288 62 V84 M288 62 C288 76 480 70 480 84" fill="none" style="stroke:var(--wall)" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="translate(18 70)">
+  <circle cx="78" cy="48" r="34" style="fill:var(--face)"/>
+  <circle cx="78" cy="48" r="35.5" fill="none" style="stroke:var(--ring-gpt)" stroke-width="3.5"/>
+  <text x="78" y="54" text-anchor="middle" class="f" font-size="16" font-weight="800" style="fill:var(--ink)">GPT</text>
+  <g transform="translate(0 -26)">
+  <rect x="10" y="118" width="136" height="38" rx="19" style="fill:var(--navy-bg)"/>
+  <circle cx="34" cy="137" r="7" fill="none" style="stroke:var(--navy)" stroke-width="2"/><path d="M34 130 a7 7 0 0 1 0 14 z" style="fill:var(--navy)"/>
+  <text x="48" y="143" class="f" font-size="17" font-weight="700" style="fill:var(--navy)">부분 이해</text>
+  </g>
+</g>
+<g transform="translate(210 70)">
+  <circle cx="78" cy="48" r="34" style="fill:var(--face)"/>
+  <circle cx="78" cy="48" r="35.5" fill="none" style="stroke:var(--ring-claude)" stroke-width="3.5"/>
+  <text x="78" y="54" text-anchor="middle" class="f" font-size="16" font-weight="800" style="fill:var(--ink)">Claude</text>
+  <g transform="translate(0 -26)">
+  <rect x="10" y="118" width="136" height="38" rx="19" style="fill:var(--red-bg)"/>
+  <circle cx="34" cy="137" r="7.5" fill="none" style="stroke:var(--red)" stroke-width="2"/><path d="M34 133 v4.6 M34 141 v.4" style="stroke:var(--red)" stroke-width="2" stroke-linecap="round"/>
+  <text x="48" y="143" class="f" font-size="17" font-weight="700" style="fill:var(--red)">이해 부족</text>
+  </g>
+</g>
+<g transform="translate(402 70)">
+  <circle cx="78" cy="48" r="34" style="fill:var(--face)"/>
+  <circle cx="78" cy="48" r="35.5" fill="none" style="stroke:url(#gem)" stroke-width="3.5"/>
+  <text x="78" y="54" text-anchor="middle" class="f" font-size="16" font-weight="800" style="fill:var(--ink)">Gemini</text>
+  <g transform="translate(0 -26)">
+  <rect x="24" y="118" width="108" height="38" rx="19" style="fill:var(--green-bg)"/>
+  <path d="M42 137 l4.5 4.5 l8 -9" fill="none" style="stroke:var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="62" y="143" class="f" font-size="17" font-weight="700" style="fill:var(--green)">이해</text>
+  </g>
+</g>
+<!-- 규칙 코드 결과 -->
+<rect x="0" y="226" width="576" height="56" rx="14" style="fill:var(--card);stroke:var(--navy)" stroke-width="2"/>
+<rect x="22" y="249" width="20" height="9" rx="4.5" style="fill:var(--navy)"/>
+<rect x="46" y="249" width="20" height="9" rx="4.5" style="fill:var(--navy)"/>
+<rect x="70" y="249" width="20" height="9" rx="4.5" style="fill:var(--navy-off)"/>
+<text x="102" y="261" class="f" font-size="20" font-weight="800" style="fill:var(--navy)">보통</text>
+<text x="156" y="260" class="f" font-size="15" font-weight="600" style="fill:var(--muted)">AI 의견이 갈려서, 기준에 따라 퀴즈 결과로만 정했어요</text>
+</g>
+</svg>
