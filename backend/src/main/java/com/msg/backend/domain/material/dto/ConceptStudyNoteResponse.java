@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
 /**
- * 자료 핵심 개념의 학습용 설명 (frontend/src/types/material.ts의 ConceptStudyNote, V11).
+ * 자료 핵심 개념의 학습용 설명 (frontend/src/types/material.ts의 ConceptStudyNote).
  * contextQuote·contextLocation만 서버가 자료 본문에서 확인한 값이고, 나머지 글은 AI가 자료 발췌를 근거로 쓴 것이다.
  */
 public record ConceptStudyNoteResponse(
