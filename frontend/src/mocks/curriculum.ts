@@ -12,12 +12,12 @@ import { mockDelay } from './delay';
 import { mockMaterialsSnapshot } from './materials';
 import { mockStudyOf } from './study';
 
-// 예시 사전 테스트 결과 (정보보호개론 예시 자료의 개념, 개념마다 3점 → 합계 7/12점). 실제 값은 서버가 제출·채점 기록으로 센다
+// 예시 사전 테스트 결과 (한국사 예시 자료의 개념, 개념마다 3점 → 합계 7/12점). 실제 값은 서버가 제출·채점 기록으로 센다
 const SAMPLE_PRE: Record<string, number> = {
-  'public-key': 33,
-  'digital-signature': 100,
-  pki: 67,
-  hash: 33,
+  daedong: 33,
+  gyunyeok: 100,
+  samjeong: 67,
+  yeongjeong: 33,
 };
 
 const NO_TEST: FlowAssessment = {
@@ -78,7 +78,7 @@ function progressOf(concepts: FlowConcept[]): StudyProgress {
 }
 
 // 서버 CurriculumFlowBuilder와 같은 규칙으로 예시 흐름을 만든다. 학습 기록은 체험 모드 기록(mocks/study.ts)을 쓴다.
-// 정보보호개론(예시 과목 1)은 사전 테스트를 본 상태, 다른 과목은 처음 상태다
+// 한국사(예시 과목 1)는 사전 테스트를 본 상태, 다른 과목은 처음 상태다
 function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
   const materials = mockMaterialsSnapshot().filter(
     (material) => material.courseId === courseId,
@@ -259,15 +259,15 @@ export async function mockGetCurriculum(courseId: number): Promise<Curriculum> {
     courseName: course.name,
     learningPurpose: 'undecided',
     recommendedMode: 'self_development',
-    // 정보보호개론 예시만 복습 우선순위가 있다 (사전 테스트 1/3점 + 확인 퀴즈 1/3점, 대화 분석은 세 모델 모두 이해 부족)
+    // 한국사 예시만 복습 우선순위가 있다 (사전 테스트 1/3점 + 확인 퀴즈 1/3점, 대화 분석은 세 모델 모두 이해 부족)
     steps:
       courseId !== 1
         ? []
         : [
             {
               order: 1,
-              conceptId: 'public-key',
-              concept: '공개키 암호',
+              conceptId: 'daedong',
+              concept: '대동법',
               stage: 'review',
               reasons: [
                 '퀴즈에서 채점이 끝난 6문제의 득점은 2/6점(33%)이에요.',

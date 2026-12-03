@@ -6,7 +6,7 @@ import type {
 import { ApiError } from '@/api/request';
 import { mockDelay } from './delay';
 
-// 체험 모드 예시 요약 (자료 1 "공개키 암호 정리 노트", 시험 대비). 직접 쓴 예시이고 실제 AI가 만든 결과가 아니다.
+// 체험 모드 예시 요약 (자료 1 "대동법과 균역법 정리 노트", 시험 대비). 직접 쓴 예시이고 실제 AI가 만든 결과가 아니다.
 // 서버 응답과 같은 모양으로 원문 근거 / AI 보충 / 확인 실패를 섞어 화면 표시를 확인할 수 있게 했다
 const SAMPLE: StudySummary = {
   materialId: 1,
@@ -31,35 +31,34 @@ const SAMPLE: StudySummary = {
   content: {
     overview: {
       name: null,
-      text: '공개키 암호의 키 쌍, 전자서명, 인증서를 차례로 정리한 노트예요.',
+      text: '대동법과 균역법, 삼정의 문란을 차례로 정리한 노트예요.',
       basis: 'material',
-      quote:
-        '공개키 암호는 누구나 아는 공개키와 나만 가진 개인키를 한 쌍으로 쓴다',
+      quote: '조선 후기에는 백성의 세금 부담을 줄이려는 개혁이 이어졌다',
       location: '문단 1',
       check: 'verified',
     },
     concepts: [
       {
-        name: '공개키 암호',
-        text: '공개키와 개인키를 한 쌍으로 쓰고, 받는 사람의 공개키로 잠근다.',
+        name: '대동법',
+        text: '집집마다 바치던 특산물(공납)을 토지 기준으로 쌀·베·돈으로 내게 바꿨다.',
         basis: 'material',
-        quote: '받는 사람의 공개키로 잠그고',
+        quote: '토지 결수에 따라 쌀·베·돈으로 내게 바꿨다',
         location: '문단 1',
         check: 'verified',
       },
       {
-        name: '전자서명',
-        text: '보내는 사람이 개인키로 서명하고 누구나 공개키로 검증한다.',
+        name: '균역법',
+        text: '군역 대신 내던 군포를 2필에서 1필로 줄이고, 모자란 재정은 결작 등으로 채웠다.',
         basis: 'material',
-        quote: '보내는 사람이 개인키로 서명하고',
+        quote: '군포를 1년에 2필에서 1필로 줄이고',
         location: '문단 2',
         check: 'verified',
       },
       {
-        name: '인증서',
-        text: '공개키가 정말 그 사람 것인지 인증 기관이 보증한다.',
+        name: '삼정의 문란',
+        text: '19세기 세도 정치 때 전정·군정·환곡이 흐트러졌다.',
         basis: 'material',
-        quote: '인증 기관이 발급한 인증서로 확인한다',
+        quote: '전정·군정·환곡이 흐트러져',
         location: '문단 3',
         check: 'verified',
       },
@@ -67,7 +66,7 @@ const SAMPLE: StudySummary = {
     principles: [
       {
         name: null,
-        text: '암호화와 서명은 같은 키 쌍을 반대 방향으로 쓴다.',
+        text: '두 개혁 모두 백성의 세금 부담을 줄이려 했지만, 고친 세금은 서로 다르다.',
         basis: 'material',
         // 일부 일치는 AI가 쓴 문장이라 서버가 인용을 돌려주지 않는다(위치만)
         quote: null,
@@ -78,7 +77,7 @@ const SAMPLE: StudySummary = {
     relations: [
       {
         name: null,
-        text: '인증서는 공개키 암호와 전자서명이 믿을 만하게 동작하도록 공개키의 주인을 보증한다.',
+        text: '삼정의 전정·군정·환곡은 각각 토지 세금, 군포, 곡식을 빌려주는 제도를 가리켜 앞의 개혁들과 이어진다.',
         basis: 'supplement',
         quote: null,
         location: null,
@@ -88,7 +87,7 @@ const SAMPLE: StudySummary = {
     examples: [
       {
         name: null,
-        text: '자물쇠(공개키)는 나눠 주고 열쇠(개인키)는 나만 갖는 비유로 기억할 수 있다.',
+        text: '꿀 한 통 대신 쌀 몇 말을 내는 것(대동법), 옷감 두 필을 한 필로 줄인 것(균역법)으로 떠올릴 수 있다.',
         basis: 'supplement',
         quote: null,
         location: null,
@@ -98,15 +97,15 @@ const SAMPLE: StudySummary = {
     confusions: [
       {
         name: null,
-        text: '"내 공개키"가 아니라 "받는 사람의 공개키"로 잠근다.',
+        text: '군포를 줄인 것은 대동법이 아니라 균역법이다.',
         basis: 'material',
-        quote: '받는 사람만 자기 개인키로 연다',
-        location: '문단 1',
+        quote: '균역법은 군역 대신 내던 군포를',
+        location: '문단 2',
         check: 'verified',
       },
       {
         name: null,
-        text: '공개키 암호는 대칭키보다 항상 빠르다.',
+        text: '대동법은 영조 때 처음 시행되었다.',
         basis: 'material',
         quote: null,
         location: null,
@@ -116,8 +115,8 @@ const SAMPLE: StudySummary = {
     keyPoints: [],
     selfCheck: [
       {
-        question: '전자서명에서 서명과 검증에 각각 어떤 키를 쓰나요?',
-        hint: '암호화와 방향이 반대예요.',
+        question: '대동법과 균역법은 각각 어떤 세금을 고친 제도인가요?',
+        hint: '하나는 특산물, 하나는 군대와 관련 있어요.',
       },
     ],
   },
@@ -126,7 +125,7 @@ const SAMPLE: StudySummary = {
     { location: '문단 2', count: 2 },
     { location: '문단 3', count: 1 },
   ],
-  // 노트에 적힌 조교 연락처를 가리고 보낸 예
+  // 노트에 적힌 스터디장 연락처를 가리고 보낸 예
   maskedPersonalInfo: [{ location: '문단 3', kind: '이메일', count: 1 }],
 };
 
