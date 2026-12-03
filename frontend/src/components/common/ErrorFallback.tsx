@@ -2,6 +2,8 @@ import { CircleAlert } from 'lucide-react';
 import type { FallbackProps } from 'react-error-boundary';
 import { ApiError } from '@/api/request';
 import Button from './Button';
+import FeedbackLink from './FeedbackLink';
+import { TEXT_LINK_CLASS } from './textLinkClass';
 
 // 찾는 것이 없을 때(404) "다시 시도" 대신 보여 줄 돌아갈 곳
 export interface NotFoundAction {
@@ -51,6 +53,10 @@ export default function ErrorFallback({
         <Button onClick={resetErrorBoundary} className="mt-2">
           다시 시도
         </Button>
+      )}
+      {/* 사용자 테스트 동안만: 오류를 만난 그 자리에서 알릴 수 있게. 지워진 자료(404)는 오류가 아니라 빼둔다 */}
+      {!notFound && (
+        <FeedbackLink className={TEXT_LINK_CLASS}>이 오류 알리기</FeedbackLink>
       )}
     </div>
   );
