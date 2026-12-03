@@ -92,7 +92,7 @@ public class QuizAnswer {
 	@OrderColumn(name = "sort_order")
 	private List<RubricScore> rubricScores = new ArrayList<>();
 
-	// 채점 결과 하나를 그대로 담는다 (QuizService가 GradedAnswer에서 만든다)
+	// 채점 결과 하나를 그대로 담는다 (QuizService가 GradeOutcome에서 만든다)
 	public static QuizAnswer from(Long submissionId, Long questionId, int choiceIndex, String textAnswer,
 			GradeOutcome outcome) {
 		QuizAnswer answer = new QuizAnswer();

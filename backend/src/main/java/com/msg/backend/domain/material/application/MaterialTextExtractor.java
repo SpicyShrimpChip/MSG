@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
  * <li>TXT·MD: UTF-8 글 그대로 (업로드 때 UTF-8·NUL 검사를 이미 통과했다)</li>
  * <li>PPTX: ZIP 안의 슬라이드 XML(ppt/slides/slideN.xml)에서 글 칸(&lt;a:t&gt;)만 슬라이드 순서대로, "[슬라이드 N]" 표시.
  * 압축을 푼 크기를 세어 상한을 넘으면 멈춘다(압축 폭탄 방지)</li>
- * <li>PDF: Apache PDFBox로 쪽마다 글을 뽑고 "[p. N]" 표시. 쪽 수는 maxPages까지. 암호가 걸린 PDF는 ENCRYPTED,
+ * <li>PDF: Apache PDFBox로 쪽마다 글을 뽑고 "[p. N]" 표시. 쪽 수는 maxPdfPages까지. 암호가 걸린 PDF는 ENCRYPTED,
  * 글이 없는 PDF(스캔본 등, OCR 필요)는 NO_TEXT, 손상된 파일은 FAILED</li>
  * </ul>
  * 결과는 maxChars까지만 돌려주고 저장하지 않는다. 본문은 로그에 남기지 않는다.
