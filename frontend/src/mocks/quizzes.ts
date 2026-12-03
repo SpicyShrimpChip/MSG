@@ -350,9 +350,9 @@ const CONCEPT_MIN_RATE = 0.6;
 
 // 체험 모드 채점 안내 (문제별). 실제 서비스는 맞지 않는 주관식과 서술형을 AI 모델이 판단한다
 export const MOCK_SHORT_ANSWER_MESSAGE =
-  '체험 모드라 AI를 부르지 않고, 인정하는 답과 같은지만 코드로 확인했어요.';
+  '체험 모드에서는 AI가 채점하지 않아요. 인정하는 답과 똑같은지만 확인했어요.';
 export const MOCK_ESSAY_MESSAGE =
-  '체험 모드라 AI를 부르지 않고, 기준마다 미리 정한 핵심 낱말이 답에 있는지로 코드에서 예시 채점했어요.';
+  '체험 모드에서는 AI가 채점하지 않아요. 기준마다 미리 정해 둔 핵심 낱말이 답에 있는지만 보고 점수를 매겼어요.';
 
 // 서술형 예시 채점: 기준의 낱말 묶음을 모두 채우면 충족(만점), 일부면 부분 충족(절반), 없으면 미충족
 function gradeRubric(question: MockQuestion, text: string | null) {
@@ -750,8 +750,8 @@ export function mockCreateQuiz(input: QuizCreateInput): Promise<Quiz> {
       checkConceptId,
       title: (subject, concepts) =>
         checkName
-          ? `${checkName} 확인 퀴즈 (목업)`
-          : `${conceptLabel(subject, concepts)} 예시 퀴즈 (목업)`,
+          ? `${checkName} 확인 퀴즈 (체험 예시)`
+          : `${conceptLabel(subject, concepts)} 퀴즈 (체험 예시)`,
     });
     saveNewQuiz({
       id,
@@ -846,7 +846,7 @@ export function mockCreateAssessment(input: AssessmentCreateInput) {
       types,
       count,
       conceptIds: material.concepts.map((concept) => concept.conceptId),
-      title: () => `${material.title} · ${label} (목업)`,
+      title: () => `${material.title} · ${label} (체험 예시)`,
     });
     saveNewQuiz({
       id,
@@ -1218,7 +1218,7 @@ export function mockGetQuizAiStatus() {
     generation: null,
     grading: [],
     message:
-      '체험 모드에서는 AI를 부르지 않아요. 예시 문제에서 골라 보여 줘요.',
+      '체험 모드에서는 AI를 쓰지 않아요. 미리 만든 예시 문제에서 골라 보여 드려요.',
     materialContentEnabled: false,
   });
 }

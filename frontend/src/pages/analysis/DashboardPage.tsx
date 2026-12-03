@@ -296,7 +296,7 @@ function CourseAnalysis({ course }: { course: Course }) {
       {/* 목업(배포 미리보기 등)에서는 실제 판단처럼 보이지 않게 알린다 */}
       {mockData && (
         <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
-          예시 데이터예요. 실제 AI 모델이 판단한 결과가 아니에요.
+          체험 모드에서는 AI가 판단하지 않아요. 미리 만든 예시 결과예요.
         </p>
       )}
 
@@ -317,8 +317,9 @@ function CourseAnalysis({ course }: { course: Course }) {
                 : undefined
             }
           >
-            모델마다 대화를 따로 읽고 있어요. 다른 화면에 다녀와도 분석은
-            계속되고, 끝나면 이 화면에 결과가 나타나요.
+            {mockData
+              ? '체험 모드에서는 실제로 분석하지 않아요. 잠시 뒤 미리 만든 예시 결과를 보여 드려요.'
+              : '모델마다 대화를 따로 읽고 있어요. 다른 화면에 다녀와도 분석은 계속되고, 끝나면 이 화면에 결과가 나타나요.'}
           </AiWaiting>
         )}
         {!analyzing && lastAttempt?.status === 'failed' && (

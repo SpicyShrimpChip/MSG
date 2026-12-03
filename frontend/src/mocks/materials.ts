@@ -278,7 +278,7 @@ export function mockCreateConceptStudyNote(
   if (concept?.studyNote) return mockDelay(concept);
   return Promise.reject(
     new ApiError(
-      '목업에서는 AI를 부르지 않아 개념 설명을 새로 만들지 않아요.',
+      '체험 모드에서는 AI를 쓰지 않아 개념 설명을 새로 만들지 않아요.',
       403,
     ),
   );
@@ -289,7 +289,7 @@ export function mockExtractMaterialConcepts(id: number): Promise<never> {
   void id;
   return Promise.reject(
     new ApiError(
-      '목업에서는 AI를 부르지 않아 핵심 개념을 새로 뽑지 않아요.',
+      '체험 모드에서는 AI를 쓰지 않아 핵심 개념을 새로 뽑지 않아요.',
       403,
     ),
   );

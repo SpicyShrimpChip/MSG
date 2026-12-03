@@ -296,13 +296,13 @@ function QuizForm({ quizId }: { quizId: number }) {
       {needsAi && (
         <p className="text-caption text-ink-soft">
           주관식·서술형 답은 채점을 위해 외부 AI로 보내요. 이메일·전화번호 같은
-          개인정보는 쓰지 말아 주세요. 객관식은 서버 코드가 채점해요.
+          개인정보는 쓰지 말아 주세요. 객관식은 정답과 바로 비교해 채점해요.
         </p>
       )}
       {hasTextAnswer && mockData && (
         <p className="text-caption text-ink-soft">
-          체험 모드라 답을 밖으로 보내지 않아요. AI 없이 미리 정한 정답과 핵심
-          낱말로 이 브라우저에서 예시 채점해요.
+          체험 모드에서는 답이 밖으로 나가지 않아요. 미리 정해 둔 정답과 핵심
+          낱말로 바로 채점해요.
         </p>
       )}
 

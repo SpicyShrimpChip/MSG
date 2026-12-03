@@ -81,7 +81,7 @@ describe('체험 모드 퀴즈 만들기', () => {
           questionCount: 6,
         }),
       );
-      expect(quiz.title).toContain('(목업)');
+      expect(quiz.title).toContain('(체험 예시)');
       expect(quiz.generatedBy).toBeNull();
       expect(quiz.questions).toHaveLength(6);
       const result = await mockSubmitQuiz(quiz.id, []);
@@ -195,7 +195,7 @@ describe('체험 모드 확인 퀴즈', () => {
         questionCount: 2,
       }),
     );
-    expect(quiz.title).toBe('삼정의 문란 확인 퀴즈 (목업)');
+    expect(quiz.title).toBe('삼정의 문란 확인 퀴즈 (체험 예시)');
     expect(quiz.checkTopic?.topicId).toBe('samjeong');
     expect((await studyOf()).openCheckQuizId).toBe(quiz.id);
 
@@ -270,7 +270,7 @@ describe('체험 모드 사전·사후평가', () => {
     });
     expect(pre.assessmentKind).toBe('pre');
     expect(pre.courseId).toBe(2);
-    expect(pre.title).toBe('현재완료 정리 노트 · 사전평가 (목업)');
+    expect(pre.title).toBe('현재완료 정리 노트 · 사전평가 (체험 예시)');
     await mockSubmitQuiz(pre.id, []);
 
     const post = await mockCreateAssessment({

@@ -151,8 +151,8 @@ function Assessment({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
         ))}
       </ul>
       <p className="text-caption text-ink-muted">
-        채점 결과를 서버 코드가 정한 기준으로 판단했어요. 숙련도 점수가 아니고,
-        문항이 적거나 채점이 끝나지 않으면 단정하지 않아요.
+        채점 결과를 정해진 규칙으로 판단했어요. 숙련도 점수가 아니고, 문항이
+        적거나 채점이 끝나지 않으면 단정하지 않아요.
       </p>
 
       {weak.length > 0 && (
@@ -346,8 +346,8 @@ function QuizResultContent({ quizId }: { quizId: number }) {
       {/* 체험 모드 채점은 실제 AI 판단처럼 보이지 않게 알린다 (대시보드와 같은 판단 근거 투명성) */}
       {mockData && (
         <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
-          체험 모드라 AI를 부르지 않고, 미리 정한 정답과 핵심 낱말로 코드에서만
-          채점한 예시 결과예요.
+          체험 모드에서는 AI가 채점하지 않아요. 미리 정해 둔 정답과 핵심 낱말로
+          자동 채점한 예시 결과예요.
         </p>
       )}
       <Card as="section" aria-label="점수" className="flex flex-col gap-3 p-6">
@@ -421,8 +421,9 @@ function QuizResultContent({ quizId }: { quizId: number }) {
         <AiLegend />
       </div>
       <p className="-mt-2 text-body text-ink-soft">
-        문제와 정답·해설은 AI가 만들어서 틀릴 수 있어요. 이상한 문제는 자료와
-        함께 확인해 주세요.
+        {mockData
+          ? '체험 모드의 문제·정답·해설·모범 답안은 미리 써 둔 예시예요. 실제 서비스에서는 이 자리를 AI가 만들어요.'
+          : '문제와 정답·해설은 AI가 만들어서 틀릴 수 있어요. 이상한 문제는 자료와 함께 확인해 주세요.'}
       </p>
 
       <ol className="flex flex-col gap-4">

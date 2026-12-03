@@ -448,7 +448,7 @@ function QuizCreateForm({ me }: { me: User | null }) {
         </div>
         {types.length > 1 && !tooFew && (
           <p className="text-caption text-ink-muted">
-            고른 유형이 모두 한 문제 이상 들어가도록 서버가 나눠요.
+            고른 유형이 모두 한 문제 이상 들어가도록 나눠요.
           </p>
         )}
 
@@ -497,9 +497,9 @@ function QuizCreateForm({ me }: { me: User | null }) {
           <p className="text-caption text-ink-muted">
             학습 모드마다 평가하려는 능력이 달라 기본 수준이 달라요(시험 대비:
             기억~분석, 자기개발: 이해~평가, 업무 활용: 적용~창조). 문제마다 AI가
-            수준을 지정하고, 서버는 고른 수준 안인지·창조는 서술형인지 같은
-            형식만 확인해요. 실제로 그 수준의 사고를 요구하는지는 코드로
-            판정하지 않아요.
+            수준을 정하고, 고른 수준 안인지·창조는 서술형인지 같은 형식만
+            자동으로 확인해요. 실제로 그 수준의 생각을 요구하는지까지는 판정하지
+            않아요.
           </p>
           {bloomLevels.length === 0 && (
             <p role="alert" className="text-caption text-danger">
@@ -679,8 +679,9 @@ function QuizCreateForm({ me }: { me: User | null }) {
       <ErrorText message={recoveredMessage} />
       {mockData && (
         <p className="text-body text-ink-soft">
-          체험 모드라 AI를 부르지 않고, 고른 과목·개념의 예시 문제에서 골라 보여
-          줘요. 예시 문제가 모자라면 고른 개수보다 적게 나와요.
+          체험 모드에서는 AI가 문제를 만들지 않아요. 고른 과목·개념에 맞춰 미리
+          만든 예시 문제에서 골라 드려요. 예시 문제가 모자라면 고른 개수보다
+          적게 나와요.
         </p>
       )}
 
@@ -692,7 +693,9 @@ function QuizCreateForm({ me }: { me: User | null }) {
         state="connecting"
         expectedSeconds={EXPECTED_SECONDS.quiz}
       >
-        AI가 문제를 만드는 중이에요. 화면을 새로 고쳐도 결과를 다시 찾아 줘요.
+        {mockData
+          ? '예시 문제를 고르는 중이에요.'
+          : 'AI가 문제를 만드는 중이에요. 화면을 새로 고쳐도 결과를 다시 찾아 줘요.'}
       </AiWaitingStatus>
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -734,7 +737,7 @@ function QuizCreatePage() {
     <SubPage
       narrow="reading"
       title="퀴즈 만들기"
-      description="공부하는 목적에 맞춰 AI가 문제를 만들고, 채점은 서버가 기준대로 해요"
+      description="공부하는 목적에 맞춰 AI가 문제를 만들고, 채점은 정해진 기준대로 해요"
     >
       <ConsentRequiredNotice kind="quiz" where="quizCreate" />
       <AsyncBoundary>

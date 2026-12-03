@@ -126,6 +126,7 @@ const SELF_CHECK_ID = 'summary-self-check';
 // 원문 근거 확인: 평소엔 한 줄, 확인이 필요한 항목이 있을 때만 숫자 칩을 보여 준다.
 // 모델·지시문 버전과 "사실성까지 확정한 것은 아님" 설명은 지우지 않고 접어 둔다(판단 근거 투명성)
 function VerificationSummary({ summary }: { summary: StudySummary }) {
+  const mockData = useMockData();
   const verification = summary.verification;
   const selfCheckCount = summary.content?.selfCheck.length ?? 0;
   if (!verification) return null;
@@ -179,11 +180,11 @@ function VerificationSummary({ summary }: { summary: StudySummary }) {
       <Disclosure label="확인 방법 자세히 보기" className="gap-2">
         <div className="flex flex-col gap-1 text-caption text-ink-soft">
           <p>
-            서버가 항목마다 AI가 든 인용문이 자료 원문에 그대로 있는지
-            확인했어요. 인용이 원문에 있다는 것만 확인한 것이고, 요약 글 전체가
-            사실이라는 뜻은 아니에요.
+            {mockData
+              ? '체험 모드의 요약과 확인 결과는 미리 써 둔 예시예요. 실제 서비스에서는 AI가 요약하고, 인용문이 자료 원문에 그대로 있는지 자동으로 확인해요.'
+              : '항목마다 AI가 든 인용문이 자료 원문에 그대로 있는지 자동으로 확인했어요. 인용이 원문에 있다는 것만 확인한 것이고, 요약 글 전체가 사실이라는 뜻은 아니에요.'}
           </p>
-          <p className="text-ink-muted">
+          <p className={cn('text-ink-muted', mockData && 'hidden')}>
             {summary.generatedBy?.provider.toUpperCase()} ·{' '}
             {summary.promptVersion} ·{' '}
             {summary.createdAt ? formatDate(summary.createdAt) : ''}
@@ -438,7 +439,7 @@ function StudySummaryPanel({
           onSubmit={() => mutation.mutate(ready && !summary.stale)}
           mockNote={
             mockData
-              ? '목업에서는 AI를 부르지 않아요. 예시 요약은 미리 써 둔 예시예요.'
+              ? '체험 모드에서는 AI를 쓰지 않아요. 요약은 미리 써 둔 예시예요.'
               : null
           }
         />
