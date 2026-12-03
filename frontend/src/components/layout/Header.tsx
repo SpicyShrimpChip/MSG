@@ -13,6 +13,7 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { logout } from '@/api';
 import {
+  FEEDBACK_URL,
   HEADER_HIDE_TRANSITION,
   HEADER_SHOW_SPRING,
   MOTION_DURATION,
@@ -21,6 +22,7 @@ import { useMe } from '@/hooks';
 import { useAuthStore, useDemoStore } from '@/store';
 import { cn } from '@/utils';
 import Gnb from './Gnb';
+import FeedbackButton from './FeedbackButton';
 import MobileMenu, { MOBILE_MENU_ID } from './MobileMenu';
 import ThemeToggle from './ThemeToggle';
 import { usePhone } from './usePhone';
@@ -224,13 +226,23 @@ function Header() {
         <div className="flex items-center max-lg:mr-auto lg:min-w-max lg:shrink-0">
           <Link to="/" className="flex items-center gap-2.5 text-heading">
             <LogoMark />
-            <span className="text-xl font-semibold whitespace-nowrap">MSG</span>
+            {/* 아주 좁은 폰(360px 미만)에서 테스트 기간 의견 단추가 한 줄에 들어가게 글자는 화면 읽기용으로만 남긴다 */}
+            <span
+              className={cn(
+                'text-xl font-semibold whitespace-nowrap',
+                FEEDBACK_URL && 'max-[359px]:sr-only',
+              )}
+            >
+              MSG
+            </span>
           </Link>
         </div>
 
         <Gnb />
 
-        <div className="flex flex-wrap items-center gap-3 text-sm lg:ml-auto lg:min-w-max lg:shrink-0 lg:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-3 text-sm max-[359px]:gap-2 lg:ml-auto lg:min-w-max lg:shrink-0 lg:flex-nowrap">
+          {/* 사용자 테스트 동안(VITE_FEEDBACK_URL) 좁은 화면 상단바에 두는 의견 단추. 넓은 화면은 오른쪽 아래 떠 있는 단추 */}
+          <FeedbackButton variant="header" />
           {/* 휴대폰 폭은 돋보기 자리(w-10)만 두고, 열면 상단바 한 줄을 덮는다 */}
           <div className="flex w-44 shrink-0 justify-end max-sm:w-10">
             <form
