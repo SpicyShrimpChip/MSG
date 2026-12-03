@@ -1,33 +1,39 @@
 {
-  // 중간 심사(11/6) 전까지는 의존성 PR이 쌓이지 않도록 꺼 둔다. 켤 때는 이 줄을 지운다
-  // (켜기 전에 main 보호에 CI 통과 필수를 먼저 걸 것: @types 업데이트가 자동 머지된다)
-  "enabled": false,
+  // 자동 머지는 GitHub 자동 머지(platformAutomerge)로 하므로 main 보호의 필수 검사(프론트·백엔드 CI)가 통과해야 머지된다.
+  // 머지돼도 main까지다. 운영은 사람이 production으로 내보낼 때만 바뀐다(docs/deploy.md)
+  extends: [
+    "config:best-practices", // 글로벌 표준 의존성 관리(Dependency Management) 프리셋 확장
+    ":automergeStableNonMajor", // 1.0 이상 패키지의 마이너·패치만 CI 통과 시 자동 머지(0.x는 마이너도 깨질 수 있어 사람이 본다)
+  ],
 
-  "extends": ["config:best-practices"], // 글로벌 표준 의존성 관리(Dependency Management) 프리셋 확장
-
-  "timezone": "Asia/Seoul", // 봇의 기준 시간대를 한국으로 설정
-  "schedule": ["before 9am on monday"], // 매주 월요일 9시 전에만 묶어서 배달
-  "labels": ["dependencies"], // 봇 생성 PR의 자동 생성 라벨
-  "lockFileMaintenance": { "automerge": true }, // 주간 lockfile 갱신(best-practices 포함)도 CI 통과 시 봇 자동 머지
+  timezone: "Asia/Seoul", // 봇의 기준 시간대를 한국으로 설정
+  schedule: ["before 9am on monday"], // 매주 월요일 9시 전에만 묶어서 배달
+  labels: ["dependencies"], // 봇 생성 PR의 자동 생성 라벨
+  prConcurrentLimit: 5, // 한 번에 열어 두는 PR 수 (처음 켤 때 밀린 업데이트가 한꺼번에 오지 않게)
+  major: { dependencyDashboardApproval: true }, // 메이저는 Dependency Dashboard 이슈에서 체크해야 PR을 만든다
+  // 보안 업데이트 PR도 Renovate가 만든다(일정·대기 기간 없이 바로). GitHub의 "Dependabot security updates"는 꺼서
+  // PR이 겹치지 않게 하고 "Dependabot alerts"(알림)만 켜 둔다. Dependabot이 GITHUB_TOKEN으로 자동 머지하면
+  // main push CI가 돌지 않아 백엔드 이미지(sha-*)가 안 생기고 서버 배포가 멈춘다(backend/CLAUDE.md "CI와 main 보호")
+  vulnerabilityAlerts: { labels: ["security"] },
+  // 주간 lockfile 갱신은 하위 패키지가 통째로 바뀌어 마이너 기준이 안 맞으므로 PR만 받고 사람이 머지한다
+  lockFileMaintenance: { automerge: false },
   // TODO(임시): npm 12와 충돌해서 넣은 우회 설정. npm 12부터 allow-remote 기본값이 none이라
   // 공식 registry tarball(@tailwindcss/oxide-wasm32-wasi)까지 막혀(EALLOWREMOTE) Renovate의 lockfile 갱신이 실패한다.
   // npm 쪽에서 고쳐지면 이 줄을 지운다. 확인: 최신 npm으로 @tailwindcss/vite를 올려 lockfile이 갱신되는지
   // (react-vite-boilerplate #22, 12.0.0~12.2.1에서 재현)
-  "constraints": { "npm": "<12" },
+  constraints: { npm: "<12" },
 
-  "packageRules": [
+  packageRules: [
     {
-      // 타입 정의 패키지(@types/*)
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchPackageNames": ["@types/**"],
-      "groupName": "definitelyTyped (types)",
-      // 타입 정의 업데이트는 서비스 로직에 영향이 없으므로 CI 통과 시 자동 머지
-      "automerge": true
+      // 타입 정의 패키지(@types/*)는 PR 1개로 묶는다 (자동 머지는 위 프리셋 기준)
+      matchUpdateTypes: ["minor", "patch"],
+      matchPackageNames: ["@types/**"],
+      groupName: "definitelyTyped (types)",
     },
     {
       // 프론트엔드 핵심 인프라: React, ESLint, Prettier, Tailwind 관련 작은 업데이트는 PR 1개로 묶음
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchPackageNames": [
+      matchUpdateTypes: ["minor", "patch"],
+      matchPackageNames: [
         "react",
         "react-dom",
         "eslint",
@@ -37,9 +43,9 @@
         "prettier",
         "prettier-plugin-*",
         "tailwindcss",
-        "@tailwindcss/**"
+        "@tailwindcss/**",
       ],
-      "groupName": "core & linting packages"
-    }
-  ]
+      groupName: "core & linting packages",
+    },
+  ],
 }
