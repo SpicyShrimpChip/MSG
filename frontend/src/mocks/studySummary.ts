@@ -172,6 +172,9 @@ export function mockGenerateStudySummary(
     return mockDelay({ ...SAMPLE, reused: true });
   }
   return Promise.reject(
-    new ApiError('목업에서는 AI를 부르지 않아 요약을 새로 만들지 않아요.', 403),
+    new ApiError(
+      '체험 모드에서는 AI를 쓰지 않아 요약을 새로 만들지 않아요.',
+      403,
+    ),
   );
 }

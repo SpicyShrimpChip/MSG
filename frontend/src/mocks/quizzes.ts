@@ -1,23 +1,37 @@
 import type {
   AssessmentComparison,
+  AssessmentConceptDelta,
   AssessmentCreateInput,
+  AssessmentSnapshot,
   BloomLevel,
+  ConceptDeltaStatus,
   QuestionSource,
+  QuestionType,
   Quiz,
   QuizAnswer,
+  QuizConceptStat,
   QuizCreateInput,
   QuizResult,
   QuizResultItem,
   QuizSummary,
+  RubricLevel,
 } from '@/types';
 import { ApiError } from '@/api/request';
 import { mockDelay } from './delay';
 import { persisted } from './storage';
 import { mockMaterialsSnapshot } from './materials';
+import { markMockOpenCheckQuiz, recordMockCheckAttempt } from './study';
+import {
+  BANK_CONCEPT_NAMES,
+  QUIZ_BANK,
+  type BankConcept,
+  type BankQuestion,
+} from './quizBank';
 
 // 목업 전용. 실제 서비스에서는 서버가 AI로 퀴즈를 만들고, 채점도 서버 코드가 한다 (프론트는 채점하지 않음).
-// 문제는 샘플 자료(mocks/materials.ts)를 바탕으로 직접 쓴 예시이고 시험 문제 원문이 아니다.
-// 목업은 AI를 부르지 않는다: 만들기는 예시 문제를 돌려주고(generatedBy: null), 서술형·일치하지 않는 주관식은 "채점 대기"로 둔다
+// 문제는 직접 쓴 예시(mocks/quizBank.ts)이고 시험 문제 원문이 아니다.
+// 목업은 AI를 부르지 않는다: 만들기는 예시 문제 은행에서 고르고(generatedBy: null),
+// 주관식은 인정하는 답 목록으로, 서술형은 기준마다 미리 정한 핵심 낱말로 코드에서만 예시 채점한다
 interface MockQuestion {
   id: number;
   type?: 'multiple_choice' | 'short_answer' | 'essay';
@@ -25,10 +39,12 @@ interface MockQuestion {
   choices: string[];
   answerIndex: number;
   acceptedAnswers?: string[];
-  rubric?: { criterion: string; points: number }[];
+  // groups: 서술형 예시 채점에 쓰는 핵심 낱말 묶음 (mocks/quizBank.ts의 BankRubric)
+  rubric?: { criterion: string; points: number; groups?: string[][] }[];
   conceptIds: string[];
-  // AI가 쓴 해설이라고 가정한 글
+  // AI가 쓴 해설·모범 답안이라고 가정한 글
   aiExplanation: string;
+  modelAnswer?: string;
   // 인지 수준·출제 목표·자료 근거 (예시. 실제 서버는 근거를 원문과 대조해 정한다)
   bloomLevel?: BloomLevel;
   objective?: string;
@@ -53,6 +69,10 @@ interface MockQuiz extends Omit<
   | 'checkTopic'
 > {
   mode?: Quiz['mode'];
+  difficulty?: Quiz['difficulty'];
+  mockExam?: boolean;
+  assessmentKind?: Quiz['assessmentKind'];
+  preAssessmentId?: number | null;
   checkTopic?: Quiz['checkTopic'];
   // 자료 본문으로 만든 예시 퀴즈의 자료 위치 (없으면 자료를 읽지 않은 퀴즈)
   materialScope?: string;
@@ -60,14 +80,8 @@ interface MockQuiz extends Omit<
   questions: MockQuestion[];
 }
 
-// 개념 id·이름은 자료 목업(mocks/materials.ts)과 같게 맞춘다
-const CONCEPT_NAMES: Record<string, string> = {
-  daedong: '대동법',
-  gyunyeok: '균역법',
-  samjeong: '삼정의 문란',
-  yeongjeong: '영정법',
-  'present-perfect': '현재완료',
-};
+// 개념 id·이름은 자료 목업(mocks/materials.ts)·문제 은행(mocks/quizBank.ts)과 같다
+const CONCEPT_NAMES = BANK_CONCEPT_NAMES;
 
 const QUIZZES: MockQuiz[] = [
   {
@@ -253,7 +267,17 @@ export function mockGetQuizzes(): Promise<QuizSummary[]> {
   const results = getResults();
   return mockDelay(
     allQuizzes().map(
-      ({ id, title, courseId, materialId, questions, mode }) => ({
+      ({
+        id,
+        title,
+        courseId,
+        materialId,
+        questions,
+        mode,
+        difficulty,
+        mockExam,
+        assessmentKind,
+      }) => ({
         id,
         title,
         courseId,
@@ -261,14 +285,14 @@ export function mockGetQuizzes(): Promise<QuizSummary[]> {
         questionCount: questions.length,
         lastCorrectCount: results[id]?.correctCount ?? null,
         mode: mode ?? null,
-        difficulty: null,
+        difficulty: difficulty ?? null,
         aiGenerated: false,
         lastScore: results[id]?.score ?? null,
         lastMaxScore: results[id]?.maxScore ?? null,
         lastPendingCount: results[id]?.pendingCount ?? null,
         lastReviewCount: results[id]?.reviewCount ?? null,
-        mockExam: false,
-        assessmentKind: null,
+        mockExam: mockExam ?? false,
+        assessmentKind: assessmentKind ?? null,
       }),
     ),
   );
@@ -281,7 +305,7 @@ export function mockGetQuiz(id: number): Promise<Quiz> {
     return mockDelay({
       ...quiz,
       mode: quiz.mode ?? null,
-      difficulty: null,
+      difficulty: quiz.difficulty ?? null,
       jobField: null,
       jobFieldOther: null,
       examScope: null,
@@ -289,9 +313,9 @@ export function mockGetQuiz(id: number): Promise<Quiz> {
       materialContentUsed: Boolean(quiz.materialScope),
       materialScope: quiz.materialScope ?? null,
       bloomTargets: quiz.bloomTargets ?? [],
-      mockExam: false,
-      assessmentKind: null,
-      preAssessmentId: null,
+      mockExam: quiz.mockExam ?? false,
+      assessmentKind: quiz.assessmentKind ?? null,
+      preAssessmentId: quiz.preAssessmentId ?? null,
       materialContentNote: null,
       topicSource: null,
       checkTopic: quiz.checkTopic ?? null,
@@ -319,75 +343,211 @@ const normalize = (text: string) =>
     .toLowerCase()
     .replace(/[\s\-_.,;:!?'"`()[\]{}·/]/g, '');
 
-// 서버가 할 채점을 흉내 낸다 (AI 채점은 하지 않고 대기로 둔다)
+// 서버 설정 기본값과 같은 결과 판단 기준 (application.yaml app.quiz.assessment)
+const MIN_GRADED_QUESTIONS = 3;
+const READY_RATE = 0.8;
+const CONCEPT_MIN_RATE = 0.6;
+
+// 체험 모드 채점 안내 (문제별). 실제 서비스는 맞지 않는 주관식과 서술형을 AI 모델이 판단한다
+export const MOCK_SHORT_ANSWER_MESSAGE =
+  '체험 모드에서는 AI가 채점하지 않아요. 인정하는 답과 똑같은지만 확인했어요.';
+export const MOCK_ESSAY_MESSAGE =
+  '체험 모드에서는 AI가 채점하지 않아요. 기준마다 미리 정해 둔 핵심 낱말이 답에 있는지만 보고 점수를 매겼어요.';
+
+// 서술형 예시 채점: 기준의 낱말 묶음을 모두 채우면 충족(만점), 일부면 부분 충족(절반), 없으면 미충족
+function gradeRubric(question: MockQuestion, text: string | null) {
+  const answer = text ? normalize(text) : '';
+  return (question.rubric ?? []).map((item) => {
+    const groups = item.groups ?? [];
+    const hit = answer
+      ? groups.filter((group) =>
+          group.some((word) => answer.includes(normalize(word))),
+        ).length
+      : 0;
+    const level: RubricLevel =
+      groups.length > 0 && hit === groups.length
+        ? 'met'
+        : hit > 0
+          ? 'partial'
+          : 'not_met';
+    const earned =
+      level === 'met'
+        ? item.points
+        : level === 'partial'
+          ? Math.floor(item.points / 2)
+          : 0;
+    return {
+      criterion: item.criterion,
+      points: item.points,
+      earned,
+      level,
+      agreeCount: 0,
+      judgedCount: 0,
+      aiReason: null,
+    };
+  });
+}
+
+function gradeQuestion(
+  question: MockQuestion,
+  answer: QuizAnswer | undefined,
+): QuizResultItem {
+  const type = typeOf(question);
+  const maxScore = maxScoreOf(question);
+  const text = answer?.text?.trim() || null;
+  const rubric = type === 'essay' ? gradeRubric(question, text) : [];
+  let score: number;
+  let message: string | null = null;
+  if (type === 'multiple_choice') {
+    score = (answer?.choiceIndex ?? -1) === question.answerIndex ? maxScore : 0;
+  } else if (type === 'short_answer') {
+    const matched =
+      text !== null &&
+      (question.acceptedAnswers ?? []).some(
+        (item) => normalize(item) === normalize(text),
+      );
+    score = matched ? maxScore : 0;
+    if (text && !matched) message = MOCK_SHORT_ANSWER_MESSAGE;
+  } else {
+    score = rubric.reduce((sum, row) => sum + row.earned, 0);
+    if (text) message = MOCK_ESSAY_MESSAGE;
+  }
+  return {
+    questionId: question.id,
+    type,
+    choiceIndex: type === 'multiple_choice' ? (answer?.choiceIndex ?? -1) : -1,
+    textAnswer: text,
+    correct: maxScore > 0 && score === maxScore,
+    correctChoiceIndex:
+      type === 'multiple_choice' ? question.answerIndex : null,
+    concepts: question.conceptIds.map((conceptId) => ({
+      conceptId,
+      name: CONCEPT_NAMES[conceptId] ?? conceptId,
+    })),
+    aiExplanation: question.aiExplanation || null,
+    score,
+    maxScore,
+    // 체험 모드는 AI를 기다리지 않으므로 늘 채점이 끝난 상태다
+    gradingStatus: 'graded',
+    gradingMethod: type === 'multiple_choice' ? 'code' : 'match',
+    gradingMessage: message,
+    aiCalledCount: 0,
+    aiJudgedCount: 0,
+    acceptedAnswers: question.acceptedAnswers ?? [],
+    aiModelAnswer: type === 'essay' ? (question.modelAnswer ?? null) : null,
+    rubric,
+    aiFeedback: null,
+    bloomLevel: question.bloomLevel ?? null,
+    aiObjective: question.objective ?? null,
+    source: question.source ?? null,
+  };
+}
+
+const rateOf = (score: number, maxScore: number) =>
+  maxScore > 0 ? Math.round((score * 100) / maxScore) : null;
+
+// 서버 QuizAssessor.byConcept와 같은 집계 (문제 하나가 개념 여럿에 걸리면 개념마다 센다)
+function byConceptOf(results: QuizResultItem[]): QuizConceptStat[] {
+  const stats = new Map<string, QuizConceptStat>();
+  for (const item of results) {
+    for (const concept of item.concepts) {
+      const stat = stats.get(concept.conceptId) ?? {
+        conceptId: concept.conceptId,
+        name: concept.name,
+        questionCount: 0,
+        gradedCount: 0,
+        correctCount: 0,
+        score: 0,
+        maxScore: 0,
+        pendingCount: 0,
+        reviewCount: 0,
+        weak: false,
+      };
+      stat.questionCount += 1;
+      stat.gradedCount += 1;
+      stat.correctCount += item.correct ? 1 : 0;
+      stat.score += item.score;
+      stat.maxScore += item.maxScore;
+      stats.set(concept.conceptId, stat);
+    }
+  }
+  return [...stats.values()].map((stat) => ({
+    ...stat,
+    weak: stat.maxScore > 0 && stat.score / stat.maxScore < CONCEPT_MIN_RATE,
+  }));
+}
+
+function byTypeOf(results: QuizResultItem[]) {
+  const types: QuestionType[] = ['multiple_choice', 'short_answer', 'essay'];
+  return types
+    .map((type) => {
+      const items = results.filter((item) => item.type === type);
+      return {
+        type,
+        questionCount: items.length,
+        gradedCount: items.length,
+        score: items.reduce((sum, item) => sum + item.score, 0),
+        maxScore: items.reduce((sum, item) => sum + item.maxScore, 0),
+      };
+    })
+    .filter((stat) => stat.questionCount > 0);
+}
+
+// 서버 QuizAssessor.assess와 같은 규칙의 결과 판단과 근거 문장
+function assess(results: QuizResultItem[]): QuizResult['assessment'] {
+  const byConcept = byConceptOf(results);
+  const graded = results.length;
+  const score = results.reduce((sum, item) => sum + item.score, 0);
+  const maxScore = results.reduce((sum, item) => sum + item.maxScore, 0);
+  const weak = byConcept.filter((stat) => stat.weak).map((stat) => stat.name);
+  const reasons: string[] = [];
+  const needsCheck = graded < MIN_GRADED_QUESTIONS;
+  if (needsCheck) {
+    reasons.push(
+      `채점이 끝난 문제가 ${graded}개라 판단하기에 적어요 (${MIN_GRADED_QUESTIONS}개 이상 필요).`,
+    );
+  }
+  if (maxScore > 0) {
+    reasons.push(
+      `채점이 끝난 문제의 득점은 ${score}/${maxScore}점(${rateOf(score, maxScore)}%)이에요.`,
+    );
+  }
+  if (weak.length > 0) {
+    reasons.push(
+      `득점률이 ${CONCEPT_MIN_RATE * 100}%보다 낮은 개념: ${weak.join(', ')}`,
+    );
+  }
+  const rate = maxScore === 0 ? 0 : score / maxScore;
+  return {
+    status: needsCheck
+      ? 'needs_check'
+      : rate >= READY_RATE && weak.length === 0
+        ? 'ready'
+        : 'not_ready',
+    reasons,
+    byType: byTypeOf(results),
+    byConcept,
+  };
+}
+
+// 서버가 할 채점을 코드로 흉내 낸다 (AI는 부르지 않는다). 확인 퀴즈면 결과를 개념 학습 기록에 더한다
 export function mockSubmitQuiz(
   id: number,
   answers: QuizAnswer[],
 ): Promise<QuizResult> {
   try {
     const quiz = findQuiz(id);
-    const results: QuizResultItem[] = quiz.questions.map((question) => {
-      const answer = answers.find((item) => item.questionId === question.id);
-      const type = typeOf(question);
-      const maxScore = maxScoreOf(question);
-      const text = answer?.text?.trim() || null;
-      let correct = false;
-      let pending = false;
-      if (type === 'multiple_choice') {
-        correct = (answer?.choiceIndex ?? -1) === question.answerIndex;
-      } else if (text && type === 'short_answer') {
-        correct = (question.acceptedAnswers ?? []).some(
-          (item) => normalize(item) === normalize(text),
-        );
-        pending = !correct;
-      } else if (text) {
-        pending = true;
-      }
-      return {
-        questionId: question.id,
-        type,
-        choiceIndex:
-          type === 'multiple_choice' ? (answer?.choiceIndex ?? -1) : -1,
-        textAnswer: text,
-        correct,
-        correctChoiceIndex:
-          type === 'multiple_choice' ? question.answerIndex : null,
-        concepts: question.conceptIds.map((conceptId) => ({
-          conceptId,
-          name: CONCEPT_NAMES[conceptId] ?? conceptId,
-        })),
-        aiExplanation: question.aiExplanation,
-        score: correct ? maxScore : 0,
-        maxScore,
-        gradingStatus: pending ? 'pending' : 'graded',
-        gradingMethod:
-          type === 'multiple_choice' ? 'code' : pending ? 'ai' : 'match',
-        gradingMessage: pending ? '목업에서는 AI 채점을 하지 않아요.' : null,
-        aiCalledCount: 0,
-        aiJudgedCount: 0,
-        acceptedAnswers: question.acceptedAnswers ?? [],
-        aiModelAnswer: null,
-        rubric: (question.rubric ?? []).map((item) => ({
-          ...item,
-          earned: null,
-          level: null,
-          agreeCount: 0,
-          judgedCount: 0,
-          aiReason: null,
-        })),
-        aiFeedback: null,
-        bloomLevel: question.bloomLevel ?? null,
-        aiObjective: question.objective ?? null,
-        source: question.source ?? null,
-      };
-    });
+    const results = quiz.questions.map((question) =>
+      gradeQuestion(
+        question,
+        answers.find((item) => item.questionId === question.id),
+      ),
+    );
     const sources = quiz.questions.flatMap((question) =>
       question.source ? [question.source.check] : [],
     );
-    const graded = results.filter((item) => item.gradingStatus === 'graded');
-    const pendingCount = results.length - graded.length;
-    const score = graded.reduce((sum, item) => sum + item.score, 0);
-    const maxScore = graded.reduce((sum, item) => sum + item.maxScore, 0);
+    const score = results.reduce((sum, item) => sum + item.score, 0);
+    const maxScore = results.reduce((sum, item) => sum + item.maxScore, 0);
     const result: QuizResult = {
       submissionId: Date.now(),
       submittedAt: new Date().toISOString(),
@@ -395,21 +555,11 @@ export function mockSubmitQuiz(
       totalCount: results.length,
       score,
       maxScore,
-      pendingCount,
+      pendingCount: 0,
       reviewCount: 0,
       mode: quiz.mode ?? null,
       results,
-      assessment: {
-        status:
-          pendingCount > 0 || graded.length < 3
-            ? 'needs_check'
-            : maxScore > 0 && score / maxScore >= 0.8
-              ? 'ready'
-              : 'not_ready',
-        reasons: ['목업 결과예요. 실제 판단은 서버가 해요.'],
-        byType: [],
-        byConcept: [],
-      },
+      assessment: assess(results),
       suggestions: [],
       learningDesign: {
         bloomTargets: quiz.bloomTargets ?? [],
@@ -427,6 +577,19 @@ export function mockSubmitQuiz(
       },
     };
     setResult(id, result);
+    if (quiz.checkTopic) {
+      recordMockCheckAttempt(
+        quiz.checkTopic.materialId,
+        quiz.checkTopic.topicId,
+        {
+          quizId: id,
+          gradedCount: results.length,
+          score,
+          maxScore,
+          waitingCount: 0,
+        },
+      );
+    }
     return mockDelay(result, 600);
   } catch (error) {
     return Promise.reject(error);
@@ -446,74 +609,176 @@ export function mockGetLatestQuizResult(
   return mockDelay(getResults()[id] ?? null);
 }
 
-// 목업은 AI를 부르지 않는다. 고른 유형으로 예시 문제를 돌려주고 AI가 만든 것처럼 표시하지 않는다
-export function mockCreateQuiz(input: QuizCreateInput): Promise<Quiz> {
-  const id = nextCreatedQuizId(allQuizzes());
-  const samples: Record<string, MockQuestion> = {
-    multiple_choice: {
-      id: id * 10 + 1,
-      text: '집집마다 바치던 특산물을 토지 기준으로 쌀·베·돈으로 내게 한 제도는 무엇일까요?',
-      choices: ['영정법', '균역법', '대동법', '호패법'],
-      answerIndex: 2,
-      conceptIds: ['daedong'],
-      aiExplanation:
-        '특산물(공납)을 토지 기준으로 쌀·베·돈으로 내게 바꾼 제도가 대동법이에요.',
-      bloomLevel: 'apply',
-    },
-    short_answer: {
-      id: id * 10 + 2,
-      type: 'short_answer',
-      text: '군포를 1년에 2필에서 1필로 줄인 제도는?',
-      choices: [],
-      answerIndex: -1,
-      acceptedAnswers: ['균역법'],
-      conceptIds: ['gyunyeok'],
-      aiExplanation: '영조 때 시행된 균역법이 군포를 반으로 줄였어요.',
-      bloomLevel: 'remember',
-    },
-    essay: {
-      id: id * 10 + 3,
-      type: 'essay',
-      text: '대동법과 균역법이 각각 어떤 세금을 어떻게 고쳤는지 비교해 설명해 보세요.',
-      choices: [],
-      answerIndex: -1,
-      rubric: [
-        { criterion: '대동법이 고친 세금(공납) 설명', points: 3 },
-        { criterion: '균역법이 고친 세금(군포)과 비교', points: 3 },
-      ],
-      conceptIds: ['gyunyeok', 'daedong'],
-      aiExplanation: '',
-      bloomLevel: 'understand',
-    },
+export const NO_EXAMPLE_QUIZ_MESSAGE =
+  "체험에서는 '한국사'와 '영어 문법' 과목만 예시 문제가 있어요. 실제 서비스에서는 이 과목의 개념으로 AI가 문제를 만들어요.";
+
+// 고른 개념에서 유형을 번갈아 가며 count개를 고른다. 같은 유형 안에서는 개념을 돌아가며 고르고,
+// offset(퀴즈 id)만큼 시작점을 옮겨 연달아 만든 퀴즈가 같은 문제로 시작하지 않게 한다.
+// 은행이 모자라면 있는 만큼만 고른다
+export function pickBankQuestions(
+  concepts: BankConcept[],
+  types: QuestionType[],
+  count: number,
+  offset: number,
+): { concept: BankConcept; question: BankQuestion }[] {
+  const queues = types.map((type) => {
+    const byConcept = concepts.map((concept) =>
+      concept.questions.filter((question) => question.type === type),
+    );
+    const depth = Math.max(0, ...byConcept.map((list) => list.length));
+    const pool: { concept: BankConcept; question: BankQuestion }[] = [];
+    for (let i = 0; i < depth; i++) {
+      concepts.forEach((concept, index) => {
+        const question = byConcept[index][i];
+        if (question) pool.push({ concept, question });
+      });
+    }
+    const start = pool.length > 0 ? offset % pool.length : 0;
+    return [...pool.slice(start), ...pool.slice(0, start)];
+  });
+  const picked: { concept: BankConcept; question: BankQuestion }[] = [];
+  while (picked.length < count && queues.some((queue) => queue.length > 0)) {
+    for (const queue of queues) {
+      const next = queue.shift();
+      if (next && picked.length < count) picked.push(next);
+    }
+  }
+  return picked;
+}
+
+function toMockQuestion(
+  quizId: number,
+  index: number,
+  concept: BankConcept,
+  question: BankQuestion,
+): MockQuestion {
+  return {
+    id: quizId * 100 + index + 1,
+    type: question.type,
+    text: question.text,
+    choices: question.choices ?? [],
+    answerIndex: question.answerIndex ?? -1,
+    acceptedAnswers: question.acceptedAnswers,
+    rubric: question.rubric,
+    modelAnswer: question.modelAnswer,
+    conceptIds: [concept.conceptId],
+    aiExplanation: question.explanation,
+    bloomLevel: question.bloomLevel,
   };
-  // 개념 확인 퀴즈면 그 개념으로 표시만 한다 (목업 문제는 예시 그대로, AI가 만든 것처럼 보이지 않게 제목에 목업을 붙인다)
-  const checkName = input.checkConceptId
-    ? (mockMaterialsSnapshot()
-        .find((material) => material.id === input.materialId)
-        ?.concepts.find((concept) => concept.conceptId === input.checkConceptId)
-        ?.name ?? input.checkConceptId)
-    : null;
-  saveCreated([
-    {
-      id,
-      title: checkName ? `${checkName} 확인 퀴즈 (목업)` : '예시 퀴즈 (목업)',
+}
+
+interface BankQuizSpec {
+  courseId: number;
+  types: QuestionType[];
+  count: number;
+  // 개념 id나 이름 중 하나로 고른다. 맞는 개념이 없으면 과목의 모든 개념
+  conceptIds?: string[];
+  conceptNames?: string[];
+  // 확인 퀴즈: 이 개념만 (은행에 없으면 오류)
+  checkConceptId?: string;
+  title: (subject: string, concepts: BankConcept[]) => string;
+}
+
+// 예시 문제 은행에서 퀴즈 문제를 고른다
+function questionsFromBank(quizId: number, spec: BankQuizSpec) {
+  const bank = QUIZ_BANK[spec.courseId];
+  if (!bank) throw new ApiError(NO_EXAMPLE_QUIZ_MESSAGE, 400);
+  let concepts: BankConcept[];
+  if (spec.checkConceptId) {
+    concepts = bank.concepts.filter(
+      (concept) => concept.conceptId === spec.checkConceptId,
+    );
+    if (concepts.length === 0) {
+      throw new ApiError('체험 모드에는 이 개념의 예시 문제가 없어요.', 400);
+    }
+  } else {
+    const chosen = bank.concepts.filter(
+      (concept) =>
+        spec.conceptIds?.includes(concept.conceptId) ||
+        spec.conceptNames?.includes(concept.name),
+    );
+    concepts = chosen.length > 0 ? chosen : bank.concepts;
+  }
+  const types: QuestionType[] =
+    spec.types.length > 0 ? spec.types : ['multiple_choice'];
+  const questions = pickBankQuestions(concepts, types, spec.count, quizId).map(
+    ({ concept, question }, index) =>
+      toMockQuestion(quizId, index, concept, question),
+  );
+  const allChosen = concepts.length === bank.concepts.length;
+  return {
+    questions,
+    title: spec.title(bank.subject, allChosen ? [] : concepts),
+  };
+}
+
+// 고른 개념이 있으면 "대동법·균역법 외 1개", 없으면 과목 이름
+function conceptLabel(subject: string, concepts: BankConcept[]) {
+  if (concepts.length === 0) return subject;
+  const names = concepts.map((concept) => concept.name);
+  return names.length > 2
+    ? `${names.slice(0, 2).join('·')} 외 ${names.length - 2}개`
+    : names.join('·');
+}
+
+function saveNewQuiz(quiz: MockQuiz) {
+  saveCreated([quiz, ...loadCreated()]);
+}
+
+// 목업은 AI를 부르지 않는다. 과목·개념·유형·개수에 맞춰 예시 문제 은행에서 고르고,
+// AI가 만든 것처럼 보이지 않게 제목에 "(목업)"을 붙인다
+export function mockCreateQuiz(input: QuizCreateInput): Promise<Quiz> {
+  try {
+    const id = nextCreatedQuizId(allQuizzes());
+    const checkConceptId =
+      input.checkConceptId && input.materialId
+        ? input.checkConceptId
+        : undefined;
+    const checkName = checkConceptId
+      ? (mockMaterialsSnapshot()
+          .find((material) => material.id === input.materialId)
+          ?.concepts.find((concept) => concept.conceptId === checkConceptId)
+          ?.name ??
+        CONCEPT_NAMES[checkConceptId] ??
+        checkConceptId)
+      : null;
+    const { questions, title } = questionsFromBank(id, {
       courseId: input.courseId,
-      materialId: input.checkConceptId ? (input.materialId ?? null) : null,
+      types: input.questionTypes,
+      count: input.questionCount,
+      conceptNames: input.concepts,
+      checkConceptId,
+      title: (subject, concepts) =>
+        checkName
+          ? `${checkName} 확인 퀴즈 (체험 예시)`
+          : `${conceptLabel(subject, concepts)} 퀴즈 (체험 예시)`,
+    });
+    saveNewQuiz({
+      id,
+      title,
+      courseId: input.courseId,
+      materialId: input.materialId ?? null,
       mode: input.mode,
+      difficulty: input.difficulty,
+      mockExam: input.mockExam ?? false,
       bloomTargets: input.bloomLevels,
       checkTopic:
-        input.checkConceptId && input.materialId
+        checkConceptId && input.materialId
           ? {
               materialId: input.materialId,
-              topicId: input.checkConceptId,
-              name: checkName ?? input.checkConceptId,
+              topicId: checkConceptId,
+              name: checkName ?? checkConceptId,
             }
           : null,
-      questions: input.questionTypes.map((type) => samples[type]),
-    },
-    ...loadCreated(),
-  ]);
-  return mockGetQuiz(id);
+      questions,
+    });
+    if (checkConceptId && input.materialId) {
+      markMockOpenCheckQuiz(input.materialId, checkConceptId, id);
+    }
+    return mockGetQuiz(id);
+  } catch (error) {
+    return Promise.reject(error);
+  }
 }
 
 // 목업은 AI를 부르지 않으므로 만들기 요청은 바로 끝난 것으로 본다
@@ -524,19 +789,285 @@ export function mockGetGenerationStatus(requestKey: string) {
   );
 }
 
-// 목업은 AI를 부르지 않는다. 사전·사후평가는 예시 퀴즈를 돌려주고 AI가 만든 것처럼 표시하지 않는다
+// 서버 AssessmentService와 같은 기본값과 문구
+const ASSESSMENT_DEFAULT_TYPES: QuestionType[] = [
+  'multiple_choice',
+  'short_answer',
+];
+const ASSESSMENT_DEFAULT_COUNT = 6;
+const NO_PRE_ASSESSMENT_MESSAGE =
+  '이 자료로 먼저 사전평가를 만들어 주세요. 사후평가는 사전평가와 같은 개념으로 만들어요.';
+const NO_COURSE_MESSAGE =
+  '과목에 연결된 자료로만 평가를 만들 수 있어요. 자료를 과목에 연결해 주세요.';
+
+// 목업은 AI를 부르지 않는다. 고른 자료의 개념으로 예시 문제 은행에서 고른다.
+// 사후평가는 가장 최근 사전평가와 같은 유형·문항 수·난이도로 만든다
 export function mockCreateAssessment(input: AssessmentCreateInput) {
-  return mockCreateQuiz({
-    requestKey: input.requestKey,
-    courseId: 1,
-    mode: 'self_development',
-    questionTypes: ['multiple_choice', 'short_answer'],
-    questionCount: 2,
-    difficulty: 'medium',
-  });
+  try {
+    const material = mockMaterialsSnapshot().find(
+      (item) => item.id === input.materialId,
+    );
+    if (!material) throw new ApiError('자료를 찾을 수 없어요.', 404);
+    if (material.courseId === null) throw new ApiError(NO_COURSE_MESSAGE, 400);
+    const pre =
+      input.kind === 'post'
+        ? loadCreated().find(
+            (quiz) =>
+              quiz.assessmentKind === 'pre' && quiz.materialId === material.id,
+          )
+        : undefined;
+    // 체험에서 만든 사전평가가 없으면 예시 사전평가(자료 1·2)를 잇는다 (기본 유형·문항 수)
+    const examplePre =
+      input.kind === 'post' && !pre
+        ? EXAMPLE_BY_MATERIAL[material.id]?.pre
+        : undefined;
+    if (input.kind === 'post' && !pre && !examplePre) {
+      throw new ApiError(NO_PRE_ASSESSMENT_MESSAGE, 409);
+    }
+    const types = pre
+      ? [...new Set(pre.questions.map(typeOf))]
+      : examplePre
+        ? ASSESSMENT_DEFAULT_TYPES
+        : (input.questionTypes ?? ASSESSMENT_DEFAULT_TYPES);
+    const count = pre
+      ? pre.questions.length
+      : (examplePre?.questionCount ??
+        input.questionCount ??
+        ASSESSMENT_DEFAULT_COUNT);
+    const difficulty = pre
+      ? (pre.difficulty ?? null)
+      : examplePre
+        ? 'medium'
+        : (input.difficulty ?? null);
+    const id = nextCreatedQuizId(allQuizzes());
+    const label = input.kind === 'pre' ? '사전평가' : '사후평가';
+    const { questions, title } = questionsFromBank(id, {
+      courseId: material.courseId,
+      types,
+      count,
+      conceptIds: material.concepts.map((concept) => concept.conceptId),
+      title: () => `${material.title} · ${label} (체험 예시)`,
+    });
+    saveNewQuiz({
+      id,
+      title,
+      courseId: material.courseId,
+      materialId: material.id,
+      mode: input.mode ?? 'self_development',
+      difficulty,
+      assessmentKind: input.kind,
+      preAssessmentId: pre?.id ?? examplePre?.quizId ?? null,
+      questions,
+    });
+    return mockGetQuiz(id);
+  } catch (error) {
+    return Promise.reject(error);
+  }
 }
 
-// 목업 비교 (예시 데이터)
+interface ComparisonSide {
+  // 사후평가가 가리키는 사전평가 id (예시 사전평가는 예시 퀴즈 id)
+  assessmentId: number;
+  materialId: number | null;
+  snapshot: AssessmentSnapshot;
+  // 개념별 채점된 점수 (응시하지 않았으면 비어 있다)
+  stats: Map<string, { score: number; maxScore: number }>;
+  names: [string, string][];
+  done: boolean;
+}
+
+const snapshotOf = (
+  quiz: MockQuiz,
+  result: QuizResult | null,
+): AssessmentSnapshot => ({
+  quizId: quiz.id,
+  title: quiz.title,
+  submissionId: result?.submissionId ?? null,
+  submittedAt: result?.submittedAt ?? null,
+  questionCount: quiz.questions.length,
+  gradedCount: result?.totalCount ?? 0,
+  score: result?.score ?? 0,
+  maxScore: result?.maxScore ?? 0,
+  pendingCount: 0,
+  reviewCount: 0,
+});
+
+function sideOf(quiz: MockQuiz, result: QuizResult | null): ComparisonSide {
+  const names = new Map<string, string>();
+  quiz.questions.forEach((question) =>
+    question.conceptIds.forEach((conceptId) => {
+      if (!names.has(conceptId)) {
+        names.set(conceptId, CONCEPT_NAMES[conceptId] ?? conceptId);
+      }
+    }),
+  );
+  return {
+    assessmentId: quiz.id,
+    materialId: quiz.materialId,
+    snapshot: snapshotOf(quiz, result),
+    stats: new Map(
+      (result?.assessment.byConcept ?? []).map((stat) => [
+        stat.conceptId,
+        { score: stat.score, maxScore: stat.maxScore },
+      ]),
+    ),
+    names: [...names],
+    done: result !== null,
+  };
+}
+
+// 예시 사전평가(자료 1·2)를 사전 쪽으로 쓴다
+function exampleSide(
+  materialId: number,
+  example: AssessmentComparison,
+): ComparisonSide | null {
+  if (!example.pre) return null;
+  const stats = new Map<string, { score: number; maxScore: number }>();
+  for (const concept of example.concepts) {
+    if (concept.preScore !== null && concept.preMaxScore !== null) {
+      stats.set(concept.conceptId, {
+        score: concept.preScore,
+        maxScore: concept.preMaxScore,
+      });
+    }
+  }
+  return {
+    assessmentId: example.pre.quizId,
+    materialId,
+    snapshot: example.pre,
+    stats,
+    names: example.concepts.map((concept) => [concept.conceptId, concept.name]),
+    done: true,
+  };
+}
+
+// 서버 AssessmentService.status와 같은 규칙
+function deltaStatus(
+  before: number | null,
+  after: number | null,
+  delta: number | null,
+  postDone: boolean,
+): ConceptDeltaStatus {
+  const min = CONCEPT_MIN_RATE * 100;
+  if (!postDone) {
+    return before === null ? 'not_taken' : before < min ? 'weak' : 'ok';
+  }
+  if (after === null) return 'not_taken';
+  if (after < min) return 'still_weak';
+  if (delta === null || delta === 0) return delta === null ? 'ok' : 'unchanged';
+  return delta > 0 ? 'improved' : 'declined';
+}
+
+// 체험 중 만든 사전·사후평가로 서버 AssessmentService.compare와 같은 규칙의 비교를 만든다.
+// 체험에서 만든 사전평가가 없으면 예시 사전평가(자료 1·2)에 체험에서 낸 사후평가를 잇는다. 둘 다 없으면 null
+function demoComparison(target: {
+  courseId?: number;
+  materialId?: number;
+}): AssessmentComparison | null {
+  const created = loadCreated();
+  const results = getResults();
+  // 최신 순. 제출한 평가가 있으면 그중 최신, 없으면 가장 최근 평가
+  const pickSubmittedFirst = (list: MockQuiz[]) =>
+    list.find((quiz) => results[quiz.id]) ?? list[0] ?? null;
+  const demoPre = pickSubmittedFirst(
+    created.filter(
+      (quiz) =>
+        quiz.assessmentKind === 'pre' &&
+        (target.materialId !== undefined
+          ? quiz.materialId === target.materialId
+          : quiz.courseId === target.courseId),
+    ),
+  );
+  const exampleMaterialId =
+    target.materialId ??
+    (target.courseId === EXAMPLE_ASSESSMENT_COURSE_ID
+      ? YEONGJEONG_MATERIAL_ID
+      : undefined);
+  const example =
+    exampleMaterialId === undefined
+      ? undefined
+      : EXAMPLE_BY_MATERIAL[exampleMaterialId];
+  const pre = demoPre
+    ? sideOf(demoPre, results[demoPre.id] ?? null)
+    : example && exampleMaterialId !== undefined
+      ? exampleSide(exampleMaterialId, example)
+      : null;
+  if (!pre) return null;
+  const postQuiz = pickSubmittedFirst(
+    created.filter(
+      (quiz) =>
+        quiz.assessmentKind === 'post' &&
+        quiz.preAssessmentId === pre.assessmentId &&
+        quiz.materialId === pre.materialId,
+    ),
+  );
+  // 예시 사전평가에 이은 사후평가가 없거나, 아직 안 풀었는데 예시 사후평가가 있으면 예시를 그대로 보여 준다
+  if (!demoPre && (!postQuiz || (!results[postQuiz.id] && example?.post))) {
+    return null;
+  }
+  const post = postQuiz ? sideOf(postQuiz, results[postQuiz.id] ?? null) : null;
+  const postDone = post?.done ?? false;
+  const names = new Map(pre.names);
+  post?.names.forEach(([id, name]) => {
+    if (!names.has(id)) names.set(id, name);
+  });
+  const concepts: AssessmentConceptDelta[] = [...names].map(
+    ([conceptId, name]) => {
+      const before = pre.done ? pre.stats.get(conceptId) : undefined;
+      const after = postDone ? post?.stats.get(conceptId) : undefined;
+      const beforeRate = before ? rateOf(before.score, before.maxScore) : null;
+      const afterRate = after ? rateOf(after.score, after.maxScore) : null;
+      const delta =
+        beforeRate === null || afterRate === null
+          ? null
+          : afterRate - beforeRate;
+      return {
+        conceptId,
+        name,
+        preScore: before?.score ?? null,
+        preMaxScore: before?.maxScore ?? null,
+        postScore: after?.score ?? null,
+        postMaxScore: after?.maxScore ?? null,
+        delta,
+        status: deltaStatus(beforeRate, afterRate, delta, postDone),
+      };
+    },
+  );
+  const preRate = pre.done
+    ? rateOf(pre.snapshot.score, pre.snapshot.maxScore)
+    : null;
+  const postRate =
+    post && postDone
+      ? rateOf(post.snapshot.score, post.snapshot.maxScore)
+      : null;
+  const material = mockMaterialsSnapshot().find(
+    (item) => item.id === pre.materialId,
+  );
+  return {
+    basis: '최신 사전평가와 그 사후평가를 비교해요.',
+    material: material ? { id: material.id, title: material.title } : null,
+    pre: pre.snapshot,
+    post: post?.snapshot ?? null,
+    overallDelta:
+      preRate === null || postRate === null ? null : postRate - preRate,
+    concepts,
+    comparability: {
+      sameConcepts: true,
+      sameQuestionCount: true,
+      sameQuestionTypes: true,
+      sameDifficulty: true,
+      notes: post
+        ? [
+            demoPre
+              ? '체험 모드는 예시 문제 은행에서 골라, 사후평가에 사전평가와 같은 문제가 섞일 수 있어요.'
+              : '사전평가는 미리 넣어 둔 예시 기록이고, 사후평가는 체험 중 예시 문제 은행에서 골라 푼 결과예요.',
+          ]
+        : ['아직 사후평가가 없어 사전평가 결과만 보여 줘요.'],
+    },
+  };
+}
+
+// 목업 비교 (체험 중 만든 평가가 없을 때의 예시 데이터)
 // 예시 사전·사후평가 비교가 있는 과목
 const EXAMPLE_ASSESSMENT_COURSE_ID = 1;
 
@@ -544,6 +1075,9 @@ export function mockGetAssessmentComparison(target: {
   courseId?: number;
   materialId?: number;
 }): Promise<AssessmentComparison> {
+  // 체험 중 만든 사전평가가 있으면 그 결과로 비교한다
+  const demo = demoComparison(target);
+  if (demo) return mockDelay(demo);
   // 예시 비교는 한국사 과목의 것이라 다른 과목·자료에는 "아직 사전평가가 없어요"로 보여 준다
   const courseId =
     target.courseId ??
@@ -571,6 +1105,8 @@ export function mockGetAssessmentComparison(target: {
 
 // 커리큘럼이 기준으로 삼는 자료 (mocks/curriculum.ts의 첫 자료, 사전평가 11/1)
 const CURRICULUM_MATERIAL_ID = 1;
+// 과목 비교의 기준이 되는 예시 자료 (영정법 연습문제 풀이, 사전 11/2 → 사후 11/3)
+const YEONGJEONG_MATERIAL_ID = 2;
 
 const CURRICULUM_PRE_ONLY: AssessmentComparison = {
   basis: '최신 사전평가와 그 사후평가를 비교해요.',
@@ -670,12 +1206,19 @@ const YEONGJEONG_COMPARISON: AssessmentComparison = {
   ],
 };
 
+// 예시 사전평가가 있는 자료 → 예시 비교
+const EXAMPLE_BY_MATERIAL: Record<number, AssessmentComparison> = {
+  [CURRICULUM_MATERIAL_ID]: CURRICULUM_PRE_ONLY,
+  [YEONGJEONG_MATERIAL_ID]: YEONGJEONG_COMPARISON,
+};
+
 export function mockGetQuizAiStatus() {
   return mockDelay({
     available: false,
     generation: null,
     grading: [],
-    message: '목업에서는 AI를 부르지 않아요. 예시 문제만 보여 줘요.',
+    message:
+      '체험 모드에서는 AI를 쓰지 않아요. 미리 만든 예시 문제에서 골라 보여 드려요.',
     materialContentEnabled: false,
   });
 }

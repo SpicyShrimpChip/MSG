@@ -15,10 +15,12 @@ function DemoBanner() {
       <span className="shrink-0 rounded bg-primary px-2 py-0.5 text-caption font-semibold text-on-primary">
         체험 모드
       </span>
-      {/* 휴대폰 폭(375px)에서는 한 줄에 들어가게 뒷문장을 뺀다 */}
+      {/* 휴대폰 폭(375px)에서는 한 줄에 들어가게 짧은 문장으로 바꾼다 */}
       <span className="min-w-0 truncate">
-        예시 데이터를 보여 드려요.
-        <span className="max-sm:hidden"> 저장되지 않아요.</span>
+        <span className="max-sm:hidden">
+          AI를 쓰지 않고 미리 만든 예시로 보여 드려요. 체험을 끝내면 지워져요.
+        </span>
+        <span className="sm:hidden">AI 없이 미리 만든 예시예요.</span>
       </span>
       <button
         type="button"

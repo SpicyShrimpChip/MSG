@@ -48,7 +48,7 @@ const sampleAttempt = (
   };
 };
 
-// 예시 확인 퀴즈 결과 (목업 퀴즈를 풀어도 여기는 바뀌지 않는다)
+// 예시 확인 퀴즈 결과. 체험 중 푼 확인 퀴즈 결과는 아래 checkStore에 따로 쌓아 함께 보여 준다
 const SAMPLE_CHECKS: Record<string, CheckAttempt[]> = {
   [recordKey(1, 'daedong')]: [sampleAttempt(1, '2026-11-02T09:00:00', 3, 1, 3)],
   [recordKey(2, 'yeongjeong')]: [
@@ -64,6 +64,63 @@ const store = persisted<Record<string, MockRecord>>(STORAGE_KEY, {
 const getAll = () => store.get();
 function setRecord(key: string, record: MockRecord) {
   store.set({ ...getAll(), [key]: record });
+}
+
+// 체험 중 제출한 확인 퀴즈 결과 (개념별, 최신 순)
+const checkStore = persisted<Record<string, CheckAttempt[]>>(
+  'msg-mock-study-checks',
+  { initial: () => ({}) },
+);
+// 만들었지만 아직 제출하지 않은 가장 최근 확인 퀴즈 (개념별)
+const openCheckStore = persisted<Record<string, number>>(
+  'msg-mock-study-open-checks',
+  { initial: () => ({}) },
+);
+
+// 서버처럼 이력은 최신 순 5개까지 보여 준다 (지난 결과는 지우지 않는다)
+const CHECK_HISTORY_LIMIT = 5;
+
+function historyOf(key: string): CheckAttempt[] {
+  return [...(checkStore.get()[key] ?? []), ...(SAMPLE_CHECKS[key] ?? [])]
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+    .slice(0, CHECK_HISTORY_LIMIT);
+}
+
+// 확인 퀴즈를 만들면 그 개념의 "이어서 풀기" 대상으로 둔다
+export function markMockOpenCheckQuiz(
+  materialId: number,
+  conceptId: string,
+  quizId: number,
+) {
+  openCheckStore.set({
+    ...openCheckStore.get(),
+    [recordKey(materialId, conceptId)]: quizId,
+  });
+}
+
+// 확인 퀴즈를 제출하면 결과를 그 개념의 확인 이력에 더한다 (서버 ConceptStudyService와 같은 판정 규칙)
+export function recordMockCheckAttempt(
+  materialId: number,
+  conceptId: string,
+  attempt: Omit<CheckAttempt, 'rate' | 'result' | 'submittedAt'>,
+) {
+  const key = recordKey(materialId, conceptId);
+  const full: CheckAttempt = {
+    ...attempt,
+    submittedAt: new Date().toISOString().slice(0, 19),
+    rate:
+      attempt.maxScore > 0
+        ? Math.round((attempt.score / attempt.maxScore) * 100)
+        : null,
+    result: judgeCheck(attempt),
+  };
+  const checks = checkStore.get();
+  checkStore.set({ ...checks, [key]: [full, ...(checks[key] ?? [])] });
+  const open = { ...openCheckStore.get() };
+  if (open[key] === attempt.quizId) {
+    delete open[key];
+    openCheckStore.set(open);
+  }
 }
 
 function reason(study: Omit<ConceptStudy, 'reason'>): string {
@@ -92,7 +149,7 @@ export function mockStudyOf(
 ): ConceptStudy {
   const key = recordKey(material.id, conceptId);
   const record = getAll()[key] ?? null;
-  const history = SAMPLE_CHECKS[key] ?? [];
+  const history = historyOf(key);
   const latestCheck = history[0] ?? null;
   const base = {
     materialId: material.id,
@@ -106,7 +163,7 @@ export function mockStudyOf(
     studyCount: record?.studyCount ?? 0,
     latestCheck,
     checkHistory: history,
-    openCheckQuizId: null,
+    openCheckQuizId: openCheckStore.get()[key] ?? null,
   };
   return { ...base, reason: reason(base) };
 }
