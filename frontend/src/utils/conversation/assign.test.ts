@@ -33,7 +33,7 @@ const os: Course = {
 
 describe('assignToCourses', () => {
   it('키워드가 걸린 과목으로 대화를 나눈다', () => {
-    const { assigned, unmatchedCount } = assignToCourses(
+    const { assigned, unmatched } = assignToCourses(
       [
         conversation('a', '대칭키 암호화가 뭐야?'),
         conversation('b', '프로세스와 스레드 차이'),
@@ -42,7 +42,7 @@ describe('assignToCourses', () => {
       [security, os],
     );
     expect(assigned.map((item) => item.matches[0].courseId)).toEqual([1, 2]);
-    expect(unmatchedCount).toBe(1);
+    expect(unmatched.map((item) => item.title)).toEqual(['대화 c']);
   });
 
   it('여러 과목에 걸리면 키워드가 더 많이 걸린 과목이 먼저다', () => {
@@ -68,7 +68,7 @@ describe('assignToCourses', () => {
 
   it('과목이 없거나 키워드가 없으면 아무것도 고르지 않는다', () => {
     const items = [conversation('a', '암호화')];
-    expect(assignToCourses(items, []).unmatchedCount).toBe(1);
+    expect(assignToCourses(items, []).unmatched).toHaveLength(1);
     expect(
       assignToCourses(items, [{ ...security, keywords: [] }]).assigned,
     ).toEqual([]);
