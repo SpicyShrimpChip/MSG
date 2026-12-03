@@ -31,8 +31,9 @@ interface ExportHelp {
 }
 
 const EXPORT_HELP: Record<string, ExportHelp> = {
-  // 2026-12-02 OpenAI 한국어 도움말로 확인(메뉴 이름·24시간·최대 7일·Business·Enterprise 불가).
-  // 로그인한 화면과 준비 완료 메일은 직접 보지 못했다. 메일 제목을 확인하면 mailSubject를 더한다
+  // 2026-12-02 OpenAI 한국어 도움말로 확인(24시간·최대 7일·Business·Enterprise 불가).
+  // 2026-12-03 한국어 웹 화면·Windows 앱·신청 메일로 확인(메뉴 이름 "데이터 관리", 확인 창, 앱은 다시 로그인 요구).
+  // 준비 완료 메일은 아직 못 봤다. 메일 제목을 확인하면 mailSubject를 더한다
   chatgpt: {
     name: 'ChatGPT',
     summary: 'ChatGPT에서 내 대화 파일을 받는 방법이에요.',
@@ -57,10 +58,12 @@ const EXPORT_HELP: Record<string, ExportHelp> = {
       {
         title: '설정에서 데이터 내보내기를 눌러요',
         description: '"데이터 내보내기" 줄의 [내보내기] 버튼이에요.',
-        path: ['설정', '데이터 제어', '내보내기'],
+        path: ['설정', '데이터 관리', '내보내기'],
       },
       {
         title: '확인 창에서 [내보내기 확인]을 눌러요',
+        description:
+          '바로 오는 "데이터 내보내기가 시작되었습니다" 메일은 신청 확인이에요. 파일은 준비가 끝나면 다음 메일로 와요.',
       },
       {
         title: '메일이 오면 [데이터 내보내기 다운로드]를 눌러요',
@@ -73,6 +76,7 @@ const EXPORT_HELP: Record<string, ExportHelp> = {
     ],
     cautions: [
       '링크는 메일을 받은 뒤 24시간이 지나면 열리지 않아요. 1번부터 다시 신청해 주세요.',
+      'Windows용 ChatGPT 앱에서는 다시 로그인하라는 안내가 뜨고 신청이 안 될 수 있어요. 그럴 때는 PC 브라우저에서 신청해 주세요.',
       '회사용(Business·Enterprise) 계정은 직접 내보낼 수 없어요.',
       '지운 대화는 내보내기에 들어 있지 않아요.',
       'zip 안의 사진·첨부 파일은 읽지 않고, 대화 글만 읽어요.',
