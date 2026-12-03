@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
-import { Button } from '@/components';
+import { Button, FeedbackLink, TEXT_LINK_CLASS } from '@/components';
 import { documentTitle } from '@/router/routeTitle';
 import { isChunkLoadError, shouldAutoReload } from '@/utils';
 
@@ -71,6 +71,10 @@ export default function RouteErrorPage() {
           메인으로 가기
         </Button>
       </div>
+      {/* 새 버전 안내는 오류가 아니라 알릴 것이 없다 */}
+      {!chunkError && (
+        <FeedbackLink className={TEXT_LINK_CLASS}>이 오류 알리기</FeedbackLink>
+      )}
     </main>
   );
 }
