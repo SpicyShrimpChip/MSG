@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import * as m from 'motion/react-m';
 import { MENU, MOTION_TRANSITION } from '@/constants';
 import { cn } from '@/utils';
+import FeedbackButton from './FeedbackButton';
 import { focusMainContent } from './mainContent';
 import { currentMenuPath } from './menuActive';
 
@@ -93,6 +94,10 @@ function MobileMenu({ onClose, account }: MobileMenuProps) {
             </ul>
           </li>
         ))}
+        {/* 좁은 화면에는 떠 있는 의견 단추를 두지 않아(꽉 찬 버튼과 겹친다) 메뉴 맨 아래에 둔다. 폼 주소가 없으면 안 그린다 */}
+        <li className="empty:hidden">
+          <FeedbackButton variant="menu" />
+        </li>
       </ul>
     </m.nav>
   );
