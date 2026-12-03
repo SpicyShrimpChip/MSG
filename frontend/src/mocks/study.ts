@@ -17,14 +17,14 @@ interface MockRecord {
 const recordKey = (materialId: number, conceptId: string) =>
   `${materialId}:${conceptId}`;
 
-// 예시 기록: 공개키 암호는 공부하고 확인 퀴즈를 틀려 복습이 필요한 상태, 해시 함수는 이해 확인까지 끝난 상태
+// 예시 기록: 대동법은 공부하고 확인 퀴즈를 틀려 복습이 필요한 상태, 영정법은 이해 확인까지 끝난 상태
 const SAMPLE_RECORDS: Record<string, MockRecord> = {
-  [recordKey(1, 'public-key')]: {
+  [recordKey(1, 'daedong')]: {
     firstCompletedAt: '2026-11-01T20:00:00',
     lastStudiedAt: '2026-11-01T20:00:00',
     studyCount: 1,
   },
-  [recordKey(2, 'hash')]: {
+  [recordKey(2, 'yeongjeong')]: {
     firstCompletedAt: '2026-11-01T21:00:00',
     lastStudiedAt: '2026-11-01T21:00:00',
     studyCount: 1,
@@ -50,10 +50,10 @@ const sampleAttempt = (
 
 // 예시 확인 퀴즈 결과 (목업 퀴즈를 풀어도 여기는 바뀌지 않는다)
 const SAMPLE_CHECKS: Record<string, CheckAttempt[]> = {
-  [recordKey(1, 'public-key')]: [
-    sampleAttempt(1, '2026-11-02T09:00:00', 3, 1, 3),
+  [recordKey(1, 'daedong')]: [sampleAttempt(1, '2026-11-02T09:00:00', 3, 1, 3)],
+  [recordKey(2, 'yeongjeong')]: [
+    sampleAttempt(2, '2026-11-02T10:00:00', 2, 2, 2),
   ],
-  [recordKey(2, 'hash')]: [sampleAttempt(2, '2026-11-02T10:00:00', 2, 2, 2)],
 };
 
 // 저장된 기록에 없는 예시 기록은 처음 값으로 채운다

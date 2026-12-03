@@ -47,7 +47,7 @@ describe('체험 모드에서 만든 퀴즈', () => {
 });
 
 describe('체험 모드 분석', () => {
-  it('예시가 없는 과목은 정보보호개론 개념을 보여 주지 않고 이유를 알린다', async () => {
+  it('예시가 없는 과목은 한국사 개념을 보여 주지 않고 이유를 알린다', async () => {
     await expect(mockStartAnalysis(2)).rejects.toThrow(
       NO_EXAMPLE_ANALYSIS_MESSAGE,
     );
@@ -83,7 +83,7 @@ describe('체험 모드 분석', () => {
 });
 
 describe('체험 모드 사전·사후평가 비교', () => {
-  it('예시가 없는 과목은 정보보호개론 비교를 보여 주지 않는다', async () => {
+  it('예시가 없는 과목은 한국사 비교를 보여 주지 않는다', async () => {
     const other = await mockGetAssessmentComparison({ courseId: 2 });
     expect(other.pre).toBeNull();
     expect(other.concepts).toEqual([]);
@@ -92,7 +92,7 @@ describe('체험 모드 사전·사후평가 비교', () => {
     expect(example.concepts.length).toBeGreaterThan(0);
   });
 
-  it('커리큘럼 자료는 사후평가 전이고, 과목 비교는 다른 자료(해시 함수 연습문제 풀이)의 평가다', async () => {
+  it('커리큘럼 자료는 사후평가 전이고, 과목 비교는 다른 자료(영정법 연습문제 풀이)의 평가다', async () => {
     // 커리큘럼 STEP 4 "아직 사후 평가를 보지 않았어요"와 대시보드 비교가 어긋나지 않게
     const curriculumMaterial = await mockGetAssessmentComparison({
       materialId: 1,
@@ -104,7 +104,7 @@ describe('체험 모드 사전·사후평가 비교', () => {
     const course = await mockGetAssessmentComparison({ courseId: 1 });
     expect(course.material).toEqual({
       id: 2,
-      title: '해시 함수 연습문제 풀이',
+      title: '영정법 연습문제 풀이',
     });
     expect(course.post).not.toBeNull();
     expect(await mockGetAssessmentComparison({ materialId: 2 })).toEqual(
