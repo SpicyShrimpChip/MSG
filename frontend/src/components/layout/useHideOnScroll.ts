@@ -14,6 +14,27 @@ export function nextHeaderHidden(hidden: boolean, from: number, to: number) {
   return delta > 0;
 }
 
+// 화면이 코드로 스크롤을 옮기는 동안(메인 소개의 단계 넘기기) 상단바가 그 움직임을 사람의 스크롤로 보지 않게 하는 표시.
+// 위로 한 단계 옮길 때마다 상단바가 내려와 무대를 밀지 않게 한다
+const HOLD_ATTRIBUTE = 'data-header-hold';
+// scrollend를 못 받는 브라우저에서도 풀리도록 하는 최대 시간
+const HOLD_MAX_MS = 1200;
+let holdTimer = 0;
+
+function releaseHeaderHold() {
+  window.clearTimeout(holdTimer);
+  window.removeEventListener('scrollend', releaseHeaderHold);
+  document.documentElement.removeAttribute(HOLD_ATTRIBUTE);
+}
+
+// 지금부터 시작하는 코드 스크롤이 끝날 때까지 상단바를 지금 상태로 둔다
+export function holdHeaderDuringScroll() {
+  releaseHeaderHold();
+  document.documentElement.setAttribute(HOLD_ATTRIBUTE, '');
+  window.addEventListener('scrollend', releaseHeaderHold);
+  holdTimer = window.setTimeout(releaseHeaderHold, HOLD_MAX_MS);
+}
+
 // 학습 화면(요약·퀴즈·개념 목록)을 읽는 동안 상단바가 자리를 차지하지 않게,
 // 아래로 내리면 숨기고 위로 올리면 다시 보인다(11/24)
 export function useHideOnScroll() {
@@ -24,6 +45,11 @@ export function useHideOnScroll() {
     let current = false;
     const handleScroll = () => {
       const now = window.scrollY;
+      // 코드가 옮기는 스크롤은 기준 위치만 따라가고 상단바는 그대로 둔다
+      if (document.documentElement.hasAttribute(HOLD_ATTRIBUTE)) {
+        last = now;
+        return;
+      }
       const next = nextHeaderHidden(current, last, now);
       // 작은 움직임은 기준 위치를 옮기지 않고 쌓아 두어, 천천히 굴려도 결국 바뀌게 한다
       if (next !== current || Math.abs(now - last) >= MIN_DELTA) last = now;
