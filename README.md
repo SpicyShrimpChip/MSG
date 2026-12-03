@@ -267,7 +267,7 @@ Claude Code로 설계, 구현, 테스트를 진행합니다. AI가 쓴 코드를
 ├── backend/           Spring Boot API
 ├── deploy/            EC2 배포 구성 (Docker Compose, Caddy, 백업)
 ├── docs/              세팅·배포 매뉴얼, 백엔드 설계, 프론트–백엔드 API 요청, 로고 원본, 평가 도구, 개발 교훈 위키
-└── .github/           CI·운영 확인 워크플로, Renovate 설정(지금은 꺼 둠)
+└── .github/           CI·운영 확인 워크플로, Renovate 설정
 ```
 
 ## 로컬 실행
