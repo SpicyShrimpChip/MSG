@@ -8,6 +8,7 @@ import NavigationProgress from './NavigationProgress';
 import PhoneHintBanner from './PhoneHintBanner';
 import PageTransition from './PageTransition';
 import RouteAnnouncer from './RouteAnnouncer';
+import ScrollToTopButton from './ScrollToTopButton';
 import { MAIN_CONTENT_ID } from './mainContent';
 import { useStickyOffset } from './useStickyOffset';
 
@@ -56,8 +57,10 @@ function Layout() {
         </PageTransition>
       </main>
       <Footer />
-      {/* 사용자 테스트 동안만(VITE_FEEDBACK_URL) 넓은 화면 오른쪽 아래에 떠 있는 의견 단추 */}
+      {/* 사용자 테스트 동안만(VITE_FEEDBACK_URL) 넓은 화면 오른쪽 아래에 떠 있는 의견 단추.
+          맨 끝 자리는 늘 있을 맨 위로 단추가 쓰고, 의견 단추는 그 위에 둔다 */}
       <FeedbackButton />
+      <ScrollToTopButton />
       {/* 새 화면은 맨 위에서 열고, 뒤로·앞으로 가기는 그 화면에서 보던 위치로 돌려놓는다.
           없으면 긴 화면 아래에서 링크를 누를 때 다음 화면이 중간부터 열린다(#230) */}
       <ScrollRestoration />

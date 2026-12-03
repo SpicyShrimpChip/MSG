@@ -12,9 +12,9 @@ function Footer() {
     <footer className="bg-footer print:hidden">
       <div
         className={cn(
-          'mx-auto flex max-w-page flex-wrap justify-between gap-4 px-6 py-8 text-sm text-heading',
-          // 넓은 화면 오른쪽 아래 의견 단추가 맨 아래 링크를 가리지 않게 그만큼 띄운다
-          FEEDBACK_URL && 'lg:pb-28',
+          'mx-auto flex max-w-page flex-wrap justify-between gap-4 px-6 pt-8 pb-20 text-sm text-heading',
+          // 오른쪽 아래에 떠 있는 맨 위로 단추와 (넓은 화면에서) 그 위 의견 단추가 맨 아래 링크를 가리지 않게 그만큼 띄운다
+          FEEDBACK_URL && 'lg:pb-44',
         )}
       >
         <div className="flex flex-col gap-1.5">
