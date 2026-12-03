@@ -14,21 +14,15 @@ const STORAGE_KEY = 'msg-mock-courses';
 const SAMPLE: Course[] = [
   {
     id: 1,
-    name: '정보보호개론',
+    name: '한국사',
     semester: '2026-2',
-    keywords: [
-      '공개키 암호',
-      '대칭키 암호',
-      '해시 함수',
-      '전자서명',
-      '인증서(PKI)',
-    ],
+    keywords: ['공납과 방납', '대동법', '영정법', '균역법', '삼정의 문란'],
   },
   {
     id: 2,
-    name: '운영체제',
+    name: '영어 문법',
     semester: '2026-2',
-    keywords: ['프로세스', '스케줄링', '페이징'],
+    keywords: ['현재완료', '과거완료', '가정법 과거'],
   },
 ];
 

@@ -7,7 +7,7 @@ import { cn } from '@/utils';
 import { Dim, MaskSwap, Reveal, SlotItem } from './SceneMotion';
 
 // 스크롤 소개의 오른쪽 장면들 (브라우저 창 틀 안에 들어간다). 모두 화면 소개용 예시라서 끝에 "예시" 표시를 붙인다
-// (실제 사용자 데이터가 아니고, 대화·점수는 mocks/analysis.ts의 시연 과목에 맞춘 값이다).
+// (실제 사용자 데이터가 아니고, 누구나 배운 한국사 조선 후기 세금 제도로 한 사람의 흐름을 보여 준다).
 // 장면이 들어오면 안의 요소가 차례로 나타난다 (SceneMotion)
 
 function Caption({ delay, children }: { delay: number; children: ReactNode }) {
@@ -19,9 +19,9 @@ function Caption({ delay, children }: { delay: number; children: ReactNode }) {
 }
 
 const SAMPLE_CONVERSATIONS = [
-  { title: '공개키로 암호화하면 누가 열 수 있어?', keyword: '공개키' },
-  { title: '전자서명 검증 순서 다시 설명해 줘', keyword: '전자서명' },
-  { title: '비밀번호 저장할 때 솔트는 왜 써?', keyword: '해시' },
+  { title: '대동법이랑 균역법 맨날 헷갈려', keyword: '대동법' },
+  { title: '균역법은 뭘 줄여 준 거야?', keyword: '균역법' },
+  { title: '삼정의 문란 쉽게 설명해 줘', keyword: '삼정' },
 ];
 
 export function ImportScene() {
@@ -108,16 +108,16 @@ export function MaskScene() {
         <p className="flex-1 rounded-tl-sm rounded-tr-2xl rounded-b-2xl bg-surface-muted px-4.5 py-4 leading-loose text-heading">
           {/* 줄을 미리 나눠 둔다: 긴 원래 글자가 짧은 표시로 바뀌어도 줄바꿈 자리가 바뀌지 않게 */}
           <span className="block">
-            과제는{' '}
+            스터디 신청은{' '}
             <MaskSwap
               original="student@example.com"
               masked="[이메일]"
               delay={0.65}
             />
-            으로 냈고,
+            으로 했고,
           </span>
           <span className="block">
-            조원 번호는{' '}
+            스터디장 번호는{' '}
             <MaskSwap
               original="010-0000-0000"
               masked="[전화번호]"
@@ -125,9 +125,7 @@ export function MaskScene() {
             />
             이야.
           </span>
-          <span className="block">
-            그런데 공개키로 암호화하면 누가 열 수 있어?
-          </span>
+          <span className="block">그런데 균역법은 뭘 줄여 준 거야?</span>
         </p>
       </Reveal>
       <div className="flex flex-wrap gap-2 pl-11">
@@ -150,11 +148,11 @@ export function MaskScene() {
 
 // 대시보드처럼 숫자 점수 없이 숙련도 단계만 보여 준다 (근거가 모자란 개념은 "근거 부족")
 const SAMPLE_MASTERY: { name: string; level: MasteryStage }[] = [
-  { name: '접근 통제', level: 'strong' },
-  { name: '해시 함수', level: 'normal' },
-  { name: '인증서(PKI)', level: 'insufficient_evidence' },
-  { name: '공개키 암호', level: 'needs_work' },
-  { name: '전자서명', level: 'needs_work' },
+  { name: '공납과 방납', level: 'strong' },
+  { name: '영정법', level: 'normal' },
+  { name: '삼정의 문란', level: 'insufficient_evidence' },
+  { name: '대동법', level: 'needs_work' },
+  { name: '균역법', level: 'needs_work' },
 ];
 
 export function MasteryScene() {
@@ -166,7 +164,7 @@ export function MasteryScene() {
       >
         <p className="text-lg font-semibold text-heading">개념별 숙련도</p>
         <p className="text-caption text-ink-muted">
-          정보보호개론 · 대화 9건 · 퀴즈 22문제
+          한국사 · 대화 9건 · 퀴즈 22문제
         </p>
       </Reveal>
       <ul className="flex flex-col divide-y divide-line">
@@ -195,7 +193,7 @@ const SAMPLE_EVIDENCE = [
   {
     date: '10/21',
     source: '대화',
-    summary: '서명 검증 순서를 거꾸로 설명했다가 다시 질문함',
+    summary: '균역법을 "특산물 대신 쌀로 내는 제도"라고 설명했다가 다시 질문함',
   },
   { date: '10/22', source: '퀴즈', summary: '2문제 모두 오답' },
 ];
@@ -205,7 +203,7 @@ export function EvidenceScene() {
   return (
     <div className="flex flex-col gap-3.5">
       <Reveal delay={0.08} className="flex items-center justify-between gap-2">
-        <p className="text-lg font-semibold text-heading">전자서명</p>
+        <p className="text-lg font-semibold text-heading">균역법</p>
         <LevelBadge level="weakness" />
       </Reveal>
       {/* 세 모델이 같은 기준으로 따로 판단한 결과를 나란히 둔다 (정확도가 아니라 몇 개가 같은지만) */}
@@ -252,8 +250,8 @@ export function EvidenceScene() {
       </ol>
       <Reveal delay={0.8}>
         <AiNote title="이렇게 판단한 이유">
-          개인키로 서명하고 공개키로 검증하는 방향을 반대로 기억하고 있어요.
-          대화와 퀴즈에서 같은 부분이 두 번 막혔어요.
+          균역법(군포를 2필에서 1필로 줄임)과 대동법(특산물 대신 쌀로 냄)을 바꿔
+          기억하고 있어요. 대화와 퀴즈에서 같은 부분이 두 번 막혔어요.
         </AiNote>
       </Reveal>
       <Caption delay={0.95}>
@@ -265,9 +263,9 @@ export function EvidenceScene() {
 
 // from: 처음 섞여 있던 자리, 배열 순서가 추천 순서다
 const SAMPLE_ORDER = [
-  { name: '공개키 암호', action: '핵심 개념 → 확인 퀴즈', from: 2 },
-  { name: '전자서명', action: '퀴즈 다시 풀기', from: 0 },
-  { name: '인증서(PKI)', action: '확인 퀴즈로 근거 쌓기', from: 1 },
+  { name: '대동법', action: '핵심 개념 → 확인 퀴즈', from: 2 },
+  { name: '균역법', action: '퀴즈 다시 풀기', from: 0 },
+  { name: '삼정의 문란', action: '확인 퀴즈로 근거 쌓기', from: 1 },
 ];
 // 한 칸 높이(h-14 = 56px) + 칸 사이(10px)
 const ORDER_SLOT = 66;
@@ -325,8 +323,9 @@ export function OrderScene() {
       </ol>
       <Reveal delay={1.5}>
         <AiNote title="이 순서인 이유">
-          전자서명과 인증서는 공개키 암호를 바탕으로 동작해요. 공개키 암호를
-          먼저 다지면 뒤의 두 개념도 함께 이해하기 쉬워요.
+          두 제도 모두 백성의 세금 부담을 줄인 개혁이라 헷갈리기 쉬워요.
+          대동법이 무엇을 바꿨는지 먼저 정리하고 균역법과 비교하면 구분이
+          쉬워요. 삼정의 문란은 이 제도들이 흐트러진 결과라 마지막에 봐요.
         </AiNote>
       </Reveal>
     </div>
@@ -335,8 +334,8 @@ export function OrderScene() {
 
 // 사전평가(주황)와 사후평가(파랑) 정답 비율. 대시보드 맨 위 비교 그래프와 같은 색이다
 const SAMPLE_CHECK = [
-  { name: '공개키 암호', pre: 33, post: 83, stage: 'normal' as MasteryStage },
-  { name: '전자서명', pre: 25, post: 50, stage: 'needs_work' as MasteryStage },
+  { name: '대동법', pre: 33, post: 83, stage: 'normal' as MasteryStage },
+  { name: '균역법', pre: 25, post: 50, stage: 'needs_work' as MasteryStage },
 ];
 
 function CheckBar({

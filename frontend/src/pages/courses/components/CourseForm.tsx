@@ -113,7 +113,7 @@ function CourseForm({
               clearErrors();
             }}
             maxLength={NAME_MAX_LENGTH}
-            placeholder="운영체제"
+            placeholder="한국사"
             aria-invalid={nameError ? true : undefined}
             aria-describedby="course-name-error"
           />

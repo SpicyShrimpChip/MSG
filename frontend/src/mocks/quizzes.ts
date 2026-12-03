@@ -62,17 +62,17 @@ interface MockQuiz extends Omit<
 
 // 개념 id·이름은 자료 목업(mocks/materials.ts)과 같게 맞춘다
 const CONCEPT_NAMES: Record<string, string> = {
-  'public-key': '공개키 암호',
-  'digital-signature': '전자서명',
-  pki: '인증서(PKI)',
-  hash: '해시 함수',
-  paging: '페이징',
+  daedong: '대동법',
+  gyunyeok: '균역법',
+  samjeong: '삼정의 문란',
+  yeongjeong: '영정법',
+  'present-perfect': '현재완료',
 };
 
 const QUIZZES: MockQuiz[] = [
   {
     id: 1,
-    title: '공개키 암호와 전자서명',
+    title: '대동법과 균역법',
     courseId: 1,
     materialId: 1,
     materialScope: '문단 1, 문단 2, 문단 3',
@@ -82,40 +82,39 @@ const QUIZZES: MockQuiz[] = [
         id: 11,
         bloomLevel: 'apply',
         objective:
-          '비밀 메시지를 보낼 때 어떤 키로 암호화해야 하는지 상황에 적용할 수 있다',
+          '공납의 부담을 줄인 제도를 주어진 상황에 적용해 고를 수 있다',
         source: {
           check: 'verified',
-          quote: '받는 사람의 공개키로 잠그고',
+          quote: '토지 결수에 따라 쌀·베·돈으로 내게 바꿨다',
           location: '문단 1',
           note: null,
           answerInSource: false,
         },
-        text: '친구에게 비밀 메시지를 보내려고 해요. 어떤 키로 암호화해야 친구만 열 수 있을까요?',
-        choices: ['내 개인키', '내 공개키', '친구의 공개키', '친구의 개인키'],
-        answerIndex: 2,
-        conceptIds: ['public-key'],
+        text: '어느 마을 농민들이 집집마다 꿀을 바치느라 힘들어해요. 꿀 대신 가진 땅 넓이에 맞춰 쌀로 내게 한 제도는 무엇일까요?',
+        choices: ['영정법', '대동법', '균역법', '과전법'],
+        answerIndex: 1,
+        conceptIds: ['daedong'],
         aiExplanation:
-          '받는 사람의 공개키로 잠그면, 그 짝인 개인키를 가진 친구만 열 수 있어요. 친구의 개인키는 나에게 없어요.',
+          '특산물(공납)을 토지 기준으로 쌀·베·돈으로 내게 한 제도가 대동법이에요. 영정법은 토지 세금(전세), 균역법은 군포를 고쳤어요.',
       },
       {
         id: 12,
-        text: '전자서명을 만들 때 쓰는 키는 무엇일까요?',
+        text: '균역법이 고친 세금은 무엇일까요?',
         choices: [
-          '보내는 사람의 개인키',
-          '보내는 사람의 공개키',
-          '받는 사람의 공개키',
-          '인증 기관의 공개키',
+          '군포(군역)',
+          '특산물(공납)',
+          '토지 세금(전세)',
+          '곡식 빌려주기(환곡)',
         ],
         answerIndex: 0,
-        conceptIds: ['digital-signature', 'public-key'],
+        conceptIds: ['gyunyeok', 'daedong'],
         aiExplanation:
-          '서명은 나만 만들 수 있어야 하니 내 개인키로 만들고, 다른 사람은 내 공개키로 검증해요. 암호화와 쓰는 방향이 반대예요.',
+          '균역법은 군대에 가는 대신 내던 군포를 2필에서 1필로 줄였어요. 특산물을 고친 대동법과 헷갈리기 쉬워요.',
         bloomLevel: 'understand',
-        objective:
-          '전자서명과 암호화에서 키를 쓰는 방향의 차이를 설명할 수 있다',
+        objective: '대동법과 균역법이 고친 세금의 차이를 설명할 수 있다',
         source: {
           check: 'partial',
-          quote: '보내는 사람이 개인키로 서명하고',
+          quote: '군포를 1년에 2필에서 1필로 줄이고',
           location: '문단 2',
           note: 'AI가 적은 위치(문단 4)가 실제 위치와 달라 실제 위치로 고쳤어요.',
           answerInSource: true,
@@ -123,78 +122,88 @@ const QUIZZES: MockQuiz[] = [
       },
       {
         id: 13,
-        text: '받은 공개키가 정말 그 사람의 것인지 확인할 때 쓰는 것은 무엇일까요?',
-        choices: ['솔트', '인증서', '세션 키', '해시값'],
-        answerIndex: 1,
-        conceptIds: ['pki'],
+        text: '19세기 세도 정치 때 흐트러진 세 가지 세금 행정(삼정)에 들지 않는 것은 무엇일까요?',
+        choices: ['전정', '군정', '환곡', '공인'],
+        answerIndex: 3,
+        conceptIds: ['samjeong'],
         bloomLevel: 'remember',
-        objective: '공개키의 주인을 보증하는 수단을 떠올릴 수 있다',
+        objective: '삼정을 이루는 세 가지를 떠올릴 수 있다',
         source: {
           check: 'verified',
-          quote: '인증 기관이 발급한 인증서로 확인한다',
+          quote: '전정·군정·환곡이 흐트러져',
           location: '문단 3',
           note: null,
           answerInSource: true,
         },
         aiExplanation:
-          '인증 기관이 "이 공개키는 이 사람 것"이라고 서명한 인증서로 공개키의 주인을 확인해요.',
+          '삼정은 전정(토지 세금)·군정(군포)·환곡(곡식 빌려주기)이에요. 공인은 대동법 뒤 관청에 물건을 대던 상인이에요.',
       },
     ],
   },
   {
     id: 2,
-    title: '해시 함수의 성질',
+    title: '영정법과 조선 후기 세금',
     courseId: 1,
     materialId: 2,
     questions: [
       {
         id: 21,
-        text: '비밀번호를 해시로 저장할 때 솔트를 붙이는 가장 큰 이유는 무엇일까요?',
+        text: '영정법에 대한 설명으로 옳은 것은 무엇일까요?',
         choices: [
-          '해시 계산을 빠르게 하려고',
-          '같은 비밀번호도 서로 다른 값으로 저장하려고',
-          '해시값에서 비밀번호를 되돌리려고',
-          '저장 공간을 줄이려고',
+          '풍년이면 세금을 더 걷었다',
+          '풍흉과 상관없이 토지 1결당 쌀 4~6두로 고정했다',
+          '특산물을 쌀로 바꿔 내게 했다',
+          '군포를 1필로 줄였다',
         ],
         answerIndex: 1,
-        conceptIds: ['hash'],
+        conceptIds: ['yeongjeong'],
         aiExplanation:
-          '솔트가 다르면 같은 비밀번호도 다른 해시값이 돼서, 미리 계산해 둔 표로 한꺼번에 알아내기 어려워져요.',
+          '영정법은 풍년·흉년과 상관없이 토지 세금(전세)을 고정했어요. 특산물은 대동법, 군포는 균역법이에요.',
       },
       {
         id: 22,
-        text: '서로 다른 두 입력이 같은 해시값을 갖는 쌍을 찾기 어려워야 한다는 성질은 무엇일까요?',
-        choices: ['일방향성', '충돌 저항성', '가변 길이 출력', '가역성'],
+        text: '영정법으로 세율이 낮아졌는데도 농민 부담이 크게 줄지 않은 이유는 무엇일까요?',
+        choices: [
+          '같은 세금을 두 번 걷어서',
+          '여러 가지 부가세가 함께 붙어서',
+          '군포가 2필로 늘어서',
+          '공납이 모두 없어져서',
+        ],
         answerIndex: 1,
-        conceptIds: ['hash'],
+        conceptIds: ['yeongjeong'],
         aiExplanation:
-          '같은 값이 나오는 두 입력(충돌)을 찾기 어려운 성질이 충돌 저항성이에요. 일방향성은 값에서 입력을 되돌리기 어려운 성질이에요.',
+          '운반비·수수료 같은 부가세가 함께 붙어 실제로 내는 양은 별로 줄지 않았어요.',
       },
     ],
   },
   {
     id: 3,
-    title: '페이징 기초',
+    title: '현재완료 기초',
     courseId: 2,
     materialId: 3,
     questions: [
       {
         id: 31,
-        text: '페이지 번호를 실제 메모리의 프레임 번호로 바꿔 주는 것은 무엇일까요?',
-        choices: ['페이지 테이블', '스케줄러', '캐시', '세마포어'],
-        answerIndex: 0,
-        conceptIds: ['paging'],
+        text: '다음 중 어법상 옳은 문장은 무엇일까요?',
+        choices: [
+          'I have seen him yesterday.',
+          'I saw him yesterday.',
+          'I have see him yesterday.',
+          'I seen him yesterday.',
+        ],
+        answerIndex: 1,
+        conceptIds: ['present-perfect'],
         aiExplanation:
-          '페이지 테이블에 페이지 번호마다 어느 프레임에 들어 있는지 적혀 있어요.',
+          'yesterday처럼 지나간 시점을 콕 집는 말이 있으면 현재완료가 아니라 과거형을 써요.',
       },
       {
         id: 32,
-        text: '가장 오랫동안 쓰이지 않은 페이지를 내보내는 교체 알고리즘은 무엇일까요?',
-        choices: ['FIFO', 'LRU', '라운드 로빈', 'SJF'],
+        text: '"I have lived here for five years."의 현재완료는 어떤 쓰임일까요?',
+        choices: ['경험', '계속', '완료', '결과'],
         answerIndex: 1,
-        conceptIds: ['paging'],
+        conceptIds: ['present-perfect'],
         aiExplanation:
-          'LRU(Least Recently Used)는 최근에 가장 오래 안 쓴 페이지를 내보내요. FIFO는 먼저 들어온 페이지를 내보내고, 라운드 로빈·SJF는 CPU 스케줄링 방식이에요.',
+          '5년 전부터 지금까지 계속 살고 있다는 뜻이라 계속 쓰임이에요. for·since와 자주 함께 써요.',
       },
     ],
   },
@@ -443,40 +452,36 @@ export function mockCreateQuiz(input: QuizCreateInput): Promise<Quiz> {
   const samples: Record<string, MockQuestion> = {
     multiple_choice: {
       id: id * 10 + 1,
-      text: '받는 사람만 열 수 있게 암호화하려면 어떤 키를 쓸까요?',
-      choices: [
-        '내 개인키',
-        '내 공개키',
-        '받는 사람의 공개키',
-        '받는 사람의 개인키',
-      ],
+      text: '집집마다 바치던 특산물을 토지 기준으로 쌀·베·돈으로 내게 한 제도는 무엇일까요?',
+      choices: ['영정법', '균역법', '대동법', '호패법'],
       answerIndex: 2,
-      conceptIds: ['public-key'],
-      aiExplanation: '받는 사람의 공개키로 잠그면 그 사람의 개인키로만 열려요.',
+      conceptIds: ['daedong'],
+      aiExplanation:
+        '특산물(공납)을 토지 기준으로 쌀·베·돈으로 내게 바꾼 제도가 대동법이에요.',
       bloomLevel: 'apply',
     },
     short_answer: {
       id: id * 10 + 2,
       type: 'short_answer',
-      text: '서로 다른 두 입력이 같은 해시값을 갖기 어려워야 한다는 성질은?',
+      text: '군포를 1년에 2필에서 1필로 줄인 제도는?',
       choices: [],
       answerIndex: -1,
-      acceptedAnswers: ['충돌 저항성', '충돌 회피성'],
-      conceptIds: ['hash'],
-      aiExplanation: '같은 값이 나오는 두 입력을 찾기 어려운 성질이에요.',
+      acceptedAnswers: ['균역법'],
+      conceptIds: ['gyunyeok'],
+      aiExplanation: '영조 때 시행된 균역법이 군포를 반으로 줄였어요.',
       bloomLevel: 'remember',
     },
     essay: {
       id: id * 10 + 3,
       type: 'essay',
-      text: '전자서명과 공개키 암호화에서 키를 쓰는 방향이 어떻게 다른지 설명해 보세요.',
+      text: '대동법과 균역법이 각각 어떤 세금을 어떻게 고쳤는지 비교해 설명해 보세요.',
       choices: [],
       answerIndex: -1,
       rubric: [
-        { criterion: '서명에 쓰는 키 설명', points: 3 },
-        { criterion: '암호화와 방향 비교', points: 3 },
+        { criterion: '대동법이 고친 세금(공납) 설명', points: 3 },
+        { criterion: '균역법이 고친 세금(군포)과 비교', points: 3 },
       ],
-      conceptIds: ['digital-signature', 'public-key'],
+      conceptIds: ['gyunyeok', 'daedong'],
       aiExplanation: '',
       bloomLevel: 'understand',
     },
@@ -539,7 +544,7 @@ export function mockGetAssessmentComparison(target: {
   courseId?: number;
   materialId?: number;
 }): Promise<AssessmentComparison> {
-  // 예시 비교는 정보보호개론 과목의 것이라 다른 과목·자료에는 "아직 사전평가가 없어요"로 보여 준다
+  // 예시 비교는 한국사 과목의 것이라 다른 과목·자료에는 "아직 사전평가가 없어요"로 보여 준다
   const courseId =
     target.courseId ??
     mockMaterialsSnapshot().find(
@@ -556,12 +561,12 @@ export function mockGetAssessmentComparison(target: {
       comparability: null,
     });
   }
-  // 공개키 암호 정리 노트(자료 1)는 사전평가만 본 상태다 (커리큘럼 STEP 1 "7/12점", STEP 4 "사후평가 아직"과 같다)
+  // 대동법과 균역법 정리 노트(자료 1)는 사전평가만 본 상태다 (커리큘럼 STEP 1 "7/12점", STEP 4 "사후평가 아직"과 같다)
   if (target.materialId === CURRICULUM_MATERIAL_ID) {
     return mockDelay(CURRICULUM_PRE_ONLY);
   }
-  // 과목 전체(대시보드)는 가장 최근 사전평가인 해시 함수 연습문제 풀이(자료 2)의 사전·사후 비교를 보여 준다
-  return mockDelay(HASH_COMPARISON);
+  // 과목 전체(대시보드)는 가장 최근 사전평가인 영정법 연습문제 풀이(자료 2)의 사전·사후 비교를 보여 준다
+  return mockDelay(YEONGJEONG_COMPARISON);
 }
 
 // 커리큘럼이 기준으로 삼는 자료 (mocks/curriculum.ts의 첫 자료, 사전평가 11/1)
@@ -569,10 +574,10 @@ const CURRICULUM_MATERIAL_ID = 1;
 
 const CURRICULUM_PRE_ONLY: AssessmentComparison = {
   basis: '최신 사전평가와 그 사후평가를 비교해요.',
-  material: { id: 1, title: '공개키 암호 정리 노트' },
+  material: { id: 1, title: '대동법과 균역법 정리 노트' },
   pre: {
     quizId: 1,
-    title: '공개키 암호 정리 노트 · 사전평가',
+    title: '대동법과 균역법 정리 노트 · 사전평가',
     submissionId: 1,
     submittedAt: '2026-11-01T10:00:00',
     questionCount: 6,
@@ -593,10 +598,10 @@ const CURRICULUM_PRE_ONLY: AssessmentComparison = {
   },
   // 개념마다 3점, 기준 60% (mocks/curriculum.ts SAMPLE_PRE와 같다)
   concepts: [
-    preOnly('public-key', '공개키 암호', 1),
-    preOnly('digital-signature', '전자서명', 3),
-    preOnly('pki', '인증서(PKI)', 2),
-    preOnly('hash', '해시 함수', 1),
+    preOnly('daedong', '대동법', 1),
+    preOnly('gyunyeok', '균역법', 3),
+    preOnly('samjeong', '삼정의 문란', 2),
+    preOnly('yeongjeong', '영정법', 1),
   ],
 };
 
@@ -613,13 +618,13 @@ function preOnly(conceptId: string, name: string, score: number) {
   };
 }
 
-// 해시 함수 연습문제 풀이(자료 2): 11/2 사전평가 → 11/3 사후평가. 커리큘럼(자료 1)보다 뒤에 본 평가라 과목 비교의 기준이 된다
-const HASH_COMPARISON: AssessmentComparison = {
+// 영정법 연습문제 풀이(자료 2): 11/2 사전평가 → 11/3 사후평가. 커리큘럼(자료 1)보다 뒤에 본 평가라 과목 비교의 기준이 된다
+const YEONGJEONG_COMPARISON: AssessmentComparison = {
   basis: '최신 사전평가와 그 사후평가를 비교해요.',
-  material: { id: 2, title: '해시 함수 연습문제 풀이' },
+  material: { id: 2, title: '영정법 연습문제 풀이' },
   pre: {
     quizId: 1,
-    title: '해시 함수 연습문제 풀이 · 사전평가',
+    title: '영정법 연습문제 풀이 · 사전평가',
     submissionId: 2,
     submittedAt: '2026-11-02T10:00:00',
     questionCount: 6,
@@ -631,7 +636,7 @@ const HASH_COMPARISON: AssessmentComparison = {
   },
   post: {
     quizId: 2,
-    title: '해시 함수 연습문제 풀이 · 사후평가',
+    title: '영정법 연습문제 풀이 · 사후평가',
     submissionId: 3,
     submittedAt: '2026-11-03T10:00:00',
     questionCount: 6,
@@ -653,8 +658,8 @@ const HASH_COMPARISON: AssessmentComparison = {
   },
   concepts: [
     {
-      conceptId: 'hash',
-      name: '해시 함수',
+      conceptId: 'yeongjeong',
+      name: '영정법',
       preScore: 3,
       preMaxScore: 6,
       postScore: 5,
