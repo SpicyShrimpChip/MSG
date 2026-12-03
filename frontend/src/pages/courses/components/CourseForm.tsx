@@ -113,7 +113,7 @@ function CourseForm({
               clearErrors();
             }}
             maxLength={NAME_MAX_LENGTH}
-            placeholder="한국사"
+            placeholder="과목 이름을 적어 주세요"
             aria-invalid={nameError ? true : undefined}
             aria-describedby="course-name-error"
           />
