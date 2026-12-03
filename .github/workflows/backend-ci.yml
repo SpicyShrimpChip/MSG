@@ -68,8 +68,10 @@ jobs:
   # main에 머지되면 테스트 두 개가 통과한 뒤 이미지를 만들어 GHCR(ghcr.io/spicyshrimpchip/msg-backend)에 올린다.
   # 서버는 deploy/deploy.sh로 이 이미지를 받는다. 이미지에는 비밀값이 없다(실행할 때 환경변수로 넘긴다)
   # jar는 build-and-test가 테스트한 것을 그대로 넣는다(Dockerfile의 prebuilt 대상). PR의 docker-build는 소스에서 만드는 기본 대상을 확인한다
+  # push에서는 changes가 건너뛰어진다. 상태 조건(!cancelled())을 안 쓰면 GitHub이 "앞선 작업 전부 성공"을 붙여 이 job도 건너뛰므로
+  # 두 테스트의 결과를 직접 본다
   docker-publish:
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.build-and-test.result == 'success' && needs.postgres-test.result == 'success' }}
     runs-on: ubuntu-latest
     needs: [build-and-test, postgres-test]
     permissions:
