@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useQueryClient, useSuspenseQueries } from '@tanstack/react-query';
 import { useConceptStudies, useSingleFlightMutation } from '@/hooks';
+import { useMockData } from '@/store';
 import { BookText, ListChecks, RefreshCw } from 'lucide-react';
 import {
   QUIZZES_QUERY_KEY,
@@ -309,6 +310,7 @@ function CheckTopicResult({ quiz }: { quiz: Quiz }) {
 }
 
 function QuizResultContent({ quizId }: { quizId: number }) {
+  const mockData = useMockData();
   const queryClient = useQueryClient();
   const [{ data: quiz }, { data: result }] = useSuspenseQueries({
     queries: [quizQuery(quizId), quizResultQuery(quizId)],
@@ -341,6 +343,13 @@ function QuizResultContent({ quizId }: { quizId: number }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* 체험 모드 채점은 실제 AI 판단처럼 보이지 않게 알린다 (대시보드와 같은 판단 근거 투명성) */}
+      {mockData && (
+        <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
+          체험 모드라 AI를 부르지 않고, 미리 정한 정답과 핵심 낱말로 코드에서만
+          채점한 예시 결과예요.
+        </p>
+      )}
       <Card as="section" aria-label="점수" className="flex flex-col gap-3 p-6">
         <h2 className="text-lg font-semibold text-heading">
           {quiz.title}

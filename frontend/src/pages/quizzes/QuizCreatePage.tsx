@@ -679,7 +679,8 @@ function QuizCreateForm({ me }: { me: User | null }) {
       <ErrorText message={recoveredMessage} />
       {mockData && (
         <p className="text-body text-ink-soft">
-          예시 데이터예요. 목업에서는 AI를 부르지 않고 예시 문제를 보여 줘요.
+          체험 모드라 AI를 부르지 않고, 고른 과목·개념의 예시 문제에서 골라 보여
+          줘요. 예시 문제가 모자라면 고른 개수보다 적게 나와요.
         </p>
       )}
 

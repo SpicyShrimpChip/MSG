@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useQuiz, useSingleFlightMutation } from '@/hooks';
+import { useMockData } from '@/store';
 import { Briefcase, Sparkles } from 'lucide-react';
 import {
+  ASSESSMENTS_QUERY_KEY,
   CURRICULUM_QUERY_KEY,
   QUIZZES_QUERY_KEY,
   STUDY_QUERY_KEY,
@@ -149,6 +151,7 @@ function QuizForm({ quizId }: { quizId: number }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: quiz } = useQuiz(quizId);
+  const mockData = useMockData();
   // 쓰던 답은 이 탭에서만 기억한다 (새로고침해도 남고, 제출하거나 탭을 닫으면 지운다)
   const [draft, setDraft] = useState<Draft>(() => loadDraft(quizId));
   const [confirming, setConfirming] = useState(false);
@@ -177,13 +180,21 @@ function QuizForm({ quizId }: { quizId: number }) {
       // 확인 퀴즈 결과로 개념 학습 상태·커리큘럼 단계가 바뀐다
       void queryClient.invalidateQueries({ queryKey: STUDY_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: CURRICULUM_QUERY_KEY });
+      // 사전·사후평가 결과로 평가 비교가 바뀐다
+      if (quiz.assessmentKind) {
+        void queryClient.invalidateQueries({ queryKey: ASSESSMENTS_QUERY_KEY });
+      }
       navigate(`/quizzes/${quizId}/result`);
     },
   });
 
   const answered = answeredCount(quiz.questions, draft);
   const total = quiz.questions.length;
-  const needsAi = quiz.questions.some((q) => q.type !== 'multiple_choice');
+  const hasTextAnswer = quiz.questions.some(
+    (q) => q.type !== 'multiple_choice',
+  );
+  // 체험 모드는 AI 없이 이 브라우저에서 바로 채점한다 (mocks/quizzes.ts)
+  const needsAi = hasTextAnswer && !mockData;
   const kindLabel = quizKindLabel(quiz);
   const job = jobFieldLabel(quiz.jobField, quiz.jobFieldOther);
 
@@ -286,6 +297,12 @@ function QuizForm({ quizId }: { quizId: number }) {
         <p className="text-caption text-ink-soft">
           주관식·서술형 답은 채점을 위해 외부 AI로 보내요. 이메일·전화번호 같은
           개인정보는 쓰지 말아 주세요. 객관식은 서버 코드가 채점해요.
+        </p>
+      )}
+      {hasTextAnswer && mockData && (
+        <p className="text-caption text-ink-soft">
+          체험 모드라 답을 밖으로 보내지 않아요. AI 없이 미리 정한 정답과 핵심
+          낱말로 이 브라우저에서 예시 채점해요.
         </p>
       )}
 
