@@ -161,7 +161,7 @@ public class MaterialConceptService {
 	/**
 	 * 저장된 핵심 개념 하나의 학습용 설명을 만든다. 개념 뽑기와 같은 조건(전송 기능·AI 퀴즈 처리 동의·이번 요청 확인·개인정보 검사·한도)을
 	 * 확인한 뒤 자료 본문 발췌와 개념 이름·근거 문장을 보낸다. 설명은 AI 글이고, 자료와의 연결 문장(contextQuote)만 서버가 본문에서 확인한
-	 * 경우에 남긴다. 개념 이름·근거(V10)는 바꾸지 않으므로 사전·사후평가의 개념 체계는 그대로다. 다시 만들면 이전 설명을 바꾼다.
+	 * 경우에 남긴다. 개념 이름·근거는 바꾸지 않으므로 사전·사후평가의 개념 체계는 그대로다. 다시 만들면 이전 설명을 바꾼다.
 	 */
 	public MaterialConceptResponse explain(Long userId, Long materialId, String conceptId, boolean confirmed) {
 		NoteChecked note = transaction.execute(status -> {

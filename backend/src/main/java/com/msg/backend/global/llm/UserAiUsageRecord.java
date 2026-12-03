@@ -13,7 +13,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// 사용자별 24시간 AI 이용 한 번 (V16 user_ai_usage). 과목·제출과 연결하지 않아 그것들을 지워도 줄지 않는다
+// 사용자별 24시간 AI 이용 한 번 (user_ai_usage). 과목·제출과 연결하지 않아 그것들을 지워도 줄지 않는다
 @Entity
 @Table(name = "user_ai_usage")
 @Getter

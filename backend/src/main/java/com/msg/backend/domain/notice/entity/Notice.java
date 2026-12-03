@@ -28,7 +28,7 @@ public class Notice {
 	@Column(nullable = false, length = TITLE_MAX_LENGTH)
 	private String title;
 
-	// 옛 공지는 본문이 없을 수 있다 (V3 이전에 만든 행)
+	// 옛 공지는 본문이 없을 수 있다 (본문 칸을 만들기 전에 쓴 행)
 	@Column(length = CONTENT_MAX_LENGTH)
 	private String content;
 

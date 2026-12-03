@@ -9,7 +9,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// 탈퇴한 이메일의 재가입 제한 기록. 이메일 원문 없이 키를 건 해시만 둔다 (V15, RejoinRestriction)
+// 탈퇴한 이메일의 재가입 제한 기록. 이메일 원문 없이 키를 건 해시만 둔다 (RejoinRestriction)
 @Entity
 @Table(name = "withdrawn_account")
 @Getter

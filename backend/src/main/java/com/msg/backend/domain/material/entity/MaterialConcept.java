@@ -12,7 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * 학습자료에서 뽑은 핵심 개념 (material_concept, V10). AI가 자료 본문에서 고르고, 서버가 근거 문장이 실제 본문에 있는지 확인한 것만 저장한다.
+ * 학습자료에서 뽑은 핵심 개념 (material_concept). AI가 자료 본문에서 고르고, 서버가 근거 문장이 실제 본문에 있는지 확인한 것만 저장한다.
  * 근거 위치(쪽·슬라이드)는 AI 말이 아니라 서버가 본문에서 찾은 값이다. 자료·회원을 지우면 함께 지워진다.
  */
 @Entity
@@ -68,7 +68,7 @@ public class MaterialConcept {
 	@Column(nullable = false)
 	private LocalDateTime createdAt;
 
-	// ---------- 학습용 설명 (V11). AI가 자료 발췌를 근거로 쓴 글이고, contextQuote만 서버가 본문에서 확인한 문장이다 ----------
+	// ---------- 학습용 설명. AI가 자료 발췌를 근거로 쓴 글이고, contextQuote만 서버가 본문에서 확인한 문장이다 ----------
 
 	@Column(length = EXPLANATION_MAX_LENGTH)
 	private String explanation;

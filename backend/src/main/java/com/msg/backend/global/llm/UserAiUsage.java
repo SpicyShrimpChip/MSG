@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 사용자별 24시간 AI 이용 횟수(분석 시작·퀴즈 만들기·AI 채점 실행). 한도 확인과 기록은 부르는 쪽이 사용자 행을 잠근
  * 같은 트랜잭션에서 한다. 실행 기록(analysis_run 등)은 과목·제출을 지우면 함께 지워져서, 횟수는 users에만 연결한
- * 이 기록으로 센다(V16). 하루가 지난 기록은 주기 작업이 지운다.
+ * 이 기록으로 센다(user_ai_usage). 하루가 지난 기록은 주기 작업이 지운다.
  */
 @Slf4j
 @Component

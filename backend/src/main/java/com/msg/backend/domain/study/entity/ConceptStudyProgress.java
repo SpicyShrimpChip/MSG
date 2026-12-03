@@ -12,7 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * 개념별 학습 기록 (concept_study_progress, V12). 사용자·자료·개념 키마다 한 행이다.
+ * 개념별 학습 기록 (concept_study_progress). 사용자·자료·개념 키마다 한 행이다.
  * "학습 완료"는 공부했다는 기록일 뿐이고, 이해 여부·숙련도는 바꾸지 않는다(확인 퀴즈 채점 결과로만 판단).
  * 다시 공부해도 행을 지우거나 새로 만들지 않고, 처음 완료 시각은 두고 최근 학습 시각과 횟수만 바꾼다.
  */
