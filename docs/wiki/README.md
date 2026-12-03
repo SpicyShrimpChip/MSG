@@ -90,6 +90,7 @@
 - 서버 `backend.env`에 키를 붙여 넣었더니 compose가 "unexpected character"로 파일을 못 읽는다
 - 서버 키를 바꾼 뒤 컨테이너 안 키 길이로 확인했는데 옛 키와 길이가 같아 구분되지 않았다
 - Claude가 `\u00a0`를 쓰면 실제 NBSP 글자로 저장돼 ESLint가 막는다
+- 테스트는 초록인데 main 머지 뒤 백엔드 이미지가 올라가지 않는다
 
 ### [process.md](process.md): 문서·진행 방식
 
