@@ -16,6 +16,7 @@ import {
 } from '@/components';
 import { QUESTION_TYPE_LABELS } from '@/constants';
 import type { QuizQuestion, QuizResultItem, RubricLevel } from '@/types';
+import { useMockData } from '@/store';
 import { BLOOM_LABEL, SOURCE_CHECK_LABEL, cn } from '@/utils';
 
 const LEVEL_LABEL: Record<RubricLevel, string> = {
@@ -25,10 +26,18 @@ const LEVEL_LABEL: Record<RubricLevel, string> = {
 };
 
 const METHOD_LABEL = {
-  code: '서버 코드 채점',
-  match: '허용 답 일치 (서버 코드)',
-  ai: 'AI 판단 + 서버 코드 합산',
+  code: '정답과 비교해 자동 채점',
+  match: '인정하는 답과 비교해 자동 채점',
+  ai: 'AI가 기준별로 판단하고, 점수는 정해진 규칙으로 합산',
 } as const;
+
+// 체험 모드는 AI 없이 브라우저에서 정해 둔 답·핵심 낱말로 채점한다 (mocks/quizzes.ts)
+function demoMethodLabel(item: QuizResultItem) {
+  if (item.type === 'essay') return '핵심 낱말 확인 (체험용 자동 채점)';
+  return item.type === 'short_answer'
+    ? '인정하는 답과 비교 (체험용 자동 채점)'
+    : '정답과 비교 (체험용 자동 채점)';
+}
 
 // 문제 하나의 채점 상태 표시. 색만으로 알리지 않도록 아이콘·글자를 함께 쓴다
 function statusBadge(item: QuizResultItem): {
@@ -93,10 +102,16 @@ function QuestionResultCard({
   question,
   item,
 }: QuestionResultCardProps) {
+  const mockData = useMockData();
   const badge = statusBadge(item);
   const Icon = badge.icon;
+  // AI가 판단하지 않은 기준(체험 모드 예시 채점)은 다수 의견이 아니다
   const levelHeader =
-    item.aiJudgedCount === 1 ? '판단 (AI 1개)' : '판단 (다수 의견)';
+    item.gradingMethod !== 'ai'
+      ? '판단'
+      : item.aiJudgedCount === 1
+        ? '판단 (AI 1개)'
+        : '판단 (다수 의견)';
   return (
     <Card as="li" className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -157,7 +172,7 @@ function QuestionResultCard({
         )}
         <dt className="text-ink-muted">채점</dt>
         <dd className="text-ink-soft">
-          {METHOD_LABEL[item.gradingMethod]}
+          {mockData ? demoMethodLabel(item) : METHOD_LABEL[item.gradingMethod]}
           {item.gradingMethod === 'ai' &&
             item.aiCalledCount > 0 &&
             (item.aiJudgedCount === 1
@@ -298,9 +313,7 @@ function QuestionResultCard({
         <p className="text-caption text-ink-soft">
           <span className="font-semibold text-heading">평가 수준 </span>
           {BLOOM_LABEL[item.bloomLevel]}{' '}
-          <span className="text-ink-muted">
-            (AI가 지정한 수준, 서버는 형식만 확인)
-          </span>
+          <span className="text-ink-muted">(AI가 정한 수준)</span>
         </p>
       )}
       {item.aiObjective && (
@@ -333,7 +346,7 @@ function QuestionResultCard({
             <p className="text-caption text-ink-soft">{item.source.note}</p>
           )}
           <p className="text-caption text-ink-muted">
-            근거 문장이 자료 원문에 있는지만 서버가 확인했어요. 정답·해설이
+            근거 문장이 자료 원문에 있는지만 자동으로 확인했어요. 정답·해설이
             자료와 맞는지는 원문과 함께 직접 확인해 주세요.
           </p>
         </div>

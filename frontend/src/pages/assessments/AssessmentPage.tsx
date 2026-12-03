@@ -313,8 +313,9 @@ function MaterialAssessment({
           state="connecting"
           expectedSeconds={EXPECTED_SECONDS.quiz}
         >
-          AI가 {mutation.variables === 'post' ? '사후' : '사전'}평가 문제를
-          만드는 중이에요.
+          {mockData
+            ? '예시 문제를 고르는 중이에요.'
+            : `AI가 ${mutation.variables === 'post' ? '사후' : '사전'}평가 문제를 만드는 중이에요.`}
         </AiWaitingStatus>
         <div className="flex flex-wrap items-center gap-2">
           <Button

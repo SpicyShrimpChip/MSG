@@ -862,8 +862,9 @@ function CourseCurriculum({ courseId }: { courseId: number }) {
             ))}
           </ul>
           <p className="mt-2 text-caption text-ink-soft">
-            AI가 자기개발 퀴즈를 만들 때 함께 제안한 개념이에요. 실제 학습
-            결과는 위 단계를 보세요.
+            {mockData
+              ? '체험 모드의 제안은 미리 써 둔 예시예요. 실제 서비스에서는 AI가 자기개발 퀴즈를 만들 때 함께 제안해요.'
+              : 'AI가 자기개발 퀴즈를 만들 때 함께 제안한 개념이에요. 실제 학습 결과는 위 단계를 보세요.'}
           </p>
         </AiNote>
       )}

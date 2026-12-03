@@ -62,6 +62,7 @@ function SourceQuote({
 
 // 자세한 설명 (AI). 자료와의 연결 문장만 자료 원문이다
 function StudyNoteView({ concept }: { concept: MaterialConcept }) {
+  const mockData = useMockData();
   const note = concept.studyNote;
   if (!note) return null;
   return (
@@ -94,8 +95,9 @@ function StudyNoteView({ concept }: { concept: MaterialConcept }) {
         </AiNote>
       )}
       <p className="text-caption text-ink-muted">
-        {note.generatedBy.toUpperCase()}가 자료 발췌를 근거로 쓴 설명이에요.
-        틀릴 수 있으니 자료 원문(회색 인용)과 함께 확인해 주세요.
+        {mockData
+          ? '체험 모드의 설명은 미리 써 둔 예시예요. 실제 서비스에서는 AI가 자료 발췌를 근거로 써요.'
+          : `${note.generatedBy.toUpperCase()}가 자료 발췌를 근거로 쓴 설명이에요. 틀릴 수 있으니 자료 원문(회색 인용)과 함께 확인해 주세요.`}
       </p>
     </div>
   );
@@ -381,7 +383,7 @@ function MaterialConceptPanel({
         onSubmit={() => mutation.mutate()}
         mockNote={
           mockData
-            ? '목업에서는 AI를 부르지 않아요. 예시 개념의 설명은 미리 써 둔 예시예요.'
+            ? '체험 모드에서는 AI를 쓰지 않아요. 개념 설명은 미리 써 둔 예시예요.'
             : null
         }
       />
