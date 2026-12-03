@@ -188,3 +188,10 @@
 - 원인: Claude의 Write·Edit 도구가 `\u00a0` 이스케이프를 실제 글자로 바꿔 저장했다. 셸 `sed`로 고치려다 역슬래시가 빠져 `'00a0'`이 되기도 했다.
 - 해결: Python에서 `chr(92) + 'u00a0'`로 글자를 만들어 파일에 써 넣고, `grep -c $'\xc2\xa0'`로 실제 NBSP가 0개인지 확인했다.
 - 다음에는: 보이지 않는 글자(U+00A0, U+200B 등)를 코드에 쓸 때는 저장 뒤 바이트(`od -c`)나 위 `grep`으로 이스케이프가 남았는지 먼저 본다.
+
+## 테스트는 초록인데 main 머지 뒤 백엔드 이미지가 올라가지 않는다 (2026-12-03, fix/backend-image-publish)
+
+- 상황: PR에서만 도는 `changes` job을 Backend CI 테스트 앞에 둔 뒤(#350), main에 백엔드 변경을 머지해도 GHCR에 그 커밋의 `sha-<앞 7자리>` 이미지가 생기지 않았다. 두 테스트는 성공, `docker-publish`만 skipped였다. `production`을 옮기기 전에 이미지 태그를 조회해 404로 찾았다.
+- 원인: `if:`에 상태 조건(`!cancelled()`·`always()` 등)이 없으면 GitHub이 `success()`를 붙이는데, 이것은 `needs` 사슬 전체를 본다. push에서 건너뛴 `changes`가 두 단계 앞에 있어 `docker-publish`도 건너뛰었다(테스트 job은 `!cancelled()`가 있어 돌았다).
+- 해결: `docker-publish` 조건을 `!cancelled() && push && needs.build-and-test.result == 'success' && needs.postgres-test.result == 'success'`로 바꿨다.
+- 다음에는: job을 건너뛸 수 있게 만들면 그 뒤의 모든 job(`needs`의 `needs`까지)의 `if:`를 같이 본다. 운영으로 옮기기 전에 서버가 기다릴 이미지 태그가 GHCR에 있는지 먼저 확인한다.
