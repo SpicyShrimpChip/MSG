@@ -23,7 +23,7 @@ function EvidenceScene() {
         <div className="px-6 pt-6 pb-5">
           <div className="flex justify-between gap-3 text-caption text-ink-muted">
             <span>가져온 대화 · 한국사 조선 후기 복습</span>
-            <span>10/20</span>
+            <span>10/02</span>
           </div>
           <p className="mt-3 text-caption text-ink-muted">내 질문</p>
           <p className="mt-1 text-lg leading-relaxed text-heading">
@@ -58,7 +58,7 @@ function EvidenceScene() {
           </div>
           <p className="mt-2 text-caption leading-relaxed text-ink-soft">
             <span className="font-semibold text-heading">판단 근거</span> ·
-            10/20 대화에서 대동법이 바꾼 세금을 다시 물어봄, 10/22 퀴즈 3문제 중
+            10/02 대화에서 대동법이 바꾼 세금을 다시 물어봄, 10/22 퀴즈 3문제 중
             1문제 정답
           </p>
           <ul className="mt-3">

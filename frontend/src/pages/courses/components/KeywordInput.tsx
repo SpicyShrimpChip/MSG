@@ -60,7 +60,7 @@ function KeywordInput({ id, keywords, onChange }: KeywordInputProps) {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={commit}
-          placeholder={keywords.length === 0 ? '프로세스, 스케줄링' : ''}
+          placeholder={keywords.length === 0 ? '키워드를 입력해 주세요' : ''}
           aria-describedby={`${id}-error`}
           className="h-7 min-w-24 flex-1 bg-transparent px-1 text-body outline-hidden placeholder:text-ink-muted"
         />
