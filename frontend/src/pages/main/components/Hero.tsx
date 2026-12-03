@@ -9,8 +9,8 @@ const MARK_CLASS = 'rounded bg-highlight px-0.5 text-on-highlight';
 
 // 근거 문장이 이어지는 개념 아래에 보여 줄 나머지 개념 (예시)
 const OTHER_CONCEPTS: { name: string; level: MasteryStage }[] = [
-  { name: '해시 함수', level: 'normal' },
-  { name: '대칭키 암호', level: 'strong' },
+  { name: '영정법', level: 'normal' },
+  { name: '공납과 방납', level: 'strong' },
 ];
 
 // 첫 화면 오른쪽 장면: 내가 AI에게 했던 질문 → 과목 키워드 형광펜 → 개념 단계.
@@ -22,17 +22,17 @@ function EvidenceScene() {
       <div className="overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-lg shadow-shade/6">
         <div className="px-6 pt-6 pb-5">
           <div className="flex justify-between gap-3 text-caption text-ink-muted">
-            <span>가져온 대화 · 정보보호 3주차 복습</span>
+            <span>가져온 대화 · 한국사 조선 후기 복습</span>
             <span>10/20</span>
           </div>
           <p className="mt-3 text-caption text-ink-muted">내 질문</p>
           <p className="mt-1 text-lg leading-relaxed text-heading">
-            그럼 <mark className={MARK_CLASS}>공개키</mark>로{' '}
-            <mark className={MARK_CLASS}>암호화</mark>하면 누가 다 풀 수 있는
-            거야? 아까랑 반대 아니야?
+            그럼 <mark className={MARK_CLASS}>대동법</mark>이 군포를 반으로 줄여
+            준 거야? <mark className={MARK_CLASS}>균역법</mark>이랑 뭐가 달라?
           </p>
           <p className="mt-3 border-l-2 border-line-strong pl-3 text-body text-ink-soft">
-            공개키로 잠근 내용은 짝이 되는 개인키로만 열 수 있어요…
+            군포를 2필에서 1필로 줄인 건 균역법이에요. 대동법은 특산물 대신
+            쌀로…
           </p>
         </div>
         <p className="flex items-center gap-2.5 border-y border-line bg-surface-muted px-6 py-3 text-caption text-ink-soft">
@@ -47,20 +47,18 @@ function EvidenceScene() {
               className="mx-1 inline align-[-2px]"
               aria-label="그래서"
             />
-            <span className="font-semibold text-heading">공개키 암호</span>의
-            근거로 써요
+            <span className="font-semibold text-heading">대동법</span>의 근거로
+            써요
           </span>
         </p>
         <div className="px-6 pt-5 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-lg font-semibold text-heading">
-              공개키 암호
-            </span>
+            <span className="text-lg font-semibold text-heading">대동법</span>
             <MasteryMeter level="needs_work" size="lg" />
           </div>
           <p className="mt-2 text-caption leading-relaxed text-ink-soft">
             <span className="font-semibold text-heading">판단 근거</span> ·
-            10/20 대화에서 암호화에 쓰는 키를 다시 물어봄, 10/22 퀴즈 3문제 중
+            10/20 대화에서 대동법이 바꾼 세금을 다시 물어봄, 10/22 퀴즈 3문제 중
             1문제 정답
           </p>
           <ul className="mt-3">
