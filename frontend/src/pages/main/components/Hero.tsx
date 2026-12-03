@@ -91,7 +91,7 @@ function Hero() {
       <div className="mx-auto grid max-w-page items-center gap-12 px-6 pt-10 pb-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16 lg:pb-20">
         <div className="min-w-0">
           <p className="mb-5 text-body text-ink-soft">
-            학습 자료와 ChatGPT·Claude 대화 기록으로
+            학습 자료와 ChatGPT·Claude·Gemini 대화 기록으로
           </p>
           <h1 className="text-4xl leading-tight font-semibold tracking-tight text-heading md:text-5xl">
             AI와 공부한 기록에서

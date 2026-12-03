@@ -106,7 +106,7 @@ function ConversationImportPage() {
   return (
     <SubPage
       title="AI 대화 가져오기"
-      description="ChatGPT, Claude와 공부한 대화를 가져와 개념별로 분석해요"
+      description="ChatGPT, Claude, Gemini와 공부한 대화를 가져와 개념별로 분석해요"
     >
       <ImportSteps current={step} />
 

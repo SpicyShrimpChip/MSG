@@ -204,7 +204,7 @@ LearningProfileInput = { learningPurpose, jobField: JobField | null, jobFieldOth
 
 ### 대화 가져오기 — 저장 구현됨 (확정: Swagger `대화 가져오기`)
 
-화면: `/analysis/import` (학습자료 > AI 대화 가져오기). 프론트가 하는 일(모두 브라우저 안): ChatGPT·Claude 내보내기 zip 읽기 → 내 과목 키워드로 공부한 대화를 과목별로 나누기 → 개인정보 가리기 → **사용자가 체크한 대화만** 서버로 전송. 서버가 받는 것은 아래 `ImportedConversation`뿐이다.
+화면: `/analysis/import` (학습자료 > AI 대화 가져오기). 프론트가 하는 일(모두 브라우저 안): ChatGPT·Claude·Gemini 내보내기 zip 읽기 → 내 과목 키워드로 공부한 대화를 과목별로 나누기 → 개인정보 가리기 → **사용자가 체크한 대화만** 서버로 전송. 서버가 받는 것은 아래 `ImportedConversation`뿐이다.
 
 - 원본 파일과 이미지·첨부 내용은 서버로 가지 않는다(대신 `[이미지]`, `[첨부 파일]` 표시만 남는다).
 - 사용자가 직접 넣은 "가릴 단어"(학교·회사 등) 목록도 서버로 보내지 않는다. 가린 결과(`[가린 단어]`)만 간다. 목록은 브라우저(localStorage)에만 계정별로 저장하므로 이 목록을 위한 API는 없다.
@@ -225,7 +225,7 @@ ConversationImport = {
 }
 ImportedConversation = {
   clientId: string,                  // 파일 안의 대화 id. 같은 대화를 다시 보내면 중복 저장하지 않는다
-  source: "chatgpt" | "claude",
+  source: "chatgpt" | "claude" | "gemini",
   title: string,                     // 500자까지 (프론트가 잘라 보낸다)
   createdAt?: string,                // ISO 문자열
   messages: { role: "user" | "assistant", text: string, continued?: boolean }[],  // text는 20,000자까지

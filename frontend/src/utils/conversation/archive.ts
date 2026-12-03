@@ -17,6 +17,18 @@ const UTF8 = new TextDecoder();
 // 풀어서 읽을 대화 기록 파일 이름. ChatGPT는 conversations.json(나뉘면 conversations-000.json 등),
 // Claude는 conversations-000.zip 안의 conversations.json
 const CONVERSATIONS_ENTRY = /(^|\/)conversations(-\d+)?\.json$/i;
+// Gemini는 Google 테이크아웃의 Takeout/내 활동/Gemini 앱/ 폴더(폴더 이름은 계정 언어를 따른다)
+const GEMINI_FOLDER = /^Takeout\/[^/]+\/Gemini[^/]*\//i;
+// 그 폴더에 함께 든 첨부 파일은 이름 뒤에 16자리 해시가 붙는다 (예: image-0123456789abcdef.png)
+const GEMINI_ATTACHMENT = /-[0-9a-f]{16}(?:_\d+)?(?:\.[^/.]+)?$/i;
+// 활동 기록 파일 (한국어 계정은 내활동.html). 확인한 형식은 HTML뿐이다
+const isGeminiRecord = (name: string, extension: 'html' | 'json') =>
+  GEMINI_FOLDER.test(name) &&
+  !GEMINI_ATTACHMENT.test(name) &&
+  name.toLowerCase().endsWith(`.${extension}`);
+
+const isConversationEntry = (name: string) =>
+  CONVERSATIONS_ENTRY.test(name) || isGeminiRecord(name, 'html');
 
 // 대화는 없지만 내보내기에 들어 있는 것으로 알려진 파일 (이름만 보고 판단한다)
 // ChatGPT: 첨부 이름 목록·계정·피드백·모델 비교·공유·광고, Claude: 계정·로그인 기록
@@ -33,6 +45,8 @@ const MAX_UNZIPPED_BYTES = 300 * 1024 * 1024;
 export interface ZipProblem {
   title: string;
   message: string;
+  // 대화가 없는 조각이라 오류 대신 조용히 건너뛰어도 되는 zip (테이크아웃이 크기별로 나눈 첨부만 든 zip)
+  skippable?: true;
 }
 
 export type ZipReadResult =
@@ -48,11 +62,34 @@ export type ZipReadResult =
 export function describeZipWithoutConversations(names: string[]): ZipProblem {
   const has = (pattern: RegExp) => names.some((name) => pattern.test(name));
 
+  if (names.some((name) => isGeminiRecord(name, 'json'))) {
+    // TODO(미결): JSON 형식 기록은 실제 파일로 확인한 뒤 읽는다
+    return {
+      title: 'Gemini 기록은 HTML 형식만 읽을 수 있어요',
+      message:
+        '테이크아웃에서 "여러 형식"을 기본값(HTML) 그대로 두고 다시 내보내 주세요.',
+    };
+  }
+  if (has(GEMINI_FOLDER)) {
+    return {
+      title: '대화 기록이 들어 있지 않은 조각이에요',
+      message:
+        '테이크아웃이 파일을 여러 개로 나눠 보냈어요. 받은 zip을 모두 함께 올려 주세요.',
+      skippable: true,
+    };
+  }
+  if (has(/^Takeout\/archive_browser\.html$/)) {
+    return {
+      title: '테이크아웃 보고서 파일이에요',
+      message:
+        '이 zip에는 대화가 없어요. 테이크아웃 화면의 [다운로드]로 받은 zip을 올려 주세요.',
+    };
+  }
   if (has(/^Takeout\//)) {
     return {
-      title: 'Gemini 대화는 아직 가져올 수 없어요',
+      title: 'Gemini 대화가 들어 있지 않아요',
       message:
-        'Gemini 가져오기는 준비 중이에요. 지금은 ChatGPT나 Claude에서 내보낸 zip을 올려 주세요.',
+        '테이크아웃의 "내 활동"에서 "Gemini 앱"을 골라 다시 내보내 주세요.',
     };
   }
   // Claude 내보내기의 다른 zip들 (users.json 등은 계정 정보, projects/ 등은 프로젝트·메모리)
@@ -69,7 +106,7 @@ export function describeZipWithoutConversations(names: string[]): ZipProblem {
   }
   return {
     title: '대화 기록 파일이 아니에요',
-    message: 'ChatGPT나 Claude에서 내보낸 zip을 그대로 올려 주세요.',
+    message: 'ChatGPT, Claude, Gemini에서 내보낸 zip을 그대로 올려 주세요.',
   };
 }
 
@@ -116,7 +153,7 @@ async function readWithDirectory(
   const files: Found = [];
   let tooLarge = false;
   for (const entry of entries) {
-    if (!CONVERSATIONS_ENTRY.test(entry.name)) continue;
+    if (!isConversationEntry(entry.name)) continue;
     if (!budget.take(entry.uncompressedSize)) {
       tooLarge = true;
       continue;
@@ -152,7 +189,7 @@ async function readWithScan(blob: Blob): Promise<ZipReadResult> {
       break;
     }
     names.push(item.entry.name);
-    if (!CONVERSATIONS_ENTRY.test(item.entry.name)) continue;
+    if (!isConversationEntry(item.entry.name)) continue;
     if (!budget.take(item.entry.uncompressedSize)) {
       tooLarge = true;
       continue;
