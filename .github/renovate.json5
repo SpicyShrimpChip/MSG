@@ -25,6 +25,12 @@
 
   packageRules: [
     {
+      // 우리 백엔드 이미지는 CI가 main 머지마다 새로 올리고, 운영은 서버 .env의 BACKEND_IMAGE(sha 태그)로 정한다(deploy/compose.yaml).
+      // 버전 고정·업데이트 PR을 만들면 백엔드 머지마다 PR이 생기므로 대상에서 뺀다
+      matchPackageNames: ["ghcr.io/spicyshrimpchip/msg-backend"],
+      enabled: false,
+    },
+    {
       // 타입 정의 패키지(@types/*)는 PR 1개로 묶는다 (자동 머지는 위 프리셋 기준)
       matchUpdateTypes: ["minor", "patch"],
       matchPackageNames: ["@types/**"],
