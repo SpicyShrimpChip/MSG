@@ -11,7 +11,9 @@
 | `msg-logo-black.svg` / `msg-logo-white.svg` | 한 색만 쓸 수 있는 곳(흑백 인쇄, 사진 위) |
 | `msg-logo-small-light.svg` / `-small-dark.svg` | 24px 이하. 두 따옴표 사이 틈을 넓혀 작아도 갈린다 |
 | `msg-favicon.svg` | 브라우저 탭 아이콘. `frontend/public/favicon.svg`와 같은 파일이다(브라우저가 어두운 모드면 색이 바뀐다) |
-| `msg-app-icon.svg` / `-1024.png` | 앱 아이콘 모양(판 + 옅은 그림자·윗빛). 공유 이미지(`frontend/public/og.png`)와 홈 화면 아이콘(`frontend/public/apple-touch-icon.png`)에 쓴다 |
+| `msg-app-icon.svg` / `-1024.png` | 앱 아이콘 모양(판 + 옅은 그림자·윗빛). 홈 화면 아이콘(`frontend/public/apple-touch-icon.png`)에 쓴다 |
+
+README 배너·흐름도와 링크 공유 사진(`frontend/public/og.png`)의 원본과 다시 만드는 법은 [`readme-images/`](readme-images/README.md)에 있다.
 
 화면의 헤더 로고는 `frontend/src/components/common/LogoMark.tsx`(같은 모양, 색은 테마 토큰 `heading`·`logo`).
 
