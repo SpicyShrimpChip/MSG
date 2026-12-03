@@ -64,9 +64,10 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 
 ## CI와 main 보호
 
-- `main`은 삭제·강제 푸시가 막혀 있고, 프론트 CI(`build-and-lint`)는 머지 필수 검사다. 백엔드 CI(`build-and-test`, `postgres-test`)는 **아직 필수가 아니다**: 규칙셋 "backend CI required"는 꺼 둔 상태이고, `backend-ci.yml`의 PR 실행은 `backend/**` 변경이 있을 때만 돈다.
-- 백엔드 CI를 필수로 켤 때(주미와 정하기): `backend-ci.yml`의 `pull_request`에서 `paths` 줄을 먼저 지우고, 그다음 GitHub Rulesets에서 "backend CI required"를 Active로 바꾼다. 순서가 반대면 backend 밖만 바꾼 PR이 머지되지 않는다(`backend-ci.yml` 위쪽 주석).
+- `main`은 삭제·강제 푸시가 막혀 있고, 프론트 CI(`build-and-lint`)와 백엔드 CI(`build-and-test`, `postgres-test`, 규칙셋 "backend CI required")가 머지 필수 검사다.
+- 두 CI의 PR 실행에는 경로 필터(`paths`)를 걸지 않는다. 필터가 있으면 그 폴더 밖만 바꾼 PR에서 필수 검사가 시작되지 않아 머지가 막힌다. 대신 `changes` job이 바뀐 파일을 보고, 자기 폴더·워크플로가 안 바뀌었으면 무거운 job을 조건으로 건너뛴다(건너뛴 job은 통과로 친다). `changes`가 실패하면 검사를 돌린다.
 - 필수 검사 이름은 workflow의 job 이름과 같아야 한다. job 이름을 바꾸면 규칙셋의 검사 이름도 같이 고친다.
+- 백엔드 이미지는 main push CI가 커밋마다 `sha-*`로 올리고 서버는 그 태그만 받는다. `GITHUB_TOKEN`으로 한 머지·푸시는 다음 워크플로를 시작하지 않으니, 백엔드를 바꾸는 자동 머지는 그 토큰으로 하지 않는다(이미지가 안 생겨 배포가 멈춘다).
 
 ## LLM·분석·퀴즈 규칙
 

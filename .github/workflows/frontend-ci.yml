@@ -1,7 +1,8 @@
 name: Frontend CI
 
-# main 대상 모든 PR에서 실행한다. build-and-lint가 main 보호의 필수 검사라서 PR에는 경로 필터를 걸지 않는다
-# (필터가 있으면 frontend 밖만 바꾼 PR은 검사가 안 돌아 머지가 막힌다)
+# build-and-lint는 main 보호의 필수 검사다. PR에 경로 필터(paths)를 걸면 frontend 밖만 바꾼 PR에서 검사가
+# 아예 시작되지 않아 "기다리는 중"으로 남고 머지가 막힌다. 그래서 PR에서는 워크플로를 늘 시작하고,
+# changes job이 frontend가 바뀌었는지 본 뒤 안 바뀌었으면 무거운 job을 건너뛴다(조건으로 건너뛴 job은 필수 검사에서 통과로 친다).
 # push는 frontend 변경이 있을 때만 실행
 on:
   push:
@@ -16,7 +17,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # PR에서 frontend나 이 워크플로가 바뀌었는지. 아래 job은 이 값이 정확히 'false'일 때만 건너뛴다
+  # (이 job이 실패해 값이 비면 검사를 돌린다: 판단을 못 했다고 테스트 없이 머지되지 않게)
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+    steps:
+      - name: 바뀐 파일 보기
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          if grep -qE '^(frontend/|\.github/workflows/frontend-ci\.yml$)' <<<"$files"; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-lint:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.frontend != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -59,6 +85,8 @@ jobs:
         run: npm run build
   # 대화 처리 러스트 크레이트(frontend/wasm/conversation-core) 단위 테스트·린트. 머지 필수 검사는 아니다
   wasm-test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.frontend != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
