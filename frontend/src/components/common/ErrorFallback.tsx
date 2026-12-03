@@ -55,9 +55,7 @@ export default function ErrorFallback({
         </Button>
       )}
       {/* 사용자 테스트 동안만: 오류를 만난 그 자리에서 알릴 수 있게. 지워진 자료(404)는 오류가 아니라 빼둔다 */}
-      {!notFound && (
-        <FeedbackLink className={TEXT_LINK_CLASS}>이 오류 알리기</FeedbackLink>
-      )}
+      {!notFound && <FeedbackLink className={TEXT_LINK_CLASS} />}
     </div>
   );
 }

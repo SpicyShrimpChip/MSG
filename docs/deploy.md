@@ -37,7 +37,7 @@ React Router로 화면을 나누기 때문에 `/analysis`처럼 바로 들어오
 
 **`/api` 넘기기:** `routes`가 `/api/...` 요청을 Vercel 환경변수 `BACKEND_URL`(예: `https://3-25-10-20.sslip.io`)로 넘기면서 `x-origin-secret` 헤더에 환경변수 `ORIGIN_SECRET`을 넣는다(`set`이라 브라우저가 같은 이름의 헤더를 보내도 덮어쓴다). 백엔드 앞의 Caddy는 이 헤더가 맞는 요청만 받는다(아래 "Vercel을 거친 요청만 받기"). 화면 주소는 `rewrites`가 `/api/` 밖만 `index.html`로 돌려준다. 주소가 환경변수라 서버를 옮겨도 `vercel.json`은 고치지 않는다.
 
-**백엔드를 배포한 뒤**: Vercel 환경변수 `BACKEND_URL`·`ORIGIN_SECRET`(Sensitive)을 넣고, `VITE_USE_MOCK`을 `false`로 바꾼 뒤 다시 배포한다. 두 값이 없는 배포에서 `/api`를 부르면 백엔드에 닿지 않는다. 회원가입 자동 가입 방지를 켜려면 Vercel에 `VITE_TURNSTILE_SITE_KEY`(공개 사이트 키), 백엔드에 `TURNSTILE_SECRET_KEY`(비밀 키)를 **같이** 넣는다. 한쪽만 넣으면 가입이 막히거나(백엔드만) 확인 없이 가입된다(프론트만). 키는 Cloudflare 대시보드 Turnstile에서 운영 도메인으로 만든다. 사용자 테스트 동안만 `VITE_FEEDBACK_URL`(의견·오류 신고 구글 폼 주소, 공개 값, Production·Preview)을 넣으면 넓은 화면 오른쪽 아래 단추·메뉴·푸터·오류 화면에 신고 링크가 붙고, 테스트가 끝나면 지우고 다시 배포한다. 같은 출처로 요청하므로 로그인 쿠키·CORS 설정이 단순해진다(`frontend/CLAUDE.md` "백엔드 연동").
+**백엔드를 배포한 뒤**: Vercel 환경변수 `BACKEND_URL`·`ORIGIN_SECRET`(Sensitive)을 넣고, `VITE_USE_MOCK`을 `false`로 바꾼 뒤 다시 배포한다. 두 값이 없는 배포에서 `/api`를 부르면 백엔드에 닿지 않는다. 회원가입 자동 가입 방지를 켜려면 Vercel에 `VITE_TURNSTILE_SITE_KEY`(공개 사이트 키), 백엔드에 `TURNSTILE_SECRET_KEY`(비밀 키)를 **같이** 넣는다. 한쪽만 넣으면 가입이 막히거나(백엔드만) 확인 없이 가입된다(프론트만). 키는 Cloudflare 대시보드 Turnstile에서 운영 도메인으로 만든다. 사용자 테스트 동안만 `VITE_FEEDBACK_URL`(의견·오류 신고 구글 폼 주소, 공개 값, Production·Preview)을 넣으면 넓은 화면 오른쪽 아래·좁은 화면 상단바 단추, 푸터, 오류 화면에 신고 링크가 붙고, 테스트가 끝나면 지우고 다시 배포한다. 같은 출처로 요청하므로 로그인 쿠키·CORS 설정이 단순해진다(`frontend/CLAUDE.md` "백엔드 연동").
 
 - `BACKEND_URL`은 EC2 탄력적 IP의 sslip.io 주소다(아래 "백엔드 배포" 3단계). 사용자에게는 보이지 않는다.
 - 두 환경변수는 Production과 Preview에 같은 값으로 넣는다(PR 미리보기에서도 실제 API를 확인할 수 있게).

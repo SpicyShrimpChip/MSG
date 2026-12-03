@@ -72,9 +72,7 @@ export default function RouteErrorPage() {
         </Button>
       </div>
       {/* 새 버전 안내는 오류가 아니라 알릴 것이 없다 */}
-      {!chunkError && (
-        <FeedbackLink className={TEXT_LINK_CLASS}>이 오류 알리기</FeedbackLink>
-      )}
+      {!chunkError && <FeedbackLink className={TEXT_LINK_CLASS} />}
     </main>
   );
 }
