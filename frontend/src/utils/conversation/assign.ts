@@ -16,8 +16,9 @@ export interface AssignedConversation {
 
 export interface AssignResult {
   assigned: AssignedConversation[];
-  // 어느 과목 키워드에도 걸리지 않아 보내지 않는 대화 수
-  unmatchedCount: number;
+  // 어느 과목 키워드에도 걸리지 않아 보내지 않는 대화 (읽은 순서).
+  // 화면에 접어서 보여 주고, 키워드를 더하면 assigned로 옮겨진다
+  unmatched: ParsedConversation[];
 }
 
 // 내 과목 전체의 키워드로 공부한 대화를 고르고, 각 대화를 어느 과목에 넣을지 정한다.
@@ -34,9 +35,10 @@ export function assignToCourses(
     }))
     .filter(({ targets }) => targets.length > 0);
   if (courseTargets.length === 0)
-    return { assigned: [], unmatchedCount: conversations.length };
+    return { assigned: [], unmatched: [...conversations] };
 
   const assigned: AssignedConversation[] = [];
+  const unmatched: ParsedConversation[] = [];
   for (const conversation of conversations) {
     const haystack = keywordHaystackOf(conversation);
     const matches: CourseMatch[] = [];
@@ -45,10 +47,13 @@ export function assignToCourses(
       if (matchedKeywords.length > 0)
         matches.push({ courseId, matchedKeywords });
     }
-    if (matches.length === 0) continue;
+    if (matches.length === 0) {
+      unmatched.push(conversation);
+      continue;
+    }
     // sort는 안정 정렬이라 개수가 같으면 과목 목록 순서가 유지된다
     matches.sort((a, b) => b.matchedKeywords.length - a.matchedKeywords.length);
     assigned.push({ conversation, matches });
   }
-  return { assigned, unmatchedCount: conversations.length - assigned.length };
+  return { assigned, unmatched };
 }

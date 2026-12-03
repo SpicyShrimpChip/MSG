@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, Info, Plus, Search, SearchX, X } from 'lucide-react';
 import {
   Button,
@@ -57,7 +57,7 @@ function SelectStep({
   onNext,
 }: SelectStepProps) {
   const { data: courses } = useCourses();
-  const { assigned, unmatchedCount } = useMemo(
+  const { assigned, unmatched } = useMemo(
     () => assignToCourses(conversations, courses),
     [conversations, courses],
   );
@@ -84,23 +84,33 @@ function SelectStep({
   const deferredQuery = useDeferredValue(query);
   const [order, setOrder] = useState<ConversationOrder>('latest');
   const [openKey, setOpenKey] = useState<string | null>(null);
-  // 제목이나 본문에 검색어가 있는 대화만, 고른 순서로.
+  // 키워드가 없는 대화 목록은 접어 두고, 넣고 싶은 대화를 찾을 때만 펼친다
+  const [unmatchedOpen, setUnmatchedOpen] = useState(false);
+  // 제목이나 본문에 검색어가 있는 대화만, 고른 순서로 (키워드가 없는 대화도 같이 찾는다).
   // 체크·펼치기로 다시 그릴 때는 전체 대화를 다시 찾거나 정렬하지 않는다
-  const { hits, visible } = useMemo(() => {
+  const { hits, visible, visibleUnmatched } = useMemo(() => {
     const hits = new Map<string, SearchHit>();
-    for (const { conversation } of assigned) {
+    for (const conversation of [
+      ...assigned.map((item) => item.conversation),
+      ...unmatched,
+    ]) {
       const hit = searchConversation(conversation, deferredQuery);
       if (hit) hits.set(conversationKey(conversation), hit);
     }
+    const found = (conversation: ParsedConversation) =>
+      hits.has(conversationKey(conversation));
     const visible = sortConversations(
-      assigned.filter(({ conversation }) =>
-        hits.has(conversationKey(conversation)),
-      ),
+      assigned.filter(({ conversation }) => found(conversation)),
       (item) => item.conversation,
       order,
     );
-    return { hits, visible };
-  }, [assigned, deferredQuery, order]);
+    const visibleUnmatched = sortConversations(
+      unmatched.filter(found),
+      (conversation) => conversation,
+      order,
+    );
+    return { hits, visible, visibleUnmatched };
+  }, [assigned, unmatched, deferredQuery, order]);
   // 보이는 대화를 들어갈 과목별로 한 번에 나눈다 (과목을 바꾸거나 체크하면 다시 나눈다)
   const visibleByCourse = useMemo(() => {
     const groups = new Map<number, AssignedConversation[]>();
@@ -174,13 +184,14 @@ function SelectStep({
         )}
       </div>
 
-      {assigned.length === 0 ? (
+      {assigned.length === 0 && (
         <EmptyState
           icon={<SearchX size={24} aria-hidden="true" />}
           title="공부한 대화를 찾지 못했어요"
           description="등록한 키워드가 들어 있는 대화가 없어요. 아래에서 키워드를 더하거나, 다른 내보내기 파일을 골라 보세요."
         />
-      ) : (
+      )}
+      {conversations.length > 0 && (
         <>
           <div className="flex flex-wrap items-center gap-3">
             <TextInput
@@ -241,20 +252,27 @@ function SelectStep({
               }
             />
           ))}
-          {visible.length === 0 && (
+          {assigned.length > 0 && visible.length === 0 && (
             <p className="text-body text-ink-muted">
-              검색어가 들어간 대화가 없어요. 다른 단어로 찾아 보세요.
+              {visibleUnmatched.length > 0
+                ? `과목 목록에는 검색어가 들어간 대화가 없어요. 아래 키워드가 없는 대화에서 ${visibleUnmatched.length}개를 찾았어요.`
+                : '검색어가 들어간 대화가 없어요. 다른 단어로 찾아 보세요.'}
             </p>
           )}
         </>
       )}
 
-      {unmatchedCount > 0 && (
-        <p className="text-body text-ink-muted">
-          키워드가 들어 있지 않은 대화 {unmatchedCount}개는 목록에 넣지
-          않았어요. 빠진 대화가 있다면 과목에 키워드를 더해 보세요. 읽은 파일은
-          그대로 두고 다시 나눠요.
-        </p>
+      {unmatched.length > 0 && (
+        <UnmatchedGroup
+          total={unmatched.length}
+          items={visibleUnmatched}
+          open={unmatchedOpen}
+          onToggle={() => setUnmatchedOpen(!unmatchedOpen)}
+          hits={hits}
+          query={deferredQuery}
+          openKey={openKey}
+          onToggleOpen={(key) => setOpenKey(openKey === key ? null : key)}
+        />
       )}
 
       {courseFormOpen ? (
@@ -275,7 +293,7 @@ function SelectStep({
           />
         </div>
       ) : (
-        (unmatchedCount > 0 || assigned.length === 0) && (
+        (unmatched.length > 0 || assigned.length === 0) && (
           <div>
             <Button variant="secondary" onClick={() => setCourseFormOpen(true)}>
               <Plus size={18} aria-hidden="true" />
@@ -360,7 +378,6 @@ function CourseGroup({
             matches.find((item) => item.courseId === choice.courseId) ??
             matches[0];
           const checkboxId = `import-${key}`;
-          const date = formatDate(conversation.createdAt);
           const snippet = hits.get(key)?.snippet;
           const open = openKey === key;
           const panelId = `import-view-${key}`;
@@ -384,11 +401,7 @@ function CourseGroup({
                     >
                       {conversation.title}
                     </label>
-                    <p className="flex flex-wrap gap-x-3 text-caption text-ink-muted">
-                      <span>{SOURCE_NAME[conversation.source]}</span>
-                      {date && <span>{date}</span>}
-                      <span>메시지 {conversation.messages.length}개</span>
-                    </p>
+                    <ConversationMeta conversation={conversation} />
                     <ul
                       aria-label="찾은 키워드"
                       className="flex flex-wrap gap-1.5"
@@ -399,22 +412,7 @@ function CourseGroup({
                         </li>
                       ))}
                     </ul>
-                    {snippet && (
-                      <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-soft">
-                        <Search
-                          size={13}
-                          className="shrink-0"
-                          aria-label="내용에서 찾음"
-                        />
-                        <span className="truncate">
-                          {snippet.before}
-                          <mark className={MARK_CLASS.keyword}>
-                            {snippet.match}
-                          </mark>
-                          {snippet.after}
-                        </span>
-                      </p>
-                    )}
+                    {snippet && <SearchSnippet snippet={snippet} />}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
@@ -434,20 +432,13 @@ function CourseGroup({
                       ))}
                     </SelectInput>
                   )}
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={panelId}
+                  <ExpandButton
+                    open={open}
+                    controls={panelId}
                     onClick={() => onToggleOpen(key)}
-                    className="flex items-center gap-1 text-caption font-medium whitespace-nowrap text-primary"
                   >
                     {open ? '접기' : '대화 보기'}
-                    <ChevronDown
-                      size={16}
-                      aria-hidden="true"
-                      className={open ? 'rotate-180' : undefined}
-                    />
-                  </button>
+                  </ExpandButton>
                 </div>
               </div>
               {open && (
@@ -465,6 +456,166 @@ function CourseGroup({
         })}
       </ul>
     </section>
+  );
+}
+
+interface UnmatchedGroupProps {
+  total: number;
+  // 검색어에 맞는 키워드 없는 대화 (고른 순서)
+  items: ParsedConversation[];
+  open: boolean;
+  onToggle: () => void;
+  hits: Map<string, SearchHit>;
+  query: string;
+  openKey: string | null;
+  onToggleOpen: (key: string) => void;
+}
+
+// 어느 과목 키워드에도 걸리지 않은 대화. 서버 분석은 과목 키워드가 든 메시지만 읽으므로
+// 여기서 바로 고르게 하지 않고, 키워드를 더하면 과목 목록으로 옮겨져 선택된다
+function UnmatchedGroup({
+  total,
+  items,
+  open,
+  onToggle,
+  hits,
+  query,
+  openKey,
+  onToggleOpen,
+}: UnmatchedGroupProps) {
+  const listId = 'import-unmatched-list';
+  return (
+    <section aria-labelledby="import-unmatched" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-2">
+        <h3
+          id="import-unmatched"
+          className="text-lg font-semibold text-heading"
+        >
+          키워드가 없는 대화{' '}
+          <span className="text-body font-normal text-ink-muted">
+            {total}개
+          </span>
+        </h3>
+        <ExpandButton open={open} controls={listId} onClick={onToggle}>
+          {open ? '접기' : '목록 보기'}
+        </ExpandButton>
+      </div>
+      <p className="text-body text-ink-muted">
+        과목 키워드가 들어 있지 않아 보내지 않는 대화예요. 넣고 싶은 대화가
+        있으면 그 대화에 나오는 단어를 과목 키워드로 더해 주세요. 위 목록으로
+        옮겨지고 선택돼요.
+      </p>
+      {open && (
+        <div id={listId}>
+          {items.length === 0 ? (
+            <p className="text-body text-ink-muted">
+              검색어가 들어간 대화가 없어요.
+            </p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line">
+              {items.map((conversation) => {
+                const key = conversationKey(conversation);
+                const snippet = hits.get(key)?.snippet;
+                const viewing = openKey === key;
+                const panelId = `import-view-${key}`;
+                return (
+                  <li key={key} className="flex flex-col gap-3 py-3">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="flex min-w-0 flex-col gap-1.5">
+                        <p className="font-medium text-ink-soft">
+                          {conversation.title}
+                        </p>
+                        <ConversationMeta conversation={conversation} />
+                        {snippet && <SearchSnippet snippet={snippet} />}
+                      </div>
+                      <ExpandButton
+                        open={viewing}
+                        controls={panelId}
+                        onClick={() => onToggleOpen(key)}
+                      >
+                        {viewing ? '접기' : '대화 보기'}
+                      </ExpandButton>
+                    </div>
+                    {viewing && (
+                      <div id={panelId}>
+                        <ConversationView
+                          source={conversation.source}
+                          messages={conversation.messages}
+                          keywords={[]}
+                          query={query}
+                        />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ConversationMeta({
+  conversation,
+}: {
+  conversation: ParsedConversation;
+}) {
+  const date = formatDate(conversation.createdAt);
+  return (
+    <p className="flex flex-wrap gap-x-3 text-caption text-ink-muted">
+      <span>{SOURCE_NAME[conversation.source]}</span>
+      {date && <span>{date}</span>}
+      <span>메시지 {conversation.messages.length}개</span>
+    </p>
+  );
+}
+
+function SearchSnippet({
+  snippet,
+}: {
+  snippet: NonNullable<SearchHit['snippet']>;
+}) {
+  return (
+    <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-soft">
+      <Search size={13} className="shrink-0" aria-label="내용에서 찾음" />
+      <span className="truncate">
+        {snippet.before}
+        <mark className={MARK_CLASS.keyword}>{snippet.match}</mark>
+        {snippet.after}
+      </span>
+    </p>
+  );
+}
+
+// "대화 보기"·"목록 보기"처럼 아래 내용을 펼치고 접는 글자 버튼
+function ExpandButton({
+  open,
+  controls,
+  onClick,
+  children,
+}: {
+  open: boolean;
+  controls: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onClick}
+      className="flex shrink-0 items-center gap-1 self-start text-caption font-medium whitespace-nowrap text-primary"
+    >
+      {children}
+      <ChevronDown
+        size={16}
+        aria-hidden="true"
+        className={open ? 'rotate-180' : undefined}
+      />
+    </button>
   );
 }
 
