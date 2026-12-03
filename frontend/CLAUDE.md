@@ -77,7 +77,7 @@ npm run build    # 타입 체크 + 빌드
 - **러스트 WASM 빌드 결과(`src/wasm/conversation-core`)는 커밋한다**(Vercel에 러스트가 없다). `wasm/conversation-core`를 고치면 `npm run build:wasm`(준비물은 10절) 후 같이 커밋한다. 빠뜨리면 CI `npm run check:wasm`이 잡는다.
 - 가리기 규칙을 러스트로 옮길 때는 JS 정규식과 결과를 맞춘다(`\d`·`\b`·앞뒤 확인 주의, 6절·`docs/wiki/frontend.md`).
 - **키워드 규칙(영문은 낱말 경계, 한글이 들면 부분 문자열)은 서버 `TermMatch`와 같다. 바꾸면 `filter.ts`·`TermMatch`와 양쪽 테스트 표(`filter.test.ts`·`TermMatchTest`)를 같이 고친다**(다르면 화면에서 고른 대화가 분석에서 빠진다). 형광펜(`marks.ts`)도 같은 규칙.
-- 새 서비스는 `utils/conversation/sources/index.ts`에 추가한다. 형식이 바뀌면 실제 파일로 다시 확인하고(공식 형식 문서가 없다), 읽지 못하면 무엇이 잘못됐는지 알려 준다. **실제 기록 파일은 레포에 넣지 않는다.**
+- 새 서비스는 `utils/conversation/sources/index.ts`에 추가한다. 형식이 바뀌면 실제 파일로 다시 확인하고(공식 형식 문서가 없다, 확인한 구조는 `docs/conversation-export-formats.md`), 읽지 못하면 무엇이 잘못됐는지 알려 준다. **실제 기록 파일은 레포에 넣지 않는다.**
 - Claude 목록 파일(`manifest-*.json`)의 zip 링크를 우리 서버가 대신 열지 않는다(원본이 서버로 오면 안 된다, 6절).
 - 가릴 단어는 서버에 보내지 않고 localStorage 계정별 키에만 둔다(단어 목록 자체가 개인정보). 읽기·쓰기는 `utils/maskWords.ts` 한 곳, 동의 철회·탈퇴가 성공하면 지운다.
 - AI 답변 마크다운은 `react-markdown`으로 React 요소를 만든다(HTML 문자열 금지, 대화 속 HTML은 그리지 않음). 사용자의 기록이라 AI 말풍선도 보라색으로 칠하지 않는다.

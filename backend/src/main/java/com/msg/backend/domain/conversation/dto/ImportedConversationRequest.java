@@ -17,9 +17,9 @@ public record ImportedConversationRequest(
 		@Size(max = Conversation.CLIENT_ID_MAX_LENGTH, message = "대화 정보가 올바르지 않아요.")
 		String clientId,
 
-		@Schema(allowableValues = {"chatgpt", "claude"})
+		@Schema(allowableValues = {"chatgpt", "claude", "gemini"})
 		@NotNull(message = "대화를 내보낸 서비스를 알 수 없어요.")
-		@Pattern(regexp = "^(chatgpt|claude)$", message = "ChatGPT·Claude 대화만 가져올 수 있어요.")
+		@Pattern(regexp = "^(chatgpt|claude|gemini)$", message = "ChatGPT·Claude·Gemini 대화만 가져올 수 있어요.")
 		String source,
 
 		@NotNull(message = "대화 제목이 없어요.")

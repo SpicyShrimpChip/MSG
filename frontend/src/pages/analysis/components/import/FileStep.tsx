@@ -16,6 +16,13 @@ import {
 } from '@/utils';
 import { readExportFilesOffThread } from '@/utils/conversation/worker/client';
 
+// 서비스별 내보내기 도움말 (ExportHelpPage)
+const EXPORT_HELP_LINKS = [
+  { id: 'chatgpt', name: 'ChatGPT' },
+  { id: 'claude', name: 'Claude' },
+  { id: 'gemini', name: 'Gemini' },
+];
+
 interface FileStepProps {
   imported: MergedImport | null;
   onLoaded: (imported: MergedImport) => void;
@@ -148,7 +155,7 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
 
       <FileDropZone
         id="conversation-file"
-        accept=".zip,.json,application/zip,application/json"
+        accept=".zip,.json,.html,application/zip,application/json,text/html"
         multiple
         busy={reading}
         title={
@@ -156,21 +163,26 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
             ? '파일을 읽는 중이에요'
             : '내보낸 zip 파일을 여기에 놓거나 눌러서 고르세요'
         }
-        description="ChatGPT, Claude에서 받은 zip을 압축 풀지 않고 올려도 돼요. 압축을 푼 conversations.json도 괜찮아요."
+        description="ChatGPT, Claude, Gemini에서 받은 zip을 압축 풀지 않고 올려도 돼요. 여러 개면 한꺼번에 골라 주세요."
         onFiles={(files) => void handleFiles(files)}
       />
 
-      {/* ChatGPT 도움말은 준비 완료 메일을 확인한 뒤 추가한다 */}
-      <p className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-ink-soft">
-        내보내기 신청과 파일 받기는 PC 브라우저에서 하는 게 쉬워요.
-        <Link
-          to="/analysis/import/help/claude"
-          className="inline-flex items-center gap-0.5 font-semibold text-primary hover:underline"
-        >
-          Claude 내보내기 도움말
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
-      </p>
+      <div className="-mt-2 flex flex-col gap-1 text-body text-ink-soft">
+        <p>내보내기 신청과 파일 받기는 PC 브라우저에서 하는 게 쉬워요.</p>
+        <p className="flex flex-wrap items-center gap-x-1">
+          <span className="mr-1">내보내기 도움말</span>
+          {EXPORT_HELP_LINKS.map(({ id, name }) => (
+            <Link
+              key={id}
+              to={`/analysis/import/help/${id}`}
+              className="inline-flex items-center gap-0.5 py-2 pr-2 font-semibold text-primary hover:underline"
+            >
+              {name}
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </p>
+      </div>
 
       <div aria-live="polite" className="flex flex-col gap-3">
         {readFailed && (

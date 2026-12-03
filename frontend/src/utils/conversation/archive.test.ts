@@ -61,6 +61,29 @@ describe('readExportZip', () => {
   });
 });
 
+describe('Gemini 테이크아웃 zip', () => {
+  // 실제 테이크아웃 zip은 한글 이름에 UTF-8 표시가 있지만 fflate가 만드는 가짜 zip에는 없어서 영문 이름으로 쓴다
+  it('활동 기록만 꺼내고 같은 폴더의 첨부는 읽지 않는다', async () => {
+    const result = await readExportZip(
+      zip({
+        'Takeout/My Activity/Gemini Apps/MyActivity.html': '<html>기록</html>',
+        'Takeout/My Activity/Gemini Apps/notes-0123456789abcdef.html':
+          '<html>첨부</html>',
+        'Takeout/My Activity/Gemini Apps/image-0123456789abcdef_1.png': 'png',
+      }),
+    );
+    expect(result).toEqual({
+      ok: true,
+      files: [
+        {
+          name: 'Takeout/My Activity/Gemini Apps/MyActivity.html',
+          text: '<html>기록</html>',
+        },
+      ],
+    });
+  });
+});
+
 describe('describeZipWithoutConversations', () => {
   it('파일 이름만 보고 어떤 zip인지 알아본다', () => {
     expect(describeZipWithoutConversations(['projects/a.json']).title).toBe(
@@ -70,9 +93,22 @@ describe('describeZipWithoutConversations', () => {
       '대화 기록이 들어 있는 zip이 아니에요',
     );
     expect(
-      describeZipWithoutConversations(['Takeout/내 활동/Gemini 앱/내활동.html'])
+      describeZipWithoutConversations(['Takeout/archive_browser.html']).title,
+    ).toBe('테이크아웃 보고서 파일이에요');
+    expect(
+      describeZipWithoutConversations(['Takeout/내 활동/Chrome/내활동.html'])
         .title,
-    ).toBe('Gemini 대화는 아직 가져올 수 없어요');
+    ).toBe('Gemini 대화가 들어 있지 않아요');
+    expect(
+      describeZipWithoutConversations(['Takeout/내 활동/Gemini 앱/내활동.json'])
+        .title,
+    ).toBe('Gemini 기록은 HTML 형식만 읽을 수 있어요');
+    // 테이크아웃이 크기별로 나눈 zip 중 첨부만 든 조각
+    expect(
+      describeZipWithoutConversations([
+        'Takeout/내 활동/Gemini 앱/image-0123456789abcdef.png',
+      ]),
+    ).toMatchObject({ skippable: true });
     expect(describeZipWithoutConversations(['photo.png']).title).toBe(
       '대화 기록 파일이 아니에요',
     );

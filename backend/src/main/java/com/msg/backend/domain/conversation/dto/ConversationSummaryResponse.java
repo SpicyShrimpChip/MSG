@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 public record ConversationSummaryResponse(
 		Long id,
 		Long courseId,
-		@Schema(allowableValues = {"chatgpt", "claude"}) String source,
+		@Schema(allowableValues = {"chatgpt", "claude", "gemini"}) String source,
 		String title,
 		@Schema(description = "외부 서비스에서 대화를 시작한 시각. 파일에 없으면 null") LocalDateTime createdAt,
 		@Schema(description = "가져온 시각") LocalDateTime importedAt,

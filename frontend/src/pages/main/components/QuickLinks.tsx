@@ -17,7 +17,7 @@ const LINKS: {
   {
     to: '/analysis/import',
     title: 'AI 대화 가져오기',
-    description: 'ChatGPT·Claude 파일',
+    description: 'ChatGPT·Claude·Gemini 파일',
     icon: <MessageSquare size={20} aria-hidden="true" />,
   },
   {

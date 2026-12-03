@@ -1,13 +1,13 @@
 import type { ClaudeManifest } from './manifest';
 
-export type ConversationSource = 'chatgpt' | 'claude';
+export type ConversationSource = 'chatgpt' | 'claude' | 'gemini';
 
 export interface ConversationMessage {
   role: 'user' | 'assistant';
   text: string;
 }
 
-// 내보내기 파일의 대화 하나를 두 서비스 공통 모양으로 맞춘 것
+// 내보내기 파일의 대화 하나를 서비스 공통 모양으로 맞춘 것
 export interface ParsedConversation {
   id: string;
   source: ConversationSource;

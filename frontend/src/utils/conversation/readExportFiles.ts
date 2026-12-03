@@ -25,7 +25,9 @@ export async function readExportFiles(files: File[]): Promise<MergedImport> {
     if (file.name.toLowerCase().endsWith('.zip')) {
       const zip = await readExportZip(file);
       if (!zip.ok) {
-        results.push({ fileName: file.name, result: zip });
+        // 테이크아웃이 나눠 보낸 첨부만 든 조각은 오류가 아니다
+        if (zip.skippable) skippedFiles.push(file.name);
+        else results.push({ fileName: file.name, result: zip });
         continue;
       }
       let readCount = 0;
@@ -67,7 +69,7 @@ export async function readExportFiles(files: File[]): Promise<MergedImport> {
         : {
             fileName: skippedFiles.join(', '),
             message:
-              '이 파일에는 대화가 없어요. ChatGPT는 conversations-000.json(또는 zip), Claude는 conversations-000.zip을 올려 주세요.',
+              '이 파일에는 대화가 없어요. ChatGPT는 conversations-000.json(또는 zip), Claude는 conversations-000.zip, Gemini는 테이크아웃 zip을 모두 올려 주세요.',
           },
     );
   }

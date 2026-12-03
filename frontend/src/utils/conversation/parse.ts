@@ -1,10 +1,7 @@
 import { readClaudeManifest } from './manifest';
+import { titleFromMessages } from './shared';
 import { SOURCE_READERS } from './sources';
 import type { ExportFile, ParseResult, ParsedConversation } from './types';
-
-const UNTITLED = '제목 없는 대화';
-// 첫 질문으로 만드는 제목의 최대 글자 수
-const TITLE_MAX_LENGTH = 40;
 
 // 눈에 보이지 않는 NUL 문자(U+0000). 코드 실행 결과를 붙여 넣은 대화 등에 들어 있을 수 있는데,
 // 서버 DB(PostgreSQL)가 저장하지 못해 대화 묶음 전체가 실패했다(#215). 서버도 지우지만
@@ -27,16 +24,6 @@ function readJson(text: string): unknown {
   } catch {
     return undefined;
   }
-}
-
-// 제목이 없는 대화는 첫 질문 앞부분으로 제목을 만든다 (Claude는 제목 없는 대화가 많다)
-function titleFromMessages(messages: ParsedConversation['messages']): string {
-  const first = messages.find((message) => message.role === 'user');
-  const line = first?.text.replace(/\s+/g, ' ').trim() ?? '';
-  if (!line) return UNTITLED;
-  return line.length > TITLE_MAX_LENGTH
-    ? `${line.slice(0, TITLE_MAX_LENGTH).trimEnd()}…`
-    : line;
 }
 
 // 파일에서 읽은 글자를 대화 목록으로 바꾼다. 서버로는 아무것도 보내지 않는다
@@ -70,7 +57,7 @@ export function parseConversationExport(
     return {
       ok: false,
       title: '대화 기록 파일이 아니에요',
-      message: 'ChatGPT나 Claude에서 내보낸 zip을 그대로 올려 주세요.',
+      message: 'ChatGPT, Claude, Gemini에서 내보낸 zip을 그대로 올려 주세요.',
     };
   }
 

@@ -126,6 +126,19 @@ class ConversationApiTest {
 	}
 
 	@Test
+	void Gemini_대화도_저장하고_목록에_출처를_소문자로_돌려준다() throws Exception {
+		Map<String, Object> gemini = simple("g-1");
+		gemini.put("source", "gemini");
+		send(token, importBody(UUID.randomUUID().toString(), 1, 1, courseId, List.of(gemini)))
+				.andExpect(status().isCreated());
+
+		assertThat(jdbcTemplate.queryForObject("select source from conversation", String.class)).isEqualTo("GEMINI");
+		mockMvc.perform(get("/api/conversations").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data[0].source").value("gemini"));
+	}
+
+	@Test
 	void 나눠_보낸_긴_메시지는_이어짐_표시와_함께_순서대로_저장한다() throws Exception {
 		Map<String, Object> first = message("user", "가".repeat(20_000));
 		first.put("continued", true);
@@ -182,7 +195,7 @@ class ConversationApiTest {
 		List<Map<String, Object>> invalid = new ArrayList<>();
 
 		Map<String, Object> badSource = simple("c-1");
-		badSource.put("source", "gemini");
+		badSource.put("source", "copilot");
 		invalid.add(importBody(importId, 1, 1, courseId, List.of(badSource)));
 
 		invalid.add(importBody(importId, 1, 1, courseId,

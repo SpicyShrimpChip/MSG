@@ -4,13 +4,14 @@ import com.msg.backend.global.common.ApiEnumValues;
 import java.util.Optional;
 
 /**
- * 대화를 내보낸 외부 AI 서비스. API에는 소문자(chatgpt, claude)로 주고받는다
+ * 대화를 내보낸 외부 AI 서비스. API에는 소문자(chatgpt, claude, gemini)로 주고받는다
  * (frontend/src/types/conversation.ts의 ImportedConversation.source).
  */
 public enum ConversationSource {
 
 	CHATGPT,
-	CLAUDE;
+	CLAUDE,
+	GEMINI;
 
 	public String apiValue() {
 		return ApiEnumValues.of(this);

@@ -19,7 +19,7 @@ const PATHS: {
     to: '/analysis/import',
     who: 'AI 대화 기록이 많다면',
     title: 'AI 대화 가져오기',
-    description: 'ChatGPT·Claude 내보내기 파일을 올리면 바로 분석해요.',
+    description: 'ChatGPT·Claude·Gemini 내보내기 파일을 올리면 바로 분석해요.',
     icon: <MessageSquare size={22} aria-hidden="true" />,
   },
   {

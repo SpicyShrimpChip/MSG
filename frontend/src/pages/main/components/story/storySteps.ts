@@ -20,7 +20,7 @@ export const STORY_STEPS: {
   {
     title: '대화 가져오기',
     headline: '흩어진 AI 대화를\n과목별로 모아요',
-    body: 'ChatGPT·Claude 내보내기 파일을 내 브라우저에서 읽고, 과목 키워드가 든 대화만 골라요.',
+    body: 'ChatGPT·Claude·Gemini 내보내기 파일을 내 브라우저에서 읽고, 과목 키워드가 든 대화만 골라요.',
     screen: '대화 가져오기 화면',
     Scene: ImportScene,
   },
