@@ -2,6 +2,7 @@ export * from './useAiStatus';
 export * from './useConceptStudies';
 export * from './useCourses';
 export * from './useCurriculum';
+export * from './useEmailFeatures';
 export * from './useMaterials';
 export * from './useMe';
 export * from './useNotices';

@@ -52,6 +52,7 @@
 | `ai_analysis_consent` | BOOLEAN | AI 대화 분석 동의(선택) |
 | `ai_analysis_consented_at` | TIMESTAMP(6) NULL | 동의 시각 |
 | `terms_agreed_at`, `privacy_agreed_at` | TIMESTAMP(6) | 필수 동의 시각 |
+| `email_verified_at` | TIMESTAMP(6) NULL | 가입한 이메일을 확인한 시각(V8). 이메일 인증 코드로 가입·비밀번호 재설정·카카오·구글 가입과 연결 때 채운다. 확인하지 않았으면 NULL |
 | `learning_purpose` | VARCHAR(20) DEFAULT `UNDECIDED` | 주된 학습 목적 `EXAM_PREP`/`SELF_DEVELOPMENT`/`WORK`/`UNDECIDED` 퀴즈 만들기의 기본 모드 |
 | `job_field` | VARCHAR(40) NULL | 관심 직무 분야. 목록은 코드 `JobField`(늘릴 때 DB 변경 없음) |
 | `job_field_other` | VARCHAR(30) NULL | `job_field`가 `OTHER`일 때만 짧은 분야 이름 |

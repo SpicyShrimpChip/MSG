@@ -91,6 +91,8 @@ public class PasswordResetService {
 					.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, EmailCodeCheck.EXPIRED.message()));
 			LocalDateTime now = LocalDateTime.now(clock);
 			user.changePassword(passwordHash, now);
+			// 메일로 받은 코드를 입력했으니 이 이메일의 주인이다
+			user.markEmailVerified(now);
 			refreshTokenRepository.revokeAllOfUser(user.getId(), now);
 		});
 		// 비밀번호를 여러 번 틀려 잠긴 이메일도 바로 새 비밀번호로 로그인할 수 있게 푼다(IP 전체 기준은 그대로 둔다)

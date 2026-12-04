@@ -1,5 +1,7 @@
 package com.msg.backend.support;
 
+import com.msg.backend.domain.auth.application.EmailCodeMailer;
+import com.msg.backend.domain.auth.application.EmailVerificationProperties;
 import com.msg.backend.global.storage.LocalFileStorage;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -22,7 +24,7 @@ import org.springframework.test.context.ContextConfiguration;
  * TestDatabaseGuard가 서비스 DB(msg)에서는 실행되지 않게 막고,
  * TestStorage가 파일 저장소를 매번 새 임시 폴더로 바꾼다(개발용 업로드 폴더를 건드리지 않는다).
  * TestLlm·FakeLlmClients로 실제 AI 제공사는, TestKakao·TestGoogle(가짜 서버)로 실제 카카오·구글은 부르지 않는다.
- * 인증 메일은 RecordingEmailSender가 모아 두고 실제로 보내지 않는다.
+ * 인증 메일은 RecordingEmailSender가 모아 두고 실제로 보내지 않는다. 이메일 가입 인증은 SwitchableEmailVerificationPolicy로 켠다.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
@@ -62,6 +64,14 @@ public @interface IntegrationTest {
 		@Primary
 		RecordingEmailSender recordingEmailSender() {
 			return new RecordingEmailSender();
+		}
+
+		// 이메일 가입 인증 스위치를 테스트마다 켠다 (기본은 설정값, 테스트에서는 꺼짐)
+		@Bean
+		@Primary
+		SwitchableEmailVerificationPolicy switchableEmailVerificationPolicy(EmailVerificationProperties properties,
+				EmailCodeMailer mailer) {
+			return new SwitchableEmailVerificationPolicy(properties, mailer);
 		}
 
 		// 학습 분석은 가짜 모델로 돌린다. 테스트마다 resetAll()로 비우고 필요한 모델만 켠다

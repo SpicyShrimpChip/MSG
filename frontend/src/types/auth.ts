@@ -63,6 +63,8 @@ export interface SignupInput {
   jobFieldOther?: string | null;
   // 자동 가입 방지 확인 토큰 (Turnstile을 켰을 때만)
   turnstileToken?: string;
+  // 이메일로 받은 가입 인증 코드 (EmailFeatures.signupVerification이 true일 때만)
+  emailCode?: string;
 }
 
 // 소셜 로그인(카카오·구글)으로 처음 온 사용자의 가입 마무리 정보 (GET /api/auth/social/pending, 서버 DB에는 아직 없다)
@@ -92,6 +94,19 @@ export type DeleteAccountInput = { password: string } | { confirmText: string };
 export interface LoginInput {
   email: string;
   password: string;
+}
+
+// 이메일 인증 기능 상태 (백엔드 EmailFeaturesResponse)
+export interface EmailFeatures {
+  // 이메일 가입에 인증 코드가 필요한지. true면 가입 전에 코드를 받아 SignupInput.emailCode로 보낸다
+  signupVerification: boolean;
+  // 비밀번호 재설정 메일을 보낼 수 있는지
+  passwordReset: boolean;
+}
+
+// 회원가입 인증 코드 요청 (백엔드 SignupCodeRequest)
+export interface SignupCodeInput {
+  email: string;
 }
 
 // 비밀번호 재설정 인증 코드 요청 (백엔드 PasswordResetCodeRequest)

@@ -1,8 +1,8 @@
 import { useState, type SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSingleFlightMutation } from '@/hooks';
+import { useEmailFeatures, useSingleFlightMutation } from '@/hooks';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ME_QUERY_KEY, login, signup } from '@/api';
+import { ME_QUERY_KEY, login, requestSignupCode, signup } from '@/api';
 import { NO_BACKEND } from '@/store';
 import {
   Button,
@@ -51,6 +51,20 @@ function SignupPage() {
     jobFieldOther: '',
   });
   const mismatch = confirm !== '' && confirm !== password;
+  // 이메일 인증(서버 스위치가 켜졌을 때만): 코드를 보낸 이메일과 입력한 코드. 이메일을 고치면 다시 받아야 한다
+  const verification = useEmailFeatures().data?.signupVerification === true;
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [emailCode, setEmailCode] = useState('');
+  const codeReady =
+    !verification ||
+    (codeSentTo === email.trim().toLowerCase() && emailCode.length === 6);
+  const sendCode = useSingleFlightMutation({
+    mutationFn: requestSignupCode,
+    onSuccess: (_, input) => {
+      setCodeSentTo(input.email.toLowerCase());
+      setEmailCode('');
+    },
+  });
   const [botToken, setBotToken] = useState<string | null>(null);
   // 늘리면 자동 가입 방지 확인을 새로 한다
   const [botResetKey, setBotResetKey] = useState(0);
@@ -84,7 +98,7 @@ function SignupPage() {
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!isPasswordValid(password) || password !== confirm) return;
-    if (mutation.isPending || botCheckPending) return;
+    if (mutation.isPending || botCheckPending || !codeReady) return;
     // 서버에서도 같은 규칙으로 다시 검사한다 (이메일 중복, 비밀번호 규칙, 필수 동의)
     mutation.mutate({
       email: email.trim(),
@@ -101,6 +115,7 @@ function SignupPage() {
       jobFieldOther:
         profile.jobField === 'other' ? profile.jobFieldOther.trim() : null,
       ...(BOT_CHECK_ON && botToken ? { turnstileToken: botToken } : {}),
+      ...(verification ? { emailCode } : {}),
     });
   };
 
@@ -112,19 +127,67 @@ function SignupPage() {
         <SocialLoginButtons returnTo={from} divider="after" />
         <div className="flex flex-col gap-6">
           <FormRow label="이메일" htmlFor="signup-email" required>
-            <TextInput
-              id="signup-email"
-              type="email"
-              autoComplete="email"
-              required
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                clearError();
-              }}
-            />
+            <div className="flex gap-2">
+              <TextInput
+                id="signup-email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="name@example.com"
+                className="min-w-0 flex-1"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearError();
+                  if (sendCode.isError) sendCode.reset();
+                }}
+              />
+              {verification && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="shrink-0 px-4"
+                  disabled={sendCode.isPending || email.trim() === ''}
+                  onClick={() => {
+                    if (sendCode.isPending) return;
+                    sendCode.mutate({ email: email.trim() });
+                  }}
+                >
+                  {codeSentTo === email.trim().toLowerCase()
+                    ? '코드 다시 받기'
+                    : '인증 코드 받기'}
+                </Button>
+              )}
+            </div>
+            {verification &&
+              codeSentTo === email.trim().toLowerCase() &&
+              !sendCode.isError && (
+                <p role="status" className="text-caption text-ink-soft">
+                  인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요.
+                  코드는 10분 동안 쓸 수 있어요.
+                </p>
+              )}
+            <ErrorText error={sendCode.error} />
           </FormRow>
+          {verification && codeSentTo === email.trim().toLowerCase() && (
+            <FormRow label="인증 코드" htmlFor="signup-email-code" required>
+              <TextInput
+                id="signup-email-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                placeholder="메일로 받은 6자리 숫자"
+                value={emailCode}
+                onChange={(e) => {
+                  setEmailCode(e.target.value.replace(/\D/g, ''));
+                  clearError();
+                }}
+              />
+            </FormRow>
+          )}
           <FormRow label="비밀번호" htmlFor="signup-password" required>
             <PasswordInput
               id="signup-password"
@@ -218,7 +281,8 @@ function SignupPage() {
               !isPasswordValid(password) ||
               password !== confirm ||
               mutation.isPending ||
-              botCheckPending
+              botCheckPending ||
+              !codeReady
             }
           >
             가입하기

@@ -43,5 +43,8 @@ public record SignupRequest(
 		@Schema(description = "jobField가 other일 때 분야 이름 (30자까지)") String jobFieldOther,
 		// 자동 가입 방지 확인 토큰 (Cloudflare Turnstile). 서버에 비밀 키가 있을 때만 필요하다
 		@Schema(description = "Cloudflare Turnstile 토큰. 서버에서 자동 가입 방지를 켰을 때만 필요")
-		@Size(max = 2048, message = "자동 가입 방지 확인 정보가 올바르지 않아요.") String turnstileToken) {
+		@Size(max = 2048, message = "자동 가입 방지 확인 정보가 올바르지 않아요.") String turnstileToken,
+		// 이메일로 받은 가입 인증 코드. 서버에서 이메일 인증을 켰을 때만 필요하다(GET /api/auth/email-features)
+		@Schema(description = "이메일 인증 코드(6자리). signupVerification이 true일 때만 필요")
+		@Size(max = 20, message = "인증 코드가 맞지 않아요. 메일의 6자리 코드를 다시 확인해 주세요.") String emailCode) {
 }

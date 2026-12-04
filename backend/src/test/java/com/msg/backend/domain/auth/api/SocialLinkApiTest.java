@@ -76,7 +76,10 @@ class SocialLinkApiTest {
 
 		assertThat(KakaoLoginFlow.setCookie(response, REFRESH_COOKIE)).isPresent();
 		assertThat(KakaoLoginFlow.setCookie(response, SIGNUP_COOKIE).orElseThrow()).contains("Max-Age=0");
-		Long userId = userRepository.findByEmail(EMAIL).orElseThrow().getId();
+		User linked = userRepository.findByEmail(EMAIL).orElseThrow();
+		Long userId = linked.getId();
+		// 카카오가 확인한 이메일과 같으므로 이메일 확인됨이 된다
+		assertThat(linked.isEmailVerified()).isTrue();
 		assertThat(socialAccountRepository.findAllByUserId(userId)).singleElement()
 				.extracting(UserSocialAccount::getProviderUserId).isEqualTo("4242");
 		// 다음부터는 카카오로 바로 로그인된다
