@@ -94,6 +94,14 @@ export type DeleteAccountInput = { password: string } | { confirmText: string };
 export interface LoginInput {
   email: string;
   password: string;
+  // 가입한 이메일 확인 코드 (로그인 응답이 EmailVerificationPending이었을 때만)
+  emailCode?: string;
+}
+
+// 비밀번호는 맞지만 가입한 이메일을 아직 확인하지 않아 로그인하지 않은 결과 (서버 LOGIN_EMAIL_VERIFICATION).
+// 서버가 가입한 이메일로 코드를 보냈으니 같은 이메일·비밀번호와 emailCode로 다시 로그인한다. 한 번 확인하면 다시 묻지 않는다
+export interface EmailVerificationPending {
+  emailVerificationRequired: true;
 }
 
 // 이메일 인증 기능 상태 (백엔드 EmailFeaturesResponse)

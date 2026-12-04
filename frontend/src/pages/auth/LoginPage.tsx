@@ -7,7 +7,7 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { ME_QUERY_KEY, login } from '@/api';
+import { ME_QUERY_KEY, login, resendLoginCode } from '@/api';
 import {
   Button,
   ErrorText,
@@ -37,6 +37,9 @@ function LoginPage() {
     state.signedUpEmail ?? state.passwordResetEmail ?? '',
   );
   const [password, setPassword] = useState('');
+  // 가입한 이메일을 아직 확인하지 않은 계정: 서버가 보낸 코드를 넣어 한 번 확인한다(이메일·비밀번호를 고치면 처음부터)
+  const [verifying, setVerifying] = useState(false);
+  const [emailCode, setEmailCode] = useState('');
   // 소셜 로그인이 실패해 돌아온 경우 (?socialError=코드). 취소는 문구 없이 돌아온다
   const [searchParams] = useSearchParams();
   const socialError = socialErrorMessage(searchParams.get('socialError'));
@@ -50,23 +53,46 @@ function LoginPage() {
 
   const mutation = useSingleFlightMutation({
     mutationFn: login,
-    onSuccess: ({ user }) => {
+    onSuccess: (result) => {
+      if ('emailVerificationRequired' in result) {
+        setVerifying(true);
+        setEmailCode('');
+        resend.reset();
+        return;
+      }
       // 이전 사용자의 화면 데이터가 남지 않도록 비우고, 받은 내 정보를 넣어 둔다
       queryClient.clear();
-      queryClient.setQueryData(ME_QUERY_KEY, user);
+      queryClient.setQueryData(ME_QUERY_KEY, result.user);
       navigate(from ?? '/', { replace: true });
     },
   });
+
+  const resend = useSingleFlightMutation({ mutationFn: resendLoginCode });
 
   // 입력을 고치면 지난 로그인 실패 문구를 지운다
   const clearError = () => {
     if (mutation.isError) mutation.reset();
   };
 
+  // 이메일·비밀번호를 고치면 코드 확인을 처음부터 한다
+  const changeCredentials = () => {
+    clearError();
+    if (verifying) {
+      setVerifying(false);
+      setEmailCode('');
+      resend.reset();
+    }
+  };
+
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (mutation.isPending) return;
-    mutation.mutate({ email: email.trim(), password });
+    if (verifying && emailCode.length !== 6) return;
+    mutation.mutate({
+      email: email.trim(),
+      password,
+      ...(verifying ? { emailCode } : {}),
+    });
   };
 
   return (
@@ -94,7 +120,7 @@ function LoginPage() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              clearError();
+              changeCredentials();
             }}
           />
         </FormRow>
@@ -106,7 +132,7 @@ function LoginPage() {
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
-              clearError();
+              changeCredentials();
             }}
           />
           {!passwordResetOff && (
@@ -120,14 +146,58 @@ function LoginPage() {
             </Link>
           )}
         </FormRow>
+        {verifying && (
+          <>
+            <div role="status" className="flex flex-col gap-1 text-body">
+              <p className="text-heading">
+                처음 한 번만 가입한 이메일을 확인할게요.
+              </p>
+              <p className="text-ink-soft">
+                {resend.isSuccess
+                  ? '인증 코드를 다시 보냈어요. '
+                  : '가입한 이메일로 인증 코드를 보냈어요. '}
+                메일이 안 보이면 스팸함도 확인해 주세요.
+              </p>
+            </div>
+            <FormRow label="인증 코드" htmlFor="login-email-code">
+              <TextInput
+                id="login-email-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                placeholder="메일로 받은 6자리 숫자"
+                value={emailCode}
+                onChange={(e) => {
+                  setEmailCode(e.target.value.replace(/\D/g, ''));
+                  clearError();
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (resend.isPending) return;
+                  resend.mutate({ email: email.trim(), password });
+                }}
+                disabled={resend.isPending}
+                className="self-end text-caption font-medium text-ink-soft underline-offset-4 hover:text-primary hover:underline disabled:text-ink-muted"
+              >
+                코드 다시 받기
+              </button>
+            </FormRow>
+            <ErrorText error={resend.error} />
+          </>
+        )}
         <ErrorText error={mutation.error} />
         <Button
           type="submit"
           size="lg"
           className="mt-2"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || (verifying && emailCode.length !== 6)}
         >
-          로그인
+          {verifying ? '확인하고 로그인' : '로그인'}
         </Button>
         <SocialLoginButtons returnTo={from} divider="before" />
         <p className="text-body text-ink-soft">
