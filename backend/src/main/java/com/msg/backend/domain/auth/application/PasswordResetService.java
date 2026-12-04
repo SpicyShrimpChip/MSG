@@ -59,7 +59,7 @@ public class PasswordResetService {
 	 * 비밀번호가 있는 계정이면 인증 코드를 보낸다. 메일이 꺼져 있으면 가입 여부와 상관없이 503.
 	 * 다시 보내기 간격·하루 발송 수에 걸리면 429, 보내지 못하면 503 (EmailCodeMailer)
 	 */
-	public void sendCode(String rawEmail) {
+	public EmailCodeTiming sendCode(String rawEmail) {
 		if (!mailer.available()) {
 			throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, EmailCodeMailer.UNAVAILABLE_MESSAGE);
 		}
@@ -68,6 +68,8 @@ public class PasswordResetService {
 		if (user.isPresent() && user.get().hasPassword()) {
 			mailer.sendCode(email, EmailCodePurpose.PASSWORD_RESET);
 		}
+		// 계정이 없거나 보내지 않은 경우에도 같은 값을 준다(응답으로 가입 여부를 알 수 없게)
+		return codeService.freshTiming();
 	}
 
 	/**

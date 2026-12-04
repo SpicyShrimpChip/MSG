@@ -102,6 +102,16 @@ export interface LoginInput {
 // 서버가 가입한 이메일로 코드를 보냈으니 같은 이메일·비밀번호와 emailCode로 다시 로그인한다. 한 번 확인하면 다시 묻지 않는다
 export interface EmailVerificationPending {
   emailVerificationRequired: true;
+  // 보낸 코드의 남은 시간. 이 값을 주기 전의 서버면 null
+  emailCode: EmailCodeTiming | null;
+}
+
+// 보낸 인증 코드의 남은 시간 (백엔드 EmailCodeTimingResponse). 화면은 이 값으로 입력란 타이머와 다시 받기 대기 시간을 센다
+export interface EmailCodeTiming {
+  // 코드를 쓸 수 있는 남은 초
+  expiresInSeconds: number;
+  // 다시 받을 수 있을 때까지 남은 초 (0이면 바로)
+  resendAfterSeconds: number;
 }
 
 // 이메일 인증 기능 상태 (백엔드 EmailFeaturesResponse)

@@ -1,6 +1,11 @@
 import { useState, type SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEmailFeatures, useSingleFlightMutation } from '@/hooks';
+import {
+  formatCountdown,
+  useCountdown,
+  useEmailFeatures,
+  useSingleFlightMutation,
+} from '@/hooks';
 import {
   Link,
   useLocation,
@@ -16,7 +21,9 @@ import {
   TextInput,
 } from '@/components';
 import { safeReturnTo, socialErrorMessage } from '@/utils';
+import type { EmailCodeTiming } from '@/types';
 import AuthCard from './components/AuthCard';
+import EmailCodeInput from './components/EmailCodeInput';
 import SocialLoginButtons from './components/SocialLoginButtons';
 import MockAuthNotice from './components/MockAuthNotice';
 
@@ -51,6 +58,19 @@ function LoginPage() {
   // 메일 기능이 꺼진 서버면 비밀번호 재설정 링크를 숨긴다 (상태를 모르면 보여 준다)
   const passwordResetOff = useEmailFeatures().data?.passwordReset === false;
 
+  // 보낸 코드의 남은 시간과 다시 받을 수 있을 때까지 남은 시간 (서버가 알려 준 값으로 센다)
+  const codeTimer = useCountdown();
+  const resendTimer = useCountdown();
+  const startTimers = (timing: EmailCodeTiming | null) => {
+    if (timing) {
+      codeTimer.start(timing.expiresInSeconds);
+      resendTimer.start(timing.resendAfterSeconds);
+    } else {
+      codeTimer.reset();
+      resendTimer.reset();
+    }
+  };
+
   const mutation = useSingleFlightMutation({
     mutationFn: login,
     onSuccess: (result) => {
@@ -58,6 +78,7 @@ function LoginPage() {
         setVerifying(true);
         setEmailCode('');
         resend.reset();
+        startTimers(result.emailCode);
         return;
       }
       // 이전 사용자의 화면 데이터가 남지 않도록 비우고, 받은 내 정보를 넣어 둔다
@@ -67,7 +88,13 @@ function LoginPage() {
     },
   });
 
-  const resend = useSingleFlightMutation({ mutationFn: resendLoginCode });
+  const resend = useSingleFlightMutation({
+    mutationFn: resendLoginCode,
+    onSuccess: (timing) => {
+      setEmailCode('');
+      startTimers(timing);
+    },
+  });
 
   // 입력을 고치면 지난 로그인 실패 문구를 지운다
   const clearError = () => {
@@ -81,13 +108,15 @@ function LoginPage() {
       setVerifying(false);
       setEmailCode('');
       resend.reset();
+      codeTimer.reset();
+      resendTimer.reset();
     }
   };
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (mutation.isPending) return;
-    if (verifying && emailCode.length !== 6) return;
+    if (verifying && (emailCode.length !== 6 || codeTimer.expired)) return;
     mutation.mutate({
       email: email.trim(),
       password,
@@ -153,20 +182,15 @@ function LoginPage() {
                 처음 한 번만 가입한 이메일을 확인할게요.
               </p>
               <p className="text-ink-soft">
-                {resend.isSuccess
-                  ? '인증 코드를 다시 보냈어요. '
-                  : '가입한 이메일로 인증 코드를 보냈어요. '}
-                메일이 안 보이면 스팸함도 확인해 주세요.
+                {codeTimer.expired
+                  ? '코드를 쓸 수 있는 시간이 지났어요. 코드를 다시 받아 주세요.'
+                  : `${resend.isSuccess ? '인증 코드를 다시 보냈어요.' : '가입한 이메일로 인증 코드를 보냈어요.'} 메일이 안 보이면 스팸함도 확인해 주세요.`}
               </p>
             </div>
             <FormRow label="인증 코드" htmlFor="login-email-code">
-              <TextInput
+              <EmailCodeInput
                 id="login-email-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
+                remaining={codeTimer.running ? codeTimer.remaining : null}
                 required
                 placeholder="메일로 받은 6자리 숫자"
                 value={emailCode}
@@ -178,13 +202,17 @@ function LoginPage() {
               <button
                 type="button"
                 onClick={() => {
-                  if (resend.isPending) return;
+                  if (resend.isPending || resendTimer.remaining > 0) return;
                   resend.mutate({ email: email.trim(), password });
                 }}
-                disabled={resend.isPending}
+                disabled={resend.isPending || resendTimer.remaining > 0}
                 className="self-end text-caption font-medium text-ink-soft underline-offset-4 hover:text-primary hover:underline disabled:text-ink-muted"
               >
-                {resend.isPending ? '보내는 중…' : '코드 다시 받기'}
+                {resend.isPending
+                  ? '보내는 중…'
+                  : resendTimer.remaining > 0
+                    ? `코드 다시 받기 ${formatCountdown(resendTimer.remaining)}`
+                    : '코드 다시 받기'}
               </button>
               <span role="status" className="sr-only">
                 {resend.isPending ? '인증 코드를 보내고 있어요' : ''}
@@ -198,7 +226,10 @@ function LoginPage() {
           type="submit"
           size="lg"
           className="mt-2"
-          disabled={mutation.isPending || (verifying && emailCode.length !== 6)}
+          disabled={
+            mutation.isPending ||
+            (verifying && (emailCode.length !== 6 || codeTimer.expired))
+          }
         >
           {mutation.isPending
             ? '확인 중…'

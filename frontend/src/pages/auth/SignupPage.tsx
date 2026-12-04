@@ -1,6 +1,11 @@
 import { useState, type SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEmailFeatures, useSingleFlightMutation } from '@/hooks';
+import {
+  formatCountdown,
+  useCountdown,
+  useEmailFeatures,
+  useSingleFlightMutation,
+} from '@/hooks';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ME_QUERY_KEY, login, requestSignupCode, signup } from '@/api';
 import { NO_BACKEND } from '@/store';
@@ -16,6 +21,7 @@ import {
 import type { SignupInput } from '@/types';
 import { isPasswordValid } from '@/utils';
 import AuthCard from './components/AuthCard';
+import EmailCodeInput from './components/EmailCodeInput';
 import SocialLoginButtons from './components/SocialLoginButtons';
 import MockAuthNotice from './components/MockAuthNotice';
 import PasswordRules from './components/PasswordRules';
@@ -55,16 +61,27 @@ function SignupPage() {
   const verification = useEmailFeatures().data?.signupVerification === true;
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [emailCode, setEmailCode] = useState('');
+  // 보낸 코드의 남은 시간과 다시 받을 수 있을 때까지 남은 시간 (서버가 알려 준 값으로 센다)
+  const codeTimer = useCountdown();
+  const resendTimer = useCountdown();
+  const codeSent = codeSentTo === email.trim().toLowerCase();
   const codeReady =
-    !verification ||
-    (codeSentTo === email.trim().toLowerCase() && emailCode.length === 6);
+    !verification || (codeSent && emailCode.length === 6 && !codeTimer.expired);
   const sendCode = useSingleFlightMutation({
     mutationFn: requestSignupCode,
-    onSuccess: (_, input) => {
+    onSuccess: (timing, input) => {
       setCodeSentTo(input.email.toLowerCase());
       setEmailCode('');
+      if (timing) {
+        codeTimer.start(timing.expiresInSeconds);
+        resendTimer.start(timing.resendAfterSeconds);
+      } else {
+        codeTimer.reset();
+        resendTimer.reset();
+      }
     },
   });
+  const waitingResend = codeSent && resendTimer.remaining > 0;
   const [botToken, setBotToken] = useState<string | null>(null);
   // 늘리면 자동 가입 방지 확인을 새로 한다
   const [botResetKey, setBotResetKey] = useState(0);
@@ -147,7 +164,9 @@ function SignupPage() {
                   type="button"
                   variant="secondary"
                   className="shrink-0 px-4"
-                  disabled={sendCode.isPending || email.trim() === ''}
+                  disabled={
+                    sendCode.isPending || email.trim() === '' || waitingResend
+                  }
                   onClick={() => {
                     if (sendCode.isPending) return;
                     sendCode.mutate({ email: email.trim() });
@@ -155,34 +174,31 @@ function SignupPage() {
                 >
                   {sendCode.isPending
                     ? '보내는 중…'
-                    : codeSentTo === email.trim().toLowerCase()
-                      ? '코드 다시 받기'
-                      : '인증 코드 받기'}
+                    : waitingResend
+                      ? `다시 받기 ${formatCountdown(resendTimer.remaining)}`
+                      : codeSent
+                        ? '코드 다시 받기'
+                        : '인증 코드 받기'}
                 </Button>
               )}
               <span role="status" className="sr-only">
                 {sendCode.isPending ? '인증 코드를 보내고 있어요' : ''}
               </span>
             </div>
-            {verification &&
-              codeSentTo === email.trim().toLowerCase() &&
-              !sendCode.isError && (
-                <p role="status" className="text-caption text-ink-soft">
-                  인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요.
-                  코드는 10분 동안 쓸 수 있어요.
-                </p>
-              )}
+            {verification && codeSent && !sendCode.isError && (
+              <p role="status" className="text-caption text-ink-soft">
+                {codeTimer.expired
+                  ? '코드를 쓸 수 있는 시간이 지났어요. 코드를 다시 받아 주세요.'
+                  : '인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요.'}
+              </p>
+            )}
             <ErrorText error={sendCode.error} />
           </FormRow>
-          {verification && codeSentTo === email.trim().toLowerCase() && (
+          {verification && codeSent && (
             <FormRow label="인증 코드" htmlFor="signup-email-code" required>
-              <TextInput
+              <EmailCodeInput
                 id="signup-email-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
+                remaining={codeTimer.running ? codeTimer.remaining : null}
                 required
                 placeholder="메일로 받은 6자리 숫자"
                 value={emailCode}

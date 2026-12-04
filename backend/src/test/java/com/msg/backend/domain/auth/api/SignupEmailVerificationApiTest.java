@@ -83,7 +83,10 @@ class SignupEmailVerificationApiTest {
 		verificationPolicy.enableSignup();
 		features().andExpect(jsonPath("$.data.signupVerification").value(true));
 
-		requestCode("Verify@Example.com").andExpect(status().isOk());
+		requestCode("Verify@Example.com")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.expiresInSeconds").value(600))
+				.andExpect(jsonPath("$.data.resendAfterSeconds").value(60));
 		String code = emailSender.lastCodeTo(EMAIL);
 		assertThat(emailSender.sent().get(0).subject()).contains("회원가입");
 

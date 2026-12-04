@@ -68,10 +68,15 @@ public class AuthService {
 	}
 
 	/** 로그인 결과. accessToken이 null이면 이메일 확인 코드를 보냈고 아직 로그인하지 않았다 */
-	public record LoginResult(String accessToken, String refreshToken, UserResponse user) {
+	// emailCode: 로그인하지 않고 이메일 확인 코드를 기다릴 때만 그 코드의 남은 시간
+	public record LoginResult(String accessToken, String refreshToken, UserResponse user, EmailCodeTiming emailCode) {
 
-		static LoginResult emailVerificationPending() {
-			return new LoginResult(null, null, null);
+		public LoginResult(String accessToken, String refreshToken, UserResponse user) {
+			this(accessToken, refreshToken, user, null);
+		}
+
+		static LoginResult emailVerificationPending(EmailCodeTiming emailCode) {
+			return new LoginResult(null, null, null, emailCode);
 		}
 
 		public boolean emailVerificationRequired() {
@@ -138,7 +143,9 @@ public class AuthService {
 		}
 		String email = user.getEmail();
 		if (!StringUtils.hasText(request.emailCode())) {
-			return sendLoginCode(user, true) ? LoginResult.emailVerificationPending() : startSession(user);
+			return sendLoginCode(user, true)
+					? LoginResult.emailVerificationPending(codeService.timingOf(email, EmailCodePurpose.LOGIN))
+					: startSession(user);
 		}
 		codeService.verify(email, EmailCodePurpose.LOGIN, request.emailCode()).orThrow();
 		userRepository.markEmailVerified(user.getId(), LocalDateTime.now(clock));
@@ -154,12 +161,13 @@ public class AuthService {
 	 * 로그인 확인 코드를 다시 보낸다. 비밀번호를 로그인과 같이 확인하고(틀리면 401·429), 다시 보내기 간격·발송 수에 걸리면 429.
 	 * 이미 확인한 계정이거나 확인이 꺼져 있으면 400
 	 */
-	public void resendLoginCode(LoginRequest request, String clientIp) {
+	public EmailCodeTiming resendLoginCode(LoginRequest request, String clientIp) {
 		User user = authenticate(request, clientIp);
 		if (user.isEmailVerified() || !verificationPolicy.loginRequired()) {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, ALREADY_VERIFIED_MESSAGE);
 		}
 		sendLoginCode(user, false);
+		return codeService.freshTiming();
 	}
 
 	/**

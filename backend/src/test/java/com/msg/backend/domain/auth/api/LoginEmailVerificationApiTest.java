@@ -79,7 +79,8 @@ class LoginEmailVerificationApiTest {
 		login(null)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.accessToken").isString())
-				.andExpect(jsonPath("$.data.emailVerificationRequired").value(false));
+				.andExpect(jsonPath("$.data.emailVerificationRequired").value(false))
+				.andExpect(jsonPath("$.data.emailCode").doesNotExist());
 		assertThat(emailSender.sent()).isEmpty();
 	}
 
@@ -92,6 +93,8 @@ class LoginEmailVerificationApiTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.emailVerificationRequired").value(true))
 				.andExpect(jsonPath("$.data.accessToken").doesNotExist())
+				.andExpect(jsonPath("$.data.emailCode.expiresInSeconds").value(600))
+				.andExpect(jsonPath("$.data.emailCode.resendAfterSeconds").value(60))
 				.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
 		assertThat(refreshTokenRepository.count()).isZero();
 		String code = emailSender.lastCodeTo(EMAIL);
@@ -148,7 +151,12 @@ class LoginEmailVerificationApiTest {
 		login(null);
 		String code = emailSender.lastCodeTo(EMAIL);
 
-		login(null).andExpect(jsonPath("$.data.emailVerificationRequired").value(true));
+		// 이미 보낸 코드의 남은 시간을 준다
+		clock.advance(Duration.ofSeconds(20));
+		login(null)
+				.andExpect(jsonPath("$.data.emailVerificationRequired").value(true))
+				.andExpect(jsonPath("$.data.emailCode.expiresInSeconds").value(580))
+				.andExpect(jsonPath("$.data.emailCode.resendAfterSeconds").value(40));
 		assertThat(emailSender.sent()).hasSize(1);
 		login(code).andExpect(jsonPath("$.data.accessToken").isString());
 	}
@@ -164,7 +172,10 @@ class LoginEmailVerificationApiTest {
 				.andExpect(jsonPath("$.message").value("인증 코드는 60초 뒤에 다시 받을 수 있어요."));
 
 		clock.advance(Duration.ofSeconds(61));
-		resend().andExpect(status().isOk());
+		resend()
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.expiresInSeconds").value(600))
+				.andExpect(jsonPath("$.data.resendAfterSeconds").value(60));
 		assertThat(emailSender.sent()).hasSize(2);
 		login(emailSender.lastCodeTo(EMAIL)).andExpect(jsonPath("$.data.accessToken").isString());
 	}
