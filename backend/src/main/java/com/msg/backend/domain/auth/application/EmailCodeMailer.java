@@ -33,8 +33,8 @@ public class EmailCodeMailer {
 		return emailSender.enabled();
 	}
 
-	/** 코드를 만들어 보낸다. 다시 보내기 간격·발송 수에 걸리면 429, 메일이 꺼져 있거나 보내지 못하면 503 */
-	public void sendCode(String email, EmailCodePurpose purpose) {
+	/** 코드를 만들어 보내고 그 코드의 남은 시간을 돌려준다. 다시 보내기 간격·발송 수에 걸리면 429, 메일이 꺼져 있거나 보내지 못하면 503 */
+	public EmailCodeTiming sendCode(String email, EmailCodePurpose purpose) {
 		if (!available()) {
 			throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, UNAVAILABLE_MESSAGE);
 		}
@@ -45,6 +45,7 @@ public class EmailCodeMailer {
 			codeService.discard(issued.id());
 			throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, UNAVAILABLE_MESSAGE);
 		}
+		return codeService.freshTiming();
 	}
 
 	EmailMessage message(IssuedEmailCode issued, EmailCodePurpose purpose) {

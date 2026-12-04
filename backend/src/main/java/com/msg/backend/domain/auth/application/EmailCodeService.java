@@ -82,6 +82,30 @@ public class EmailCodeService {
 		return new IssuedEmailCode(saved.getId(), email, code, properties.ttl());
 	}
 
+	/** 방금 보낸 코드의 남은 시간(설정값 그대로) */
+	public EmailCodeTiming freshTiming() {
+		return new EmailCodeTiming(properties.ttl().toSeconds(), properties.resendCooldown().toSeconds());
+	}
+
+	/**
+	 * 가장 최근 코드의 남은 시간. 새로 보내지 않고 이미 보낸 코드를 쓰게 할 때(로그인 확인 코드의 다시 보내기 간격 안) 쓴다.
+	 * 코드가 없으면 설정값을 돌려준다
+	 */
+	@Transactional(readOnly = true)
+	public EmailCodeTiming timingOf(String rawEmail, EmailCodePurpose purpose) {
+		LocalDateTime now = now();
+		return repository.findFirstByEmailAndPurposeOrderByCreatedAtDescIdDesc(Emails.normalize(rawEmail), purpose)
+				.map(code -> new EmailCodeTiming(secondsUntil(now, code.getCreatedAt().plus(properties.ttl())),
+						secondsUntil(now, code.getCreatedAt().plus(properties.resendCooldown()))))
+				.orElseGet(this::freshTiming);
+	}
+
+	// 남은 시간을 초로 올림한다(0 미만은 0)
+	private static long secondsUntil(LocalDateTime now, LocalDateTime until) {
+		long millis = Duration.between(now, until).toMillis();
+		return millis <= 0 ? 0 : (millis + 999) / 1000;
+	}
+
 	/** 메일을 보내지 못한 코드를 지운다. 사용자가 받지 못한 코드가 다시 보내기 간격·발송 수에 잡히지 않게 */
 	@Transactional
 	public void discard(Long id) {
