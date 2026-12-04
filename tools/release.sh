@@ -7,7 +7,7 @@
 set -euo pipefail
 
 REPO=SpicyShrimpChip/MSG
-SITE_URL=https://lms-seven-tawny.vercel.app
+SITE_URL=https://mystudyguide.dev
 IMAGE=ghcr.io/spicyshrimpchip/msg-backend
 WAIT_MINUTES=20
 

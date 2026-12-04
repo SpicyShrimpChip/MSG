@@ -14,7 +14,7 @@ permissions:
 
 env:
   IMAGE: ghcr.io/spicyshrimpchip/msg-backend
-  SITE_URL: https://lms-seven-tawny.vercel.app
+  SITE_URL: https://mystudyguide.dev
 
 jobs:
   verify:

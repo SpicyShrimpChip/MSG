@@ -11,7 +11,7 @@
 
 <div align="center">
 
-**[체험 바로 시작 (예시 데이터)](https://lms-seven-tawny.vercel.app/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://lms-seven-tawny.vercel.app)** · **[시연 영상 (YouTube)](https://youtu.be/cMIesU6opUY)** · **[문서·발표자료 (Notion)](docs/notion/project-report.md)**
+**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/cMIesU6opUY)** · **[문서·발표자료 (Notion)](docs/notion/project-report.md)**
 
 </div>
 
