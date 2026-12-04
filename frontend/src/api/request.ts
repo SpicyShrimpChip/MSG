@@ -25,6 +25,10 @@ export class ApiError extends Error {
 // 첫 응답을 120초까지만 기다리므로, 서버 시간 예산(app.quiz.*-deadline 등 100초)보다 길고 120초보다 짧게 둔다
 export const AI_REQUEST_TIMEOUT_MS = 115_000;
 
+// 인증 코드 메일을 보내는 요청(가입 코드·비밀번호 재설정 코드·로그인 확인 코드)의 timeout. 서버는 메일을 다 보낸 뒤 응답하고,
+// SMTP 연결 5초·응답 10초(application.yaml spring.mail)까지 기다리므로 기본 5초로는 메일은 갔는데 화면만 실패로 보일 수 있다
+export const MAIL_REQUEST_TIMEOUT_MS = 30_000;
+
 export const TIMEOUT_MESSAGE =
   '응답이 오래 걸려 기다리기를 멈췄어요. 서버에서는 아직 처리하고 있을 수 있으니 잠시 뒤 다시 확인해 주세요.';
 

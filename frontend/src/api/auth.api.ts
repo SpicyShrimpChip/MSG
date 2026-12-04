@@ -17,7 +17,7 @@ import type {
 import { hasSessionHint, useAuthStore } from '@/store/useAuthStore';
 import { refreshAccessToken } from './axios';
 import { NO_BACKEND, useDemoStore } from '@/store/useDemoStore';
-import { request } from './request';
+import { MAIL_REQUEST_TIMEOUT_MS, request } from './request';
 
 // 인증은 목업 없이 항상 실제 백엔드를 부른다 (가짜 로그인은 보안 흐름을 검증할 수 없다)
 
@@ -38,6 +38,7 @@ export async function requestSignupCode(input: SignupCodeInput): Promise<void> {
   await request<null>({
     method: 'POST',
     url: '/auth/signup/code',
+    timeout: MAIL_REQUEST_TIMEOUT_MS,
     data: input,
   });
 }
@@ -57,6 +58,7 @@ export async function login(
   >({
     method: 'POST',
     url: '/auth/login',
+    timeout: MAIL_REQUEST_TIMEOUT_MS,
     data: input,
   });
   if (result.emailVerificationRequired) {
@@ -72,6 +74,7 @@ export async function resendLoginCode(input: LoginInput): Promise<void> {
   await request<null>({
     method: 'POST',
     url: '/auth/login/code',
+    timeout: MAIL_REQUEST_TIMEOUT_MS,
     data: { email: input.email, password: input.password },
   });
 }
@@ -120,6 +123,7 @@ export async function requestPasswordResetCode(
   await request<null>({
     method: 'POST',
     url: '/auth/password-reset/code',
+    timeout: MAIL_REQUEST_TIMEOUT_MS,
     data: input,
   });
 }

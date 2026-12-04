@@ -153,11 +153,16 @@ function SignupPage() {
                     sendCode.mutate({ email: email.trim() });
                   }}
                 >
-                  {codeSentTo === email.trim().toLowerCase()
-                    ? '코드 다시 받기'
-                    : '인증 코드 받기'}
+                  {sendCode.isPending
+                    ? '보내는 중…'
+                    : codeSentTo === email.trim().toLowerCase()
+                      ? '코드 다시 받기'
+                      : '인증 코드 받기'}
                 </Button>
               )}
+              <span role="status" className="sr-only">
+                {sendCode.isPending ? '인증 코드를 보내고 있어요' : ''}
+              </span>
             </div>
             {verification &&
               codeSentTo === email.trim().toLowerCase() &&
