@@ -52,6 +52,6 @@ class SignupAttemptLimiterTest {
 
 	private SignupAttemptLimiter limiter(int maxPerIp, Duration window) {
 		return new SignupAttemptLimiter(new AuthProperties(Duration.ofDays(14), Duration.ZERO, null, null,
-				new AuthProperties.SignupAttempt(maxPerIp, window)), clock);
+				new AuthProperties.SignupAttempt(maxPerIp, window), null), clock);
 	}
 }

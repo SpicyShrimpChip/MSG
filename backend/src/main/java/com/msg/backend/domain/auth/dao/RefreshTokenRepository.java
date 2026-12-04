@@ -27,6 +27,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 	@Query("update RefreshToken t set t.revokedAt = :now where t.sessionId = :sessionId and t.revokedAt is null")
 	int revokeSession(String sessionId, LocalDateTime now);
 
+	// 한 사용자의 살아 있는 토큰을 모두 폐기한다 (비밀번호 재설정: 모든 기기에서 로그아웃)
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update RefreshToken t set t.revokedAt = :now where t.userId = :userId and t.revokedAt is null")
+	int revokeAllOfUser(Long userId, LocalDateTime now);
+
 	// 살아 있는 세션이면 그 세션 주인의 현재 역할을 한 번에 읽는다 (토큰 주인과 세션 주인이 같아야 한다)
 	@Query("select distinct u.role from RefreshToken t, User u where u.id = t.userId and t.userId = :userId"
 			+ " and t.sessionId = :sessionId and t.revokedAt is null and t.expiresAt > :now")
