@@ -10,7 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.msg.backend.domain.auth.application.EmailCodeService;
+import com.msg.backend.domain.auth.dao.EmailCodeRepository;
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
+import com.msg.backend.domain.auth.entity.EmailCode;
+import com.msg.backend.domain.auth.entity.EmailCodePurpose;
 import com.msg.backend.domain.quiz.application.QuizFixtures;
 import com.msg.backend.domain.user.dao.UserRepository;
 import com.msg.backend.global.llm.LlmProvider;
@@ -55,6 +59,10 @@ class WithdrawalApiTest {
 	private FakeLlmClients fakeLlm;
 	@Autowired
 	private FileStorage fileStorage;
+	@Autowired
+	private EmailCodeService emailCodeService;
+	@Autowired
+	private EmailCodeRepository emailCodeRepository;
 
 	private String token;
 	private String otherToken;
@@ -64,6 +72,7 @@ class WithdrawalApiTest {
 		fakeLlm.resetAll();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
+		emailCodeRepository.deleteAllInBatch();
 		token = signupAndLogin("me@example.com");
 		otherToken = signupAndLogin("other@example.com");
 	}
@@ -123,6 +132,16 @@ class WithdrawalApiTest {
 				.andExpect(status().isUnauthorized());
 		mockMvc.perform(get("/api/courses").header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
 				.andExpect(jsonPath("$.data[0].id").value(otherCourse));
+	}
+
+	@Test
+	void 탈퇴하면_내_이메일의_인증_코드도_지워진다() throws Exception {
+		emailCodeService.issue("me@example.com", EmailCodePurpose.PASSWORD_RESET);
+		emailCodeService.issue("other@example.com", EmailCodePurpose.PASSWORD_RESET);
+
+		withdraw(token, PASSWORD).andExpect(status().isOk());
+
+		assertThat(emailCodeRepository.findAll()).extracting(EmailCode::getEmail).containsExactly("other@example.com");
 	}
 
 	@Test

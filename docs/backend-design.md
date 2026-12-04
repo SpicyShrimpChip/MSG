@@ -20,7 +20,7 @@
 
 | 영역 | 테이블 | 내용 |
 | --- | --- | --- |
-| 회원·세션·공지 | `users`, `refresh_token`, `user_social_account`, `withdrawn_account`, `notice` | 회원, 로그인 세션, 카카오 연결(회원번호만), 탈퇴 뒤 재가입 제한(이메일 HMAC만), 공지사항(본문 `content`는 글자만 저장, 수정 시각 `updated_at`, 작성한 관리자 `author_id`는 탈퇴하면 NULL) |
+| 회원·세션·공지 | `users`, `refresh_token`, `user_social_account`, `withdrawn_account`, `email_code`, `notice` | 회원, 로그인 세션, 카카오 연결(회원번호만), 탈퇴 뒤 재가입 제한(이메일 HMAC만), 이메일 인증 코드(BCrypt 해시만, 24시간 뒤 삭제), 공지사항(본문 `content`는 글자만 저장, 수정 시각 `updated_at`, 작성한 관리자 `author_id`는 탈퇴하면 NULL) |
 | 내 과목 | `course`, `course_keyword` | 내 과목과 키워드(입력 순서 `sort_order`) |
 | 학습자료 | `material`, `file_deletion_task`, `material_concept`, `material_summary` | 올린 자료의 정보(파일 내용은 저장소), 지우지 못한 저장소 파일의 재시도 목록, 자료에서 뽑아 근거를 확인한 핵심 개념, 요약본. 자료·사용자 삭제 때 CASCADE(`file_deletion_task`는 FK 없음) |
 | AI 대화 가져오기 | `conversation_import`, `conversation_import_request`, `conversation`, `conversation_part`, `conversation_message` | 가져오기 작업과 받은 요청 번호(재전송 중복 방지), 대화·조각·메시지. 프론트가 가린 글만 저장한다 |
@@ -378,7 +378,7 @@ cd ..
 
 ```sql
 \c msg
-\dt                                                     -- users, refresh_token, user_*, withdrawn_account, notice, course*, material*, file_deletion_task, conversation*, analysis_*, concept_*, quiz*, ai_daily_usage, flyway_schema_history
+\dt                                                     -- users, refresh_token, user_*, withdrawn_account, email_code, notice, course*, material*, file_deletion_task, conversation*, analysis_*, concept_*, quiz*, ai_daily_usage, flyway_schema_history
 SELECT version, description, success, installed_on FROM flyway_schema_history ORDER BY installed_rank;
 \d users                                                -- uk_users_email UNIQUE
 SELECT extname, extversion FROM pg_extension;            -- vector

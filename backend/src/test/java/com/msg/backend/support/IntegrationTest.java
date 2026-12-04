@@ -22,6 +22,7 @@ import org.springframework.test.context.ContextConfiguration;
  * TestDatabaseGuard가 서비스 DB(msg)에서는 실행되지 않게 막고,
  * TestStorage가 파일 저장소를 매번 새 임시 폴더로 바꾼다(개발용 업로드 폴더를 건드리지 않는다).
  * TestLlm·FakeLlmClients로 실제 AI 제공사는, TestKakao·TestGoogle(가짜 서버)로 실제 카카오·구글은 부르지 않는다.
+ * 인증 메일은 RecordingEmailSender가 모아 두고 실제로 보내지 않는다.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
@@ -54,6 +55,13 @@ public @interface IntegrationTest {
 		@Primary
 		PasswordEncoder fastPasswordEncoder() {
 			return new BCryptPasswordEncoder(4);
+		}
+
+		// 인증 메일은 실제로 보내지 않고 모아 둔다. 테스트마다 reset()으로 비운다
+		@Bean
+		@Primary
+		RecordingEmailSender recordingEmailSender() {
+			return new RecordingEmailSender();
 		}
 
 		// 학습 분석은 가짜 모델로 돌린다. 테스트마다 resetAll()로 비우고 필요한 모델만 켠다

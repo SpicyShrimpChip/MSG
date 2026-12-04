@@ -14,6 +14,10 @@ spring:
     locations: classpath:db/migration,classpath:db/seed,classpath:db/vector
 
 app:
+  # 로컬에서는 메일을 보내지 않고 인증 코드를 서버 로그에서 본다. 실제 SES로 보내 보려면 backend/.env에 MAIL_LOG_ONLY=false와 MAIL_* 값을 넣는다
+  mail:
+    log-only: ${MAIL_LOG_ONLY:true}
+
   jwt:
     # 로컬도 .env의 고정 키를 쓴다 (서버를 다시 띄워도 로그인이 유지되게)
     allow-ephemeral-secret: false
