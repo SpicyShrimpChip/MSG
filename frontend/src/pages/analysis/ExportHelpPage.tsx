@@ -33,7 +33,7 @@ interface ExportHelp {
 const EXPORT_HELP: Record<string, ExportHelp> = {
   // 2026-12-02 OpenAI 한국어 도움말로 확인(24시간·최대 7일·Business·Enterprise 불가).
   // 2026-12-03 한국어 웹 화면·Windows 앱·신청 메일로 확인(메뉴 이름 "데이터 관리", 확인 창, 앱은 다시 로그인 요구).
-  // 준비 완료 메일은 아직 못 봤다. 메일 제목을 확인하면 mailSubject를 더한다
+  // 2026-12-04 준비 완료 메일로 확인(제목·버튼 이름), 받은 zip의 대화 6개로 Work 대화가 빠지는 것을 확인.
   chatgpt: {
     name: 'ChatGPT',
     summary: 'ChatGPT에서 내 대화 파일을 받는 방법이에요.',
@@ -68,6 +68,7 @@ const EXPORT_HELP: Record<string, ExportHelp> = {
       {
         title: '메일이 오면 [데이터 내보내기 다운로드]를 눌러요',
         description: 'zip 파일 하나가 받아져요.',
+        mailSubject: 'ChatGPT - 데이터 내보내기 준비를 마쳤습니다',
       },
       {
         title: '받은 zip 파일을 그대로 올려요',
@@ -79,10 +80,11 @@ const EXPORT_HELP: Record<string, ExportHelp> = {
       'Windows용 ChatGPT 앱에서는 다시 로그인하라는 안내가 뜨고 신청이 안 될 수 있어요. 그럴 때는 PC 브라우저에서 신청해 주세요.',
       '회사용(Business·Enterprise) 계정은 직접 내보낼 수 없어요.',
       '지운 대화는 내보내기에 들어 있지 않아요.',
+      'ChatGPT 앱의 Work로 만든 대화는 내보내기 파일에 들어가지 않을 수 있어요.',
       'zip 안의 사진·첨부 파일은 읽지 않고, 대화 글만 읽어요.',
       '메일이 안 보이면 스팸함도 확인해 주세요.',
     ],
-    checkedAt: '2026년 12월 2일',
+    checkedAt: '2026년 12월 4일',
     officialUrl:
       'https://help.openai.com/ko-kr/articles/7260999-exporting-your-chatgpt-history-and-data',
     officialInKorean: true,

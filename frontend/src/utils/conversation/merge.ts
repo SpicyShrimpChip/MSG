@@ -1,6 +1,10 @@
 import type { ClaudeManifest } from './manifest';
 import { compareLatestFirst } from './shared';
-import type { ParseResult, ParsedConversation } from './types';
+import type {
+  ConversationMessage,
+  ParseResult,
+  ParsedConversation,
+} from './types';
 
 export interface FileParseResult {
   fileName: string;
@@ -57,7 +61,48 @@ export function mergeParseResults(files: FileParseResult[]): MergedImport {
     }
   }
 
+  const trimmed = dropCopiedPrefixes([...byKey.values()]);
+  duplicateCount += trimmed.dropped;
+
   // 날짜가 없는 대화는 맨 뒤로
-  const conversations = [...byKey.values()].sort(compareLatestFirst);
+  const conversations = trimmed.conversations.sort(compareLatestFirst);
   return { conversations, skippedCount, duplicateCount, errors, notices: [] };
+}
+
+const sameMessage = (a: ConversationMessage, b: ConversationMessage) =>
+  a.role === b.role && a.text === b.text;
+
+// ChatGPT 브랜치 대화는 원본의 앞부분을 그대로 복사해 가져서, 같이 올라오면 같은 질문이 두 번 읽힌다.
+// 앞부분이 똑같은 원본이 이 가져오기 안에 있을 때만 복사분을 빼고 분기 뒤 메시지만 남긴다
+// (원본이 없으면 그 내용을 읽을 곳이 여기뿐이라 그대로 둔다). 분기 뒤 새 메시지가 없으면 대화를 뺀다.
+// 브랜치끼리는 서로의 원본으로 치지 않는다(원본이 없는 채 브랜치 둘이 서로 앞부분을 빼면 내용이 사라진다)
+function dropCopiedPrefixes(conversations: ParsedConversation[]) {
+  let dropped = 0;
+  const result: ParsedConversation[] = [];
+
+  for (const conversation of conversations) {
+    const { copiedPrefixCount: count, ...rest } = conversation;
+    if (!count) {
+      result.push(rest);
+      continue;
+    }
+    const prefix = conversation.messages.slice(0, count);
+    const hasOriginal = conversations.some(
+      (other) =>
+        !other.copiedPrefixCount &&
+        other.source === conversation.source &&
+        other.messages.length >= count &&
+        prefix.every((message, index) =>
+          sameMessage(message, other.messages[index]),
+        ),
+    );
+    if (!hasOriginal) {
+      result.push(rest);
+      continue;
+    }
+    const messages = conversation.messages.slice(count);
+    if (messages.length === 0) dropped += 1;
+    else result.push({ ...rest, messages });
+  }
+  return { conversations: result, dropped };
 }

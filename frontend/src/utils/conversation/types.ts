@@ -14,6 +14,8 @@ export interface ParsedConversation {
   title: string;
   createdAt?: string; // ISO 문자열
   messages: ConversationMessage[];
+  // ChatGPT "브랜치" 대화: 맨 앞 몇 개 메시지가 원본에서 복사된 것인지. 합칠 때 쓰고 결과에는 남기지 않는다
+  copiedPrefixCount?: number;
 }
 
 export type ParseResult =

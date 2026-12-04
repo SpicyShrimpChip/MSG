@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assignToCourses } from './assign';
+import { mergeParseResults } from './merge';
 import { parseConversationExport } from './parse';
 
 // 실제 내보내기 파일이 아니라 알려진 구조를 흉내 낸 가짜 데이터다.
@@ -230,6 +231,168 @@ describe('parseConversationExport', () => {
         ].join('\n'),
       ],
     ]);
+  });
+
+  it('ChatGPT 웹 검색 답변의 위젯 태그는 지우고 안의 글자만 남긴다', () => {
+    // 2026-12-04 실제 파일의 구조를 흉내 낸 가짜 글이다
+    const answer = [
+      '오늘은 맑아요.',
+      '',
+      '<row align="center" gap={3}>',
+      '  <AsyncImage query="sunny street" aspectRatio="1:1" maxWidth="108px"/>',
+      '  <box flex="1" gap={1}>',
+      '    <title size="2xl" color="default" tabularNums>11~14°C</title>',
+      '    **예상 기온**',
+      '    <badge color="warning">오전 비</badge>',
+      '    <text color="secondary" size="xs">기준 시각</text>',
+      '  </box>',
+      '</row>',
+      '',
+      '| 시간 | 날씨 |',
+      '|---|---|',
+      '| 새벽 | <badge color="info">비</badge> |',
+      '',
+      '1. <Link ref="turn1news1" title="기상청 예보"/>',
+      '비는 오전에 그쳐요 <Cite refs={["turn1search0","turn1search5"]}/>.',
+      '  - 안쪽 목록 <Cite refs={["turn1search1"]}/>',
+      '```html',
+      '<row>코드 예시</row>',
+      '```',
+      '`<badge>` 태그는 글자예요.',
+      'a < b 이고 <div>는 그대로 둬요',
+    ].join('\n');
+
+    expect(
+      gptTexts([
+        gptMessage('user', ['<badge>내가 쓴 글</badge>']),
+        gptMessage('assistant', [answer]),
+      ]),
+    ).toEqual([
+      // 사용자가 쓴 글은 건드리지 않는다
+      ['user', '<badge>내가 쓴 글</badge>'],
+      [
+        'assistant',
+        [
+          '오늘은 맑아요.',
+          '',
+          '11~14°C',
+          '**예상 기온**',
+          '오전 비',
+          '기준 시각',
+          '',
+          '| 시간 | 날씨 |',
+          '|---|---|',
+          '| 새벽 | 비 |',
+          '',
+          '1. 기상청 예보',
+          '비는 오전에 그쳐요.',
+          // 목록 들여쓰기는 그대로 둔다
+          '  - 안쪽 목록',
+          '```html',
+          '<row>코드 예시</row>',
+          '```',
+          '`<badge>` 태그는 글자예요.',
+          'a < b 이고 <div>는 그대로 둬요',
+        ].join('\n'),
+      ],
+    ]);
+  });
+
+  describe('ChatGPT 브랜치 대화', () => {
+    // 원본: u1 a1 u2 a2, 브랜치: 같은 앞부분을 복사해 가지고 분기 뒤 새 메시지가 이어진다
+    const original = () => [
+      gptMessage('user', ['질문 1']),
+      gptMessage('assistant', ['답변 1']),
+      gptMessage('user', ['질문 2']),
+      gptMessage('assistant', ['답변 2']),
+    ];
+    // 분기한 곳의 메시지에만 branching_from_conversation_title이 붙는다
+    const copiedEnd = () => ({
+      ...gptMessage('assistant', ['답변 2']),
+      metadata: { branching_from_conversation_title: '원본' },
+    });
+    const branchPrefix = () => [...original().slice(0, 3), copiedEnd()];
+
+    function merged(conversations: object[][]) {
+      const files = conversations.map((messages, index) => {
+        const result = parseConversationExport(
+          'conversations.json',
+          JSON.stringify([chatGptConversation(`c${index}`, messages)]),
+        );
+        return { fileName: `c${index}.json`, result };
+      });
+      return mergeParseResults(files);
+    }
+    const texts = (conversation: { messages: { text: string }[] }) =>
+      conversation.messages.map((m) => m.text);
+
+    it('원본이 같이 올라오면 복사된 앞부분은 빼고 분기 뒤 메시지만 남긴다', () => {
+      const result = merged([
+        original(),
+        [
+          ...branchPrefix(),
+          gptMessage('user', ['새 질문']),
+          gptMessage('assistant', ['새 답변']),
+        ],
+      ]);
+      const [first, second] = result.conversations.sort((a, b) =>
+        a.id.localeCompare(b.id),
+      );
+      expect(texts(first)).toEqual(['질문 1', '답변 1', '질문 2', '답변 2']);
+      expect(texts(second)).toEqual(['새 질문', '새 답변']);
+      expect(second).not.toHaveProperty('copiedPrefixCount');
+    });
+
+    it('원본이 없으면 앞부분도 그대로 둔다', () => {
+      const result = merged([
+        [
+          ...branchPrefix(),
+          gptMessage('user', ['새 질문']),
+          gptMessage('assistant', ['새 답변']),
+        ],
+      ]);
+      expect(texts(result.conversations[0])).toEqual([
+        '질문 1',
+        '답변 1',
+        '질문 2',
+        '답변 2',
+        '새 질문',
+        '새 답변',
+      ]);
+    });
+
+    it('원본 없이 브랜치만 둘이면 서로의 원본으로 치지 않고 둘 다 그대로 둔다', () => {
+      const result = merged([
+        [...branchPrefix(), gptMessage('user', ['새 질문 A'])],
+        [...branchPrefix(), gptMessage('user', ['새 질문 B'])],
+      ]);
+      expect(result.conversations.map((c) => c.messages.length)).toEqual([
+        5, 5,
+      ]);
+    });
+
+    it('원본과 앞부분이 다르면 그대로 둔다', () => {
+      const other = [
+        gptMessage('user', ['다른 질문']),
+        gptMessage('assistant', ['다른 답변']),
+        gptMessage('user', ['질문 2']),
+        gptMessage('assistant', ['답변 2']),
+      ];
+      const result = merged([
+        other,
+        [...branchPrefix(), gptMessage('user', ['새 질문'])],
+      ]);
+      expect(result.conversations).toHaveLength(2);
+      expect(
+        result.conversations.find((c) => c.id === 'c1')?.messages,
+      ).toHaveLength(5);
+    });
+
+    it('분기 뒤 새 메시지가 없으면 대화를 빼고 중복으로 센다', () => {
+      const result = merged([original(), branchPrefix()]);
+      expect(result.conversations.map((c) => c.id)).toEqual(['c0']);
+      expect(result.duplicateCount).toBe(1);
+    });
   });
 
   it('ChatGPT 첨부는 이미지와 문서를 나눠 표시하고 이미지를 두 번 붙이지 않는다', () => {
