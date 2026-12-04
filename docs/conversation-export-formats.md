@@ -12,7 +12,7 @@ ChatGPT·Claude·Gemini에서 받은 내보내기 zip 안에 무엇이 들어 �
 
 | 서비스 | 받는 파일 | 읽는 파일 | 대화 제목 | 마지막 확인 |
 | --- | --- | --- | --- | --- |
-| ChatGPT | zip 하나 (첨부 포함, 몇 GB) | `conversations-000.json`… 또는 `conversations.json` | 있음 | 2026-12-03 |
+| ChatGPT | zip 하나 (첨부 포함, 몇 GB) | `conversations-000.json`… 또는 `conversations.json` | 있음 | 2026-12-04 |
 | Claude | 목록 파일(`manifest-….json`) + 항목별 zip 여러 개 | `conversations-000.zip` 안의 `conversations.json` | 대부분 비어 있음 | 2026-12-03 |
 | Gemini | Google 테이크아웃 zip (2GB마다 나뉨) | `Takeout/<내 활동>/Gemini <앱>/<내활동>.html` | 없음 | 2026-12-02 |
 
@@ -35,11 +35,32 @@ ChatGPT·Claude·Gemini에서 받은 내보내기 zip 안에 무엇이 들어 �
 
 - 대화 파일이 zip 앞쪽에 오고 큰 첨부가 뒤에 온다. 그래서 받다가 끊겨 목차가 없는 zip도 앞에서부터 헤더를 따라가면 대화를 모두 건질 수 있다(3.5GB, 대화 527개 확인).
 - 대화 하나: `id`·`conversation_id`, `title`, `create_time`·`update_time`(초 단위 숫자), `current_node`, `mapping`, 그 밖에 `default_model_slug`, `is_archived`, `is_study_mode`, `memory_scope` 등.
-- 메시지는 `mapping`에 노드 id → `{ id, parent, message }` 트리로 들어 있다. 수정·다시 생성하기로 가지가 갈라지므로 `current_node`(마지막으로 본 가지)에서 `parent`를 따라 올라가 한 줄로 만든다. 이번 파일에는 노드에 `children`이 없었다(코드는 `current_node`가 없을 때만 `children`을 쓴다).
+- 메시지는 `mapping`에 노드 id → `{ id, parent, message }` 트리로 들어 있다. 수정·다시 생성하기로 가지가 갈라지므로 `current_node`(마지막으로 본 가지)에서 `parent`를 따라 올라가 한 줄로 만든다. 두 파일 모두 노드의 `children`이 비어 있었다(코드는 `current_node`가 없을 때만 `children`을 쓴다).
 - 메시지 하나: `author.role`, `content.content_type`, `content.parts`, `create_time`, `metadata`(`attachments`, `content_references`, `model_slug` 등).
 - 역할은 `user`·`assistant`만 읽는다. `content_type`은 `text`·`multimodal_text`(`parts`)·`code`만 읽고, 생각 과정(`thoughts`·`reasoning_recap`)·맞춤 지침·도구 실행은 건너뛴다. `metadata.is_visually_hidden_from_conversation`인 메시지도 건너뛴다.
 - 답변 글에 화면에는 안 보이는 출처·위젯 표시(사용자 영역 문자 U+E200~U+E202로 감싼 것)가 섞여 있어 지운다. 출처 위치는 `metadata.content_references`에 따로 있다.
+- 웹 검색 답변에는 위젯을 그리는 태그가 글자로 섞여 온다(`<row>`·`<box>`·`<title>`·`<text>`·`<badge>`, 그림 `<AsyncImage/>`, 출처 `<Cite refs=…/>`, 링크 `<Link ref=… title="…"/>`). 알려진 태그만 지우고 `<Link>`는 제목 글자를 남긴다(`stripWidgetTags`). 코드 블록·`코드`·모르는 태그는 건드리지 않는다.
 - 첨부는 `metadata.attachments`에 이름·종류만 있다. 길게 붙여 넣은 글도 첨부가 되고 내용은 없다.
+
+### 작은 계정의 온전한 zip (2026-12-04 확인, 대화 6개)
+
+잘리지 않은 zip은 이런 모양이었다. 위 3.5GB 파일과 이름이 다른 곳이 있어 계정·시기에 따라 다른지는 모른다.
+
+```text
+<긴 해시>-<날짜>-<id>.zip
+├─ conversations.json                 대화 배열 하나 (100개를 넘지 않아 나뉘지 않음)
+├─ index.html                         대화 전체를 웹 페이지로 만든 것 (읽지 않음, 17.6MB). 위 파일에서는 chat.html이었다
+├─ file_<id>.dat                      대화에 올린 사진 (읽지 않음)
+├─ conversation_asset_file_names.json · ads.json · user.json   (읽지 않음)
+└─ 새로 본 파일 (모두 읽지 않음): export_manifest.json · sites/export_manifest.json · library_files.json ·
+   conversation_summaries.json · sectioned_conversations.json · user_settings.json · THIRD_PARTY_NOTICES.txt
+```
+
+- **읽는 방법에는 변화가 없다.** 6개 모두 오류 없이 읽혔고, 수정 전 가지는 빠지고 사진은 `[이미지]`로 바뀐다. 알려진 파일 이름 목록(`KNOWN_NON_CONVERSATION_FILE`)을 늘릴 필요는 없었다(zip에서는 대화 파일만 골라 읽는다).
+- **브랜치 대화:** "브랜치 · "가 붙은 제목의 별도 대화로 들어오고, 원본의 앞부분 메시지를 노드 id까지 똑같이 복사해 가진다. 분기한 메시지(복사분의 끝)에만 `branching_from_conversation_title`이 붙는다. 앞부분이 똑같은 원본이 같은 가져오기 안에 있으면 복사분을 빼고 분기 뒤 메시지만 남긴다(`merge.ts`의 `dropCopiedPrefixes`). 원본이 없거나 앞부분이 다르면 그대로 두고, 브랜치끼리는 서로의 원본으로 치지 않는다(브랜치의 브랜치는 걸러지지 않는다).
+- **프로젝트 대화:** 일반 대화처럼 들어오고 `conversation_template_id`(`g-p-…`)로 묶을 수 있다. 프로젝트 이름·지침은 zip에 없고, `library_files.json`에는 파일 목록만 있다. `memory_scope`는 `project_v2`로 표시된다.
+- **Work 대화는 들어 있지 않았다.** 데스크탑 앱의 Work로 만든 대화 3개(공유 링크가 걸린 것, 보관한 것 포함)는 `conversations.json`·`index.html` 어디에도 없었고 웹에서도 보이지 않았다. 이유는 모른다(2026-12-04 한 계정에서만 확인).
+- **좋아요**는 누르지 않은 계정이라 파일에 있는지 알 수 없다(`message_feedback.json`은 없었다).
 
 ## Claude
 
