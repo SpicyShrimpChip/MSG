@@ -11,7 +11,7 @@ import org.springframework.test.context.support.TestPropertySourceUtils;
  * 통합 테스트는 실제 AI 제공사를 부르지 않는다. 개발자 PC의 환경변수·backend/.env에 API 키가 있어도 비우고,
  * 분석은 FakeLlmClients(가짜 모델)로 돌린다. 다시 부르기 전 기다리는 시간도 없앤다.
  * 재가입 제한 키도 비운다(개발자 PC의 backend/.env에 키가 있으면 같은 이메일로 다시 가입하는 테스트가 409로 깨진다).
- * 재가입 제한 테스트는 @TestPropertySource로 키를 넣고, 그 값이 이긴다.
+ * 재가입 제한 테스트는 @TestPropertySource로 키를 넣고, 그 값이 이긴다. 이메일 인증 스위치도 같은 이유로 끈다.
  */
 public class TestLlm implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
@@ -36,7 +36,10 @@ public class TestLlm implements ApplicationContextInitializer<ConfigurableApplic
 		MapPropertySource secrets = new MapPropertySource("testSecrets", Map.of("app.rejoin.hash-secret", "",
 				"app.auth.signup-attempt.max-per-ip", "0", "app.auth.email-code-request.max-per-ip", "0",
 				"app.analysis.background", "false",
-				"app.analysis.recover-on-startup", "false"));
+				"app.analysis.recover-on-startup", "false",
+				// 개발자 PC의 backend/.env에서 이메일 인증을 켜 두어도 테스트는 꺼진 상태로 시작한다(켜는 테스트는 SwitchableEmailVerificationPolicy)
+				"app.email-verification.signup", "false",
+				"app.email-verification.login", "false"));
 		if (sources.contains(INLINED)) {
 			sources.addAfter(INLINED, secrets);
 		} else {
