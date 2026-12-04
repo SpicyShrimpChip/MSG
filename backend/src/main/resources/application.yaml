@@ -112,6 +112,9 @@ app:
   email-verification:
     # 이메일 가입 때 인증 코드를 받는다. 끄면 코드 없이 가입한다(이메일은 확인하지 않은 상태로 남는다)
     signup: ${SIGNUP_EMAIL_VERIFICATION:false}
+    # 이메일을 확인하지 않은 비밀번호 계정(인증 기능 전에 가입한 회원 등)이 로그인할 때 한 번 인증 코드를 받는다.
+    # 남의 이메일로 먼저 가입한 계정은 코드를 받을 수 없어 로그인하지 못한다(이메일 주인은 비밀번호 재설정으로 되찾는다)
+    login: ${LOGIN_EMAIL_VERIFICATION:false}
 
   # 사용자가 보는 화면 주소. 소셜 로그인 콜백이 끝나면 이 주소의 화면(/auth/social/done 등)으로 돌려보낸다
   frontend:

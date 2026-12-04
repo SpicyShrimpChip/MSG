@@ -6,15 +6,24 @@ import com.msg.backend.global.security.ApiErrorResponder;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.time.LocalDateTime;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
 	Optional<User> findByEmail(String email);
 
 	boolean existsByEmail(String email);
+
+	// 이메일을 확인했다고 기록한다(이미 있으면 그대로). 로그인처럼 트랜잭션 밖에서 엔티티를 읽은 뒤에 쓴다
+	@Transactional
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update User u set u.emailVerifiedAt = :now where u.id = :id and u.emailVerifiedAt is null")
+	int markEmailVerified(Long id, LocalDateTime now);
 
 	long countByRole(com.msg.backend.domain.user.entity.Role role);
 

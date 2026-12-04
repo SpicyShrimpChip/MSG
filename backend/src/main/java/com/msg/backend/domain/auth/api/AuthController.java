@@ -90,7 +90,9 @@ public class AuthController {
 	}
 
 	@Operation(summary = "로그인", description = "Access Token은 본문으로, Refresh Token은 HttpOnly 쿠키로 준다. "
-			+ "실패가 반복되면 429.")
+			+ "실패가 반복되면 429. 가입한 이메일을 아직 확인하지 않은 계정이고 서버에서 로그인 확인을 켰으면(LOGIN_EMAIL_VERIFICATION) "
+			+ "비밀번호가 맞아도 로그인하지 않고 emailVerificationRequired: true를 준다(가입한 이메일로 코드를 보낸다). "
+			+ "같은 이메일·비밀번호와 emailCode로 다시 보내면 확인 뒤 로그인하고, 다음부터는 묻지 않는다. 코드가 틀리면 400.")
 	@PostMapping("/login")
 	public ApiResponse<LoginResponse> login(
 			@Parameter(description = "XMLHttpRequest", required = true) @RequestHeader(value = REQUESTED_WITH, required = false) String requestedWith,
@@ -100,8 +102,24 @@ public class AuthController {
 		requireXmlHttpRequest(requestedWith);
 		// 운영은 프록시(Caddy)가 넘긴 접속 IP를 server.forward-headers-strategy(application-prod.yaml)로 읽는다. 프록시가 믿는 범위는 deploy/Caddyfile
 		LoginResult result = authService.login(request, httpRequest.getRemoteAddr());
-		refreshTokenCookies.write(httpResponse, result.refreshToken());
-		return ApiResponse.success(new LoginResponse(result.accessToken(), result.user()));
+		if (!result.emailVerificationRequired()) {
+			refreshTokenCookies.write(httpResponse, result.refreshToken());
+		}
+		return ApiResponse.success(LoginResponse.from(result));
+	}
+
+	@Operation(summary = "로그인 확인 코드 다시 받기", description = "로그인 응답이 emailVerificationRequired였을 때 코드를 다시 보낸다. "
+			+ "비밀번호를 로그인과 같이 확인한다(틀리면 401·429). 같은 이메일은 60초 간격·24시간 5통(429), "
+			+ "이미 확인한 계정이면 400, 메일을 보내지 못하면 503.")
+	@PostMapping("/login/code")
+	public ApiResponse<Void> resendLoginCode(
+			@Parameter(description = "XMLHttpRequest", required = true) @RequestHeader(value = REQUESTED_WITH, required = false) String requestedWith,
+			@Valid @RequestBody LoginRequest request,
+			HttpServletRequest httpRequest) {
+		requireXmlHttpRequest(requestedWith);
+		emailCodeRequestLimiter.acquire(httpRequest.getRemoteAddr());
+		authService.resendLoginCode(request, httpRequest.getRemoteAddr());
+		return ApiResponse.success("인증 코드를 다시 보냈어요. 메일함을 확인해 주세요.", null);
 	}
 
 	@Operation(summary = "Access Token 갱신", description = "Refresh Token 쿠키를 확인하고 새 Access Token과 새 Refresh Token(쿠키)을 준다. "

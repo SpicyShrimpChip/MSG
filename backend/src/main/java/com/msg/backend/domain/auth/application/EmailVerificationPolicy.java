@@ -19,6 +19,11 @@ public class EmailVerificationPolicy {
 		return properties.signup() && mailer.available();
 	}
 
+	/** 이메일을 확인하지 않은 비밀번호 계정이 로그인할 때 인증 코드가 필요한지 */
+	public boolean loginRequired() {
+		return properties.login() && mailer.available();
+	}
+
 	/** 비밀번호 재설정 메일을 보낼 수 있는지 */
 	public boolean passwordResetAvailable() {
 		return mailer.available();

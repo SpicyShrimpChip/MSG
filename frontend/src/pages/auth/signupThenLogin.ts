@@ -1,4 +1,10 @@
-import type { LoginInput, LoginResult, SignupInput, User } from '@/types';
+import type {
+  EmailVerificationPending,
+  LoginInput,
+  LoginResult,
+  SignupInput,
+  User,
+} from '@/types';
 
 export interface SignupOutcome {
   user: User;
@@ -8,7 +14,7 @@ export interface SignupOutcome {
 
 interface Deps {
   signup: (input: SignupInput) => Promise<User>;
-  login: (input: LoginInput) => Promise<LoginResult>;
+  login: (input: LoginInput) => Promise<LoginResult | EmailVerificationPending>;
 }
 
 /**
@@ -25,6 +31,8 @@ export async function signupThenLogin(
       email: input.email,
       password: input.password,
     });
+    // 이메일 확인이 필요하면(로그인 확인을 켰고 가입 때 확인하지 않은 경우) 로그인 화면에서 코드를 받아 이어 간다
+    if ('emailVerificationRequired' in result) return { user, loggedIn: false };
     return { user: result.user, loggedIn: true };
   } catch {
     return { user, loggedIn: false };

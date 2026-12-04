@@ -33,6 +33,17 @@ describe('signupThenLogin', () => {
     });
   });
 
+  it('이메일 확인이 필요하면 로그인 화면으로 보낼 결과를 준다', async () => {
+    const signup = vi.fn().mockResolvedValue(user);
+    const login = vi
+      .fn()
+      .mockResolvedValue({ emailVerificationRequired: true });
+    await expect(signupThenLogin(input, { signup, login })).resolves.toEqual({
+      user,
+      loggedIn: false,
+    });
+  });
+
   it('가입이 실패하면 로그인하지 않고 그 오류를 낸다', async () => {
     const error = new Error('이미 가입된 이메일이에요.');
     const signup = vi.fn().mockRejectedValue(error);

@@ -18,6 +18,7 @@ import com.msg.backend.support.FakeKakaoServer;
 import com.msg.backend.support.IntegrationTest;
 import com.msg.backend.support.KakaoLoginFlow;
 import com.msg.backend.support.MutableClock;
+import com.msg.backend.support.SwitchableEmailVerificationPolicy;
 import com.msg.backend.support.TestApi;
 import com.msg.backend.support.TestKakao;
 import jakarta.servlet.http.Cookie;
@@ -52,10 +53,13 @@ class SocialLinkApiTest {
 	private RefreshTokenRepository refreshTokenRepository;
 	@Autowired
 	private MutableClock clock;
+	@Autowired
+	private SwitchableEmailVerificationPolicy verificationPolicy;
 
 	@BeforeEach
 	void setUp() {
 		clock.reset();
+		verificationPolicy.reset();
 		kakao.reset();
 		socialAccountRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
@@ -85,6 +89,21 @@ class SocialLinkApiTest {
 		// 다음부터는 카카오로 바로 로그인된다
 		assertThat(KakaoLoginFlow.login(mockMvc, null).getHeader(HttpHeaders.LOCATION))
 				.isEqualTo(TestKakao.FRONTEND + "/auth/social/done?returnTo=%2F");
+	}
+
+	@Test
+	void 로그인_이메일_확인이_켜져_있어도_연결은_코드_없이_된다() throws Exception {
+		// 카카오가 이 이메일을 확인했으므로 이메일 확인 코드를 따로 받지 않는다
+		TestApi.signupAndLogin(mockMvc, objectMapper, EMAIL, Map.of());
+		verificationPolicy.enableLogin();
+		try {
+			link(linkTicket(), TestApi.PASSWORD)
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.data.accessToken").isNotEmpty());
+		} finally {
+			verificationPolicy.reset();
+		}
+		assertThat(userRepository.findByEmail(EMAIL).orElseThrow().isEmailVerified()).isTrue();
 	}
 
 	@Test

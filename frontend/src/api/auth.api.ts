@@ -1,6 +1,7 @@
 import type {
   DeleteAccountInput,
   EmailFeatures,
+  EmailVerificationPending,
   LearningProfileInput,
   LoginInput,
   LoginMethods,
@@ -45,14 +46,34 @@ export function signup(input: SignupInput): Promise<User> {
   return request<User>({ method: 'POST', url: '/auth/signup', data: input });
 }
 
-export async function login(input: LoginInput): Promise<LoginResult> {
-  const result = await request<LoginResult>({
+// 비밀번호로 로그인한다. 가입한 이메일을 아직 확인하지 않은 계정이면(서버 스위치가 켜졌을 때) 로그인하지 않고
+// EmailVerificationPending을 돌려준다: 서버가 가입한 이메일로 코드를 보냈으니 emailCode를 넣어 다시 부른다(틀리면 400)
+export async function login(
+  input: LoginInput,
+): Promise<LoginResult | EmailVerificationPending> {
+  const result = await request<
+    | (LoginResult & { emailVerificationRequired?: false })
+    | (EmailVerificationPending & { accessToken: null; user: null })
+  >({
     method: 'POST',
     url: '/auth/login',
     data: input,
   });
+  if (result.emailVerificationRequired) {
+    return { emailVerificationRequired: true };
+  }
   startSession(result.accessToken);
-  return result;
+  return { accessToken: result.accessToken, user: result.user };
+}
+
+// 로그인 확인 코드를 다시 받는다. 확정: Swagger `인증` POST /api/auth/login/code
+// 비밀번호를 로그인과 같이 확인한다(틀리면 401·429). 60초 간격·24시간 5통(429), 이미 확인한 계정이면 400
+export async function resendLoginCode(input: LoginInput): Promise<void> {
+  await request<null>({
+    method: 'POST',
+    url: '/auth/login/code',
+    data: { email: input.email, password: input.password },
+  });
 }
 
 // 로그인·소셜 가입 마무리가 성공하면 부른다

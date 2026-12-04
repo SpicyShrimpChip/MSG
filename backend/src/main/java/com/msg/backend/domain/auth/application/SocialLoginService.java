@@ -109,7 +109,8 @@ public class SocialLoginService {
 						.findByProviderAndProviderUserId(profile.provider(), profile.providerUserId()).isPresent()) {
 			throw new BusinessException(HttpStatus.CONFLICT, alreadyLinked(profile));
 		}
-		LoginResult result = authService.login(new LoginRequest(email, password), clientIp);
+		// 제공사가 이 이메일을 확인했으므로 로그인 때 이메일 확인 코드는 받지 않는다
+		LoginResult result = authService.loginWithProvenEmail(new LoginRequest(email, password, null), clientIp);
 		// 제공사가 확인한 이메일이 이 계정의 이메일과 같다
 		user.markEmailVerified(LocalDateTime.now(clock));
 		try {
