@@ -184,8 +184,11 @@ function LoginPage() {
                 disabled={resend.isPending}
                 className="self-end text-caption font-medium text-ink-soft underline-offset-4 hover:text-primary hover:underline disabled:text-ink-muted"
               >
-                코드 다시 받기
+                {resend.isPending ? '보내는 중…' : '코드 다시 받기'}
               </button>
+              <span role="status" className="sr-only">
+                {resend.isPending ? '인증 코드를 보내고 있어요' : ''}
+              </span>
             </FormRow>
             <ErrorText error={resend.error} />
           </>
@@ -197,7 +200,11 @@ function LoginPage() {
           className="mt-2"
           disabled={mutation.isPending || (verifying && emailCode.length !== 6)}
         >
-          {verifying ? '확인하고 로그인' : '로그인'}
+          {mutation.isPending
+            ? '확인 중…'
+            : verifying
+              ? '확인하고 로그인'
+              : '로그인'}
         </Button>
         <SocialLoginButtons returnTo={from} divider="before" />
         <p className="text-body text-ink-soft">
