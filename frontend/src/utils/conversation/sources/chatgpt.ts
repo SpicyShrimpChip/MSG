@@ -26,6 +26,8 @@ interface RawNode {
     metadata?: {
       is_visually_hidden_from_conversation?: boolean;
       attachments?: unknown[];
+      // "브랜치" 대화에서 분기한 곳의 메시지에만 붙는다(원본 대화 제목)
+      branching_from_conversation_title?: string;
     };
   } | null;
 }
@@ -240,9 +242,15 @@ function parseChatGptConversation(raw: unknown): ParsedConversation | null {
   }
   chain.reverse();
 
-  const messages = chain
-    .map(nodeToMessage)
-    .filter((message): message is ConversationMessage => message !== null);
+  const messages: ConversationMessage[] = [];
+  // 브랜치 대화는 원본의 앞부분을 복사해 가진다. 분기한 메시지까지가 복사분이다
+  let copiedPrefixCount = 0;
+  for (const node of chain) {
+    const message = nodeToMessage(node);
+    if (message) messages.push(message);
+    if (node.message?.metadata?.branching_from_conversation_title)
+      copiedPrefixCount = messages.length;
+  }
   if (messages.length === 0) return null;
 
   const rawId = raw.conversation_id ?? raw.id;
@@ -252,6 +260,7 @@ function parseChatGptConversation(raw: unknown): ParsedConversation | null {
     title: typeof raw.title === 'string' ? raw.title.trim() : '',
     createdAt: toIso(raw.create_time),
     messages,
+    ...(copiedPrefixCount > 0 ? { copiedPrefixCount } : {}),
   };
 }
 
