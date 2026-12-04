@@ -9,10 +9,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param refreshReuseGrace 회전으로 방금 폐기된 Refresh Token을 재사용으로 보지 않는 시간 (탭 여러 개가 동시에 갱신할 때, #211).
  *                          비어 있으면 0(유예 없음)이다
  * @param signupAttempt     한 IP의 가입 시도 상한 (SignupAttemptLimiter). 비어 있으면 제한하지 않는다
+ * @param emailCodeRequest  한 IP의 인증 코드 메일 요청 상한 (EmailCodeRequestLimiter). 비어 있으면 제한하지 않는다
  */
 @ConfigurationProperties(prefix = "app.auth")
 public record AuthProperties(Duration refreshTokenTtl, Duration refreshReuseGrace, RefreshCookie refreshCookie,
-		LoginAttempt loginAttempt, SignupAttempt signupAttempt) {
+		LoginAttempt loginAttempt, SignupAttempt signupAttempt, EmailCodeRequest emailCodeRequest) {
 
 	public AuthProperties {
 		if (refreshReuseGrace == null || refreshReuseGrace.isNegative()) {
@@ -20,6 +21,9 @@ public record AuthProperties(Duration refreshTokenTtl, Duration refreshReuseGrac
 		}
 		if (signupAttempt == null) {
 			signupAttempt = new SignupAttempt(0, Duration.ofHours(1));
+		}
+		if (emailCodeRequest == null) {
+			emailCodeRequest = new EmailCodeRequest(0, Duration.ofHours(1));
 		}
 	}
 
@@ -47,5 +51,12 @@ public record AuthProperties(Duration refreshTokenTtl, Duration refreshReuseGrac
 	 * @param window   세는 기간
 	 */
 	public record SignupAttempt(int maxPerIp, Duration window) {
+	}
+
+	/**
+	 * @param maxPerIp 한 IP가 window 동안 요청할 수 있는 인증 코드 메일 수(이메일·용도 상관없이 합계). 0 이하면 제한하지 않는다
+	 * @param window   세는 기간
+	 */
+	public record EmailCodeRequest(int maxPerIp, Duration window) {
 	}
 }

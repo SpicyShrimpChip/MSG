@@ -3,11 +3,15 @@ package com.msg.backend.domain.auth.api;
 import com.msg.backend.domain.auth.application.AuthService;
 import com.msg.backend.domain.auth.application.AuthService.LoginResult;
 import com.msg.backend.domain.auth.application.AuthService.RefreshResult;
+import com.msg.backend.domain.auth.application.EmailCodeRequestLimiter;
+import com.msg.backend.domain.auth.application.PasswordResetService;
 import com.msg.backend.domain.auth.application.SignupAttemptLimiter;
 import com.msg.backend.domain.auth.application.SignupBotCheck;
 import com.msg.backend.domain.auth.dto.AccessTokenResponse;
 import com.msg.backend.domain.auth.dto.LoginRequest;
 import com.msg.backend.domain.auth.dto.LoginResponse;
+import com.msg.backend.domain.auth.dto.PasswordResetCodeRequest;
+import com.msg.backend.domain.auth.dto.PasswordResetRequest;
 import com.msg.backend.domain.auth.dto.SignupRequest;
 import com.msg.backend.domain.user.dto.UserResponse;
 import com.msg.backend.global.common.ApiResponse;
@@ -42,6 +46,8 @@ public class AuthController {
 	private final SignupBotCheck signupBotCheck;
 	private final SignupAttemptLimiter signupAttemptLimiter;
 	private final RefreshTokenCookies refreshTokenCookies;
+	private final PasswordResetService passwordResetService;
+	private final EmailCodeRequestLimiter emailCodeRequestLimiter;
 
 	@Operation(summary = "회원가입", description = "이메일 중복이면 409. 비밀번호 규칙: 8자 이상, 영문·숫자·특수문자 포함. "
 			+ "같은 IP에서 가입 시도가 너무 많으면 429.")
@@ -99,6 +105,26 @@ public class AuthController {
 		authService.logout(refreshTokenCookies.read(httpRequest));
 		refreshTokenCookies.clear(httpResponse);
 		return ApiResponse.success("로그아웃했어요.", null);
+	}
+
+	@Operation(summary = "비밀번호 재설정 인증 코드 받기", description = "비밀번호가 있는 계정이면 6자리 코드(10분, 한 번만)를 메일로 보낸다. "
+			+ "없는 이메일·소셜로만 가입한 계정도 같은 응답(보내지 않는다). 같은 이메일은 60초 간격·24시간 5통, "
+			+ "같은 IP에서 요청이 너무 많으면 429. 메일 기능이 꺼져 있거나 보내지 못하면 503.")
+	@PostMapping("/password-reset/code")
+	public ApiResponse<Void> sendPasswordResetCode(@Valid @RequestBody PasswordResetCodeRequest request,
+			HttpServletRequest httpRequest) {
+		emailCodeRequestLimiter.acquire(httpRequest.getRemoteAddr());
+		passwordResetService.sendCode(request.email());
+		return ApiResponse.success(PasswordResetService.CODE_SENT_MESSAGE, null);
+	}
+
+	@Operation(summary = "비밀번호 재설정", description = "메일로 받은 코드를 확인하고 새 비밀번호로 바꾼다. 바꾸면 그 계정의 모든 로그인 세션이 끝난다"
+			+ "(로그인은 따로 해야 한다). 새 비밀번호 규칙은 회원가입과 같다. 코드가 틀리거나 만료됐으면 400, "
+			+ "같은 코드로 5번 틀리면 맞는 코드도 받지 않는다(새 코드를 받아야 한다).")
+	@PostMapping("/password-reset")
+	public ApiResponse<Void> resetPassword(@Valid @RequestBody PasswordResetRequest request, HttpServletRequest httpRequest) {
+		passwordResetService.reset(request, httpRequest.getRemoteAddr());
+		return ApiResponse.success("비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.", null);
 	}
 
 	static void requireXmlHttpRequest(String requestedWith) {
