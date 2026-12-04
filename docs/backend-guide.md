@@ -6,6 +6,8 @@
 
 - **Refresh Token 재사용 유예:** 회전된 지 `app.auth.refresh-reuse-grace`(10초) 안이고 세션이 살아 있으면 탭 여러 개의 동시 갱신으로 보고 다시 발급한다(`RefreshTokenService.isRotatedWithinGrace`).
 - **탈퇴 뒤 30일 재가입 제한**(`RejoinRestriction`, `app.rejoin`, `withdrawn_account`): 탈퇴 트랜잭션에서 정규화한 이메일의 HMAC-SHA256(키 `REJOIN_HASH_SECRET`)과 재가입 가능 시각만 남기고(이메일 원문·users 연결 없음), 가입할 때 기간 안이면 409, 기간이 지난 기록은 주기 작업이 지운다. 키가 없으면 기록도 확인도 하지 않는다.
+- **이메일 인증 코드**(`EmailCodeService`·`EmailCodeMailer`, `app.email-code`, `email_code`): 가입 인증·비밀번호 재설정용 6자리 코드. BCrypt 해시만 저장하고, 같은 이메일·용도는 가장 최근 코드 하나만 쓰며 한 번 쓰면 끝이다. 10분, 5번 틀리면 맞는 코드도 받지 않는다. 확인(`verify`)은 호출한 쪽과 따로 커밋해(`REQUIRES_NEW`) 호출한 쪽이 예외로 되돌려도 틀린 횟수가 남는다. 같은 이메일·용도로 60초 간격, 24시간 5통(429). 코드 저장이 끝난 뒤 트랜잭션 밖에서 메일을 보내고, 보내지 못하면 그 코드를 지우고 503. 24시간이 지난 줄은 주기 작업이, 탈퇴하면 그 이메일의 줄을 바로 지운다.
+- **메일 발송**(`global/mail`, `SmtpEmailSender`): SMTP(운영은 SES 시드니, `spring.mail.*`·`app.mail.from`). `MAIL_HOST`나 `MAIL_FROM`이 비면 꺼진다(`EmailSender.enabled()`). 본문은 글자만이고 받는 주소·본문을 로그에 남기지 않는다. `app.mail.log-only`(local 프로필 기본 true, 운영은 false로 고정)는 보내지 않고 로그에 남긴다. 통합 테스트는 `RecordingEmailSender`가 모아 두고 실제로 보내지 않는다.
 - **회원가입 봇 확인:** Cloudflare Turnstile(`SignupBotCheck`, `app.turnstile`). 비밀 키(`TURNSTILE_SECRET_KEY`)가 없으면 확인하지 않고(로컬·테스트), 운영 프로필은 `required: true`라 키가 없으면 서버가 뜨지 않는다. 확인 서버에 닿지 못하면 가입을 막는다(503). 같은 IP의 가입 시도는 `SignupAttemptLimiter`(`app.auth.signup-attempt`, 1시간 10번, 이메일 가입·카카오 가입 마무리 합계, 서버 메모리)로 제한한다.
 
 ### 소셜 로그인 (카카오·구글)
@@ -31,7 +33,7 @@
 
 ## 3. 마이그레이션 이력과 테스트 실행
 
-- 지금 마이그레이션: `V1__init_schema.sql`·`V2__material_request_key.sql`·`V3__social_account.sql`(카카오 로그인)·`V4__user_ai_call_daily.sql`(사용자별 하루 AI 호출 몫)·`V5__evidence_based_learning.sql`(인지 수준·자료 근거·요약본·학습 행동)·`V6__anonymous_usage_stats.sql`(익명 AI 호출 통계·화면의 요청 실패).
+- 지금 마이그레이션: `V1__init_schema.sql`·`V2__material_request_key.sql`·`V3__social_account.sql`(카카오 로그인)·`V4__user_ai_call_daily.sql`(사용자별 하루 AI 호출 몫)·`V5__evidence_based_learning.sql`(인지 수준·자료 근거·요약본·학습 행동)·`V6__anonymous_usage_stats.sql`(익명 AI 호출 통계·화면의 요청 실패)·`V7__email_code.sql`(이메일 인증 코드).
 - 운영 DB를 처음 만들기 전 V1~V16을 V1 하나로 합쳤다(두 번째 합치기, 합치기 전 스키마와 `pg_dump --schema-only`로 같은 것을 확인). 코드 주석의 "V6 퀴즈"·"V11" 같은 표기는 합치기 전 버전 이력이다.
 - 테스트는 JVM 여러 개로 나눠 돈다: H2 `test`는 자동(CPU 절반, 최대 4개), `pgTest`는 `msgTestDbShards`(내 PC `~/.gradle/gradle.properties`, 또는 `TEST_DB_SHARDS`)를 주면 JVM마다 `msg_1_test`~`msg_N_test`를 쓴다(`TestDatabaseShard`, DB는 `db/create-test-db-shards.sh`). 주지 않으면 `msg_test` 하나. CI(4 vCPU)는 나누지 않는다(4·2·1개로 재 봤지만 실행마다 편차가 더 커서 이득을 확인하지 못함).
 

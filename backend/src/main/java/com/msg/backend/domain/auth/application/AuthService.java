@@ -8,12 +8,12 @@ import com.msg.backend.domain.user.application.LearningProfileValidator;
 import com.msg.backend.domain.user.application.RejoinRestriction;
 import com.msg.backend.domain.user.dto.UserResponse;
 import com.msg.backend.domain.user.entity.User;
+import com.msg.backend.global.common.Emails;
 import com.msg.backend.global.error.BusinessException;
 import com.msg.backend.global.security.ApiErrorResponder;
 import com.msg.backend.global.security.jwt.JwtTokenProvider;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.Locale;
 import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -149,7 +149,7 @@ public class AuthService {
 	}
 
 	private static String normalizeEmail(String email) {
-		return email.strip().toLowerCase(Locale.ROOT);
+		return Emails.normalize(email);
 	}
 
 	private static BusinessException unauthorized() {

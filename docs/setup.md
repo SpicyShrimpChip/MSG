@@ -144,7 +144,7 @@ node tools/seed/seed-local.mjs
 - **계정과 비밀번호는 짝이에요.** `msg_app`은 `DB_PASSWORD`, `msg_migrator`는 `DB_MIGRATION_PASSWORD`예요. 보기만 할 거면 표를 바꿀 수 없는 `msg_app`이 안전해요.
 - 비밀번호는 각자 컴퓨터에만 저장되고 레포에는 안 올라가요.
 - 확장에는 Copilot AI 기능도 있어요. 실제 사용자 데이터가 든 DB에는 AI 기능을 쓰지 않아요.
-- 표 구조를 바꾸는 SQL은 여기서 직접 치지 말고 마이그레이션 파일(`V7__...sql`처럼 다음 번호, `backend/CLAUDE.md` 참고)로 만들어요. 직접 친 SQL은 그 컴퓨터의 DB에만 반영돼요.
+- 표 구조를 바꾸는 SQL은 여기서 직접 치지 말고 마이그레이션 파일(`V8__...sql`처럼 다음 번호, `backend/CLAUDE.md` 참고)로 만들어요. 직접 친 SQL은 그 컴퓨터의 DB에만 반영돼요.
 
 ## 11/24 전에 세팅한 컴퓨터라면 (이름 변경 + 마이그레이션 합치기)
 
