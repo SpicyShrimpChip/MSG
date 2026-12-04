@@ -1,6 +1,10 @@
 import { useState, type SubmitEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useSingleFlightMutation } from '@/hooks';
+import {
+  formatCountdown,
+  useCountdown,
+  useSingleFlightMutation,
+} from '@/hooks';
 import { requestPasswordResetCode, resetPassword } from '@/api';
 import {
   Button,
@@ -12,6 +16,7 @@ import {
 import { NO_BACKEND } from '@/store';
 import { isPasswordValid } from '@/utils';
 import AuthCard from './components/AuthCard';
+import EmailCodeInput from './components/EmailCodeInput';
 import MockAuthNotice from './components/MockAuthNotice';
 import PasswordRules from './components/PasswordRules';
 
@@ -33,9 +38,21 @@ function PasswordResetPage() {
   const [confirm, setConfirm] = useState('');
   const mismatch = confirm !== '' && confirm !== password;
 
+  // 보낸 코드의 남은 시간과 다시 받을 수 있을 때까지 남은 시간 (서버가 알려 준 값으로 센다)
+  const codeTimer = useCountdown();
+  const resendTimer = useCountdown();
   const sendCode = useSingleFlightMutation({
     mutationFn: requestPasswordResetCode,
-    onSuccess: (_, input) => setSentTo(input.email),
+    onSuccess: (timing, input) => {
+      setSentTo(input.email);
+      if (timing) {
+        codeTimer.start(timing.expiresInSeconds);
+        resendTimer.start(timing.resendAfterSeconds);
+      } else {
+        codeTimer.reset();
+        resendTimer.reset();
+      }
+    },
   });
   const reset = useSingleFlightMutation({
     mutationFn: resetPassword,
@@ -54,7 +71,7 @@ function PasswordResetPage() {
   };
 
   const handleResend = () => {
-    if (sendCode.isPending || !sentTo) return;
+    if (sendCode.isPending || !sentTo || resendTimer.remaining > 0) return;
     reset.reset();
     sendCode.mutate({ email: sentTo });
   };
@@ -75,6 +92,8 @@ function PasswordResetPage() {
   const changeEmail = () => {
     setSentTo(null);
     setCode('');
+    codeTimer.reset();
+    resendTimer.reset();
     sendCode.reset();
     reset.reset();
   };
@@ -138,18 +157,15 @@ function PasswordResetPage() {
             있으면 인증 코드를 보냈어요.
           </p>
           <p className="text-ink-soft">
-            메일이 안 보이면 스팸함도 확인해 주세요. 코드는 10분 동안 한 번만 쓸
-            수 있어요.
+            {codeTimer.expired
+              ? '코드를 쓸 수 있는 시간이 지났어요. 코드를 다시 받아 주세요.'
+              : '메일이 안 보이면 스팸함도 확인해 주세요. 코드는 한 번만 쓸 수 있어요.'}
           </p>
         </div>
         <FormRow label="인증 코드" htmlFor="reset-code">
-          <TextInput
+          <EmailCodeInput
             id="reset-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
+            remaining={codeTimer.running ? codeTimer.remaining : null}
             required
             placeholder="6자리 숫자"
             value={code}
@@ -198,6 +214,7 @@ function PasswordResetPage() {
           className="mt-2"
           disabled={
             code.length !== 6 ||
+            codeTimer.expired ||
             !isPasswordValid(password) ||
             password !== confirm ||
             reset.isPending
@@ -212,10 +229,14 @@ function PasswordResetPage() {
           <button
             type="button"
             onClick={handleResend}
-            disabled={sendCode.isPending}
+            disabled={sendCode.isPending || resendTimer.remaining > 0}
             className="font-medium text-primary underline-offset-4 hover:underline disabled:text-ink-muted"
           >
-            {sendCode.isPending ? '보내는 중…' : '코드 다시 받기'}
+            {sendCode.isPending
+              ? '보내는 중…'
+              : resendTimer.remaining > 0
+                ? `코드 다시 받기 ${formatCountdown(resendTimer.remaining)}`
+                : '코드 다시 받기'}
           </button>
           <span role="status" className="sr-only">
             {sendCode.isPending ? '인증 코드를 보내고 있어요' : ''}

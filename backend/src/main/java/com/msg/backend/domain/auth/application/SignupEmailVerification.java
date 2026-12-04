@@ -36,7 +36,7 @@ public class SignupEmailVerification {
 	}
 
 	/** 가입 인증 코드를 보낸다. 인증이 꺼져 있으면 400, 이미 가입했거나 재가입 제한이면 409, 간격·발송 수 429, 보내지 못하면 503 */
-	public void sendCode(String rawEmail) {
+	public EmailCodeTiming sendCode(String rawEmail) {
 		if (!policy.signupRequired()) {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, NOT_REQUIRED_MESSAGE);
 		}
@@ -45,7 +45,7 @@ public class SignupEmailVerification {
 			throw new BusinessException(HttpStatus.CONFLICT, AuthService.DUPLICATE_EMAIL_MESSAGE);
 		}
 		rejoinRestriction.ensureCanJoin(email);
-		mailer.sendCode(email, EmailCodePurpose.SIGNUP);
+		return mailer.sendCode(email, EmailCodePurpose.SIGNUP);
 	}
 
 	/**

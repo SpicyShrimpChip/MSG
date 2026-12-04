@@ -1,5 +1,6 @@
 import type {
   DeleteAccountInput,
+  EmailCodeTiming,
   EmailFeatures,
   EmailVerificationPending,
   LearningProfileInput,
@@ -34,8 +35,11 @@ export function getEmailFeatures(): Promise<EmailFeatures> {
 // 가입할 이메일로 인증 코드를 받는다. 확정: Swagger `인증` POST /api/auth/signup/code
 // 이미 가입한 이메일·탈퇴 뒤 재가입 제한이면 409, 같은 이메일 60초 간격·24시간 5통과 같은 곳의 요청이 너무 많으면 429,
 // 메일을 보내지 못하면 503, 서버에서 가입 인증이 꺼져 있으면 400
-export async function requestSignupCode(input: SignupCodeInput): Promise<void> {
-  await request<null>({
+// 성공하면 보낸 코드의 남은 시간을 준다(이 값을 주기 전의 서버면 null)
+export function requestSignupCode(
+  input: SignupCodeInput,
+): Promise<EmailCodeTiming | null> {
+  return request<EmailCodeTiming | null>({
     method: 'POST',
     url: '/auth/signup/code',
     timeout: MAIL_REQUEST_TIMEOUT_MS,
@@ -54,7 +58,11 @@ export async function login(
 ): Promise<LoginResult | EmailVerificationPending> {
   const result = await request<
     | (LoginResult & { emailVerificationRequired?: false })
-    | (EmailVerificationPending & { accessToken: null; user: null })
+    | (Omit<EmailVerificationPending, 'emailCode'> & {
+        accessToken: null;
+        user: null;
+        emailCode?: EmailCodeTiming | null;
+      })
   >({
     method: 'POST',
     url: '/auth/login',
@@ -62,7 +70,10 @@ export async function login(
     data: input,
   });
   if (result.emailVerificationRequired) {
-    return { emailVerificationRequired: true };
+    return {
+      emailVerificationRequired: true,
+      emailCode: result.emailCode ?? null,
+    };
   }
   startSession(result.accessToken);
   return { accessToken: result.accessToken, user: result.user };
@@ -70,8 +81,11 @@ export async function login(
 
 // 로그인 확인 코드를 다시 받는다. 확정: Swagger `인증` POST /api/auth/login/code
 // 비밀번호를 로그인과 같이 확인한다(틀리면 401·429). 60초 간격·24시간 5통(429), 이미 확인한 계정이면 400
-export async function resendLoginCode(input: LoginInput): Promise<void> {
-  await request<null>({
+// 성공하면 보낸 코드의 남은 시간을 준다(이 값을 주기 전의 서버면 null)
+export function resendLoginCode(
+  input: LoginInput,
+): Promise<EmailCodeTiming | null> {
+  return request<EmailCodeTiming | null>({
     method: 'POST',
     url: '/auth/login/code',
     timeout: MAIL_REQUEST_TIMEOUT_MS,
@@ -117,10 +131,11 @@ export async function completeSocialSignup(
 // 비밀번호 재설정 인증 코드를 메일로 받는다. 확정: Swagger `인증` POST /api/auth/password-reset/code
 // 가입하지 않은 이메일·소셜로만 가입한 계정도 같은 성공 응답이다(메일은 가지 않는다). 같은 이메일 60초 간격·24시간 5통과
 // 같은 곳의 요청이 너무 많으면 429, 메일 기능이 꺼져 있거나 보내지 못하면 503
-export async function requestPasswordResetCode(
+// 성공하면 보낸 코드의 남은 시간을 준다(이 값을 주기 전의 서버면 null)
+export function requestPasswordResetCode(
   input: PasswordResetCodeInput,
-): Promise<void> {
-  await request<null>({
+): Promise<EmailCodeTiming | null> {
+  return request<EmailCodeTiming | null>({
     method: 'POST',
     url: '/auth/password-reset/code',
     timeout: MAIL_REQUEST_TIMEOUT_MS,

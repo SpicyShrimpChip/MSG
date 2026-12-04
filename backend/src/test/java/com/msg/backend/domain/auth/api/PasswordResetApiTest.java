@@ -93,9 +93,12 @@ class PasswordResetApiTest {
 	void 없는_이메일과_소셜로만_가입한_계정에는_보내지_않고_같은_응답을_준다() throws Exception {
 		userRepository.saveAndFlush(User.signUpWithSocial("social@example.com", "카카오", false, LocalDateTime.now(clock)));
 
+		// 남은 시간도 보낸 경우와 같은 값이라 응답으로 가입 여부를 알 수 없다
 		requestCode("nobody@example.com")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.message").value(SENT_MESSAGE));
+				.andExpect(jsonPath("$.message").value(SENT_MESSAGE))
+				.andExpect(jsonPath("$.data.expiresInSeconds").value(600))
+				.andExpect(jsonPath("$.data.resendAfterSeconds").value(60));
 		requestCode("social@example.com")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.message").value(SENT_MESSAGE));
