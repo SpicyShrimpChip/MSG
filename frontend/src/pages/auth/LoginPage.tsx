@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSingleFlightMutation } from '@/hooks';
+import { useEmailFeatures, useSingleFlightMutation } from '@/hooks';
 import {
   Link,
   useLocation,
@@ -44,6 +44,9 @@ function LoginPage() {
   const returnToParam = searchParams.get('returnTo');
   const from =
     state.from ?? (returnToParam ? safeReturnTo(returnToParam) : undefined);
+
+  // 메일 기능이 꺼진 서버면 비밀번호 재설정 링크를 숨긴다 (상태를 모르면 보여 준다)
+  const passwordResetOff = useEmailFeatures().data?.passwordReset === false;
 
   const mutation = useSingleFlightMutation({
     mutationFn: login,
@@ -106,14 +109,16 @@ function LoginPage() {
               clearError();
             }}
           />
-          <Link
-            to="/password-reset"
-            // 입력해 둔 이메일을 이어서 쓴다 (주소에는 넣지 않는다)
-            state={{ email: email.trim() }}
-            className="self-end text-caption font-medium text-ink-soft underline-offset-4 hover:text-primary hover:underline"
-          >
-            비밀번호를 잊었나요?
-          </Link>
+          {!passwordResetOff && (
+            <Link
+              to="/password-reset"
+              // 입력해 둔 이메일을 이어서 쓴다 (주소에는 넣지 않는다)
+              state={{ email: email.trim() }}
+              className="self-end text-caption font-medium text-ink-soft underline-offset-4 hover:text-primary hover:underline"
+            >
+              비밀번호를 잊으셨나요?
+            </Link>
+          )}
         </FormRow>
         <ErrorText error={mutation.error} />
         <Button

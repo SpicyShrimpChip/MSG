@@ -1,5 +1,6 @@
 import type {
   DeleteAccountInput,
+  EmailFeatures,
   LearningProfileInput,
   LoginInput,
   LoginMethods,
@@ -7,6 +8,7 @@ import type {
   PasswordResetCodeInput,
   PasswordResetInput,
   PendingSocialSignup,
+  SignupCodeInput,
   SignupInput,
   SocialSignupInput,
   User,
@@ -20,6 +22,24 @@ import { request } from './request';
 
 // React Query에서 내 정보를 담는 키. 로그아웃·다른 계정 로그인 때 캐시를 비운다
 export const ME_QUERY_KEY = ['me'] as const;
+
+export const EMAIL_FEATURES_QUERY_KEY = ['email-features'] as const;
+
+// 이메일 인증 기능 상태(가입 인증 코드가 필요한지, 비밀번호 재설정 메일을 보낼 수 있는지). 확정: Swagger `인증` GET /api/auth/email-features
+export function getEmailFeatures(): Promise<EmailFeatures> {
+  return request<EmailFeatures>({ method: 'GET', url: '/auth/email-features' });
+}
+
+// 가입할 이메일로 인증 코드를 받는다. 확정: Swagger `인증` POST /api/auth/signup/code
+// 이미 가입한 이메일·탈퇴 뒤 재가입 제한이면 409, 같은 이메일 60초 간격·24시간 5통과 같은 곳의 요청이 너무 많으면 429,
+// 메일을 보내지 못하면 503, 서버에서 가입 인증이 꺼져 있으면 400
+export async function requestSignupCode(input: SignupCodeInput): Promise<void> {
+  await request<null>({
+    method: 'POST',
+    url: '/auth/signup/code',
+    data: input,
+  });
+}
 
 export function signup(input: SignupInput): Promise<User> {
   return request<User>({ method: 'POST', url: '/auth/signup', data: input });

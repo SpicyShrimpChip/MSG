@@ -37,6 +37,9 @@ const NOT_CHECKED: Record<string, string> = {
   linkSocialAccount: AUTH_ALWAYS_SERVER,
   requestPasswordResetCode: AUTH_ALWAYS_SERVER,
   resetPassword: AUTH_ALWAYS_SERVER,
+  requestSignupCode: AUTH_ALWAYS_SERVER,
+  getEmailFeatures:
+    '체험 중에는 useEmailFeatures가 부르지 않는다(enabled: !demoActive)',
   deleteAccount: AUTH_ALWAYS_SERVER,
 };
 

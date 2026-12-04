@@ -85,6 +85,7 @@ class PasswordResetApiTest {
 
 		login(EMAIL, OLD_PASSWORD, "10.1.0.2").andExpect(status().isUnauthorized());
 		login(EMAIL, NEW_PASSWORD, "10.1.0.2").andExpect(status().isOk());
+		assertThat(userRepository.findByEmail(EMAIL).orElseThrow().isEmailVerified()).isTrue();
 		refresh(oldSession).andExpect(status().isUnauthorized());
 	}
 
