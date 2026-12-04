@@ -11,7 +11,7 @@
 
 <div align="center">
 
-**[체험 바로 시작 (예시 데이터)](https://lms-seven-tawny.vercel.app/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://lms-seven-tawny.vercel.app)** · **[시연 영상 (YouTube)](https://youtu.be/cMIesU6opUY)** · **[문서·발표자료 (Notion)](https://heliotrope-danthus-56e.notion.site/MSG-My-Study-Guide-40f9aac9e83581b096e2cd04f7a6de40)**
+**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/cMIesU6opUY)** · **[문서·발표자료 (Notion)](https://heliotrope-danthus-56e.notion.site/MSG-My-Study-Guide-40f9aac9e83581b096e2cd04f7a6de40)**
 
 </div>
 

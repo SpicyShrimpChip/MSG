@@ -4,12 +4,12 @@
 
 ## 지금 연결 상태
 
-- 운영 주소: https://lms-seven-tawny.vercel.app/ (실제 서버 모드)
+- 운영 주소: https://mystudyguide.dev/ (실제 서버 모드). 도메인은 Cloudflare에서 샀고 DNS도 Cloudflare다(Vercel이 알려 준 CNAME `@`·`www`, 회색 구름 "DNS only"). Vercel Domains에서 `www`와 옛 주소 `lms-seven-tawny.vercel.app`은 이 주소로 308 넘긴다(옛 링크가 깨지지 않게 지우지 않는다)
+- 주소를 바꿀 때는 넘기기를 맨 마지막에 건다: 새 도메인이 Valid가 되고 → 카카오·구글 콘솔에 새 콜백 주소를 **추가**하고(옛 주소는 남긴다) → 서버 `backend.env`의 `FRONTEND_BASE_URL`·`*_REDIRECT_URI`·`CORS_ALLOWED_ORIGINS`를 바꾸고 백엔드를 다시 띄우고 → Turnstile 위젯 호스트에 새 주소를 넣은 뒤. 먼저 넘기면 로그인 중 쿠키와 콜백 주소가 어긋난다
 - 운영 주소는 **`production` 브랜치**를 배포한다(Settings → Environments → Production → Branch Tracking). main 머지와 PR은 미리보기 주소만 만든다(PR 화면에 Vercel 봇이 링크를 단다). 운영에 반영하는 법은 아래 "운영에 내보내기"
 - 미리보기도 같은 운영 백엔드(운영 DB)에 붙는다. 미리보기에서는 테스트 계정으로만 확인한다
 - 체험 모드의 퀴즈 결과·자료 목록 변경은 보는 사람 브라우저(localStorage)에만 남는다
 - **주의:** 무료 플랜은 조직의 비공개 레포를 배포하지 못한다. 레포를 다시 비공개로 바꾸면 자동 배포가 멈춘다
-- 서비스 이름이 정해지면: 프로젝트 이름은 Settings → General에서 바꾸고, 주소는 자동으로 바뀌지 않으므로 Settings → Domains에서 `<새 이름>.vercel.app`을 추가한다
 
 ## 빌드 설정 (다시 연결할 때)
 
@@ -48,7 +48,7 @@ React Router로 화면을 나누기 때문에 `/analysis`처럼 바로 들어오
 ## 구성
 
 ```
-브라우저 ──▶ Vercel (lms-seven-tawny.vercel.app: 화면 + /api rewrite)
+브라우저 ──▶ Vercel (mystudyguide.dev: 화면 + /api rewrite)
                 │ HTTPS
                 ▼
            EC2 한 대 (AWS 시드니 ap-southeast-2, t3.small 2GB)
@@ -152,11 +152,11 @@ tools/release.sh --check  # 확인만
 | 묶음 | 환경변수 (값은 쓰지 않는다) |
 | ---- | --------------------------- |
 | `.env` | `BACKEND_HOST`, `ORIGIN_SECRET`(Vercel 환경변수와 같은 값), `POSTGRES_PASSWORD`(관리자, 백업·복원용), `APP_DB_PASSWORD`(앱 계정), `MIGRATION_DB_PASSWORD`(테이블 변경 계정). 두 계정 비밀번호는 처음 띄울 때 DB에 그대로 만들어진다 |
-| 보안 | `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`(Vercel 주소) |
+| 보안 | `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`(운영 주소, 쉼표로 여러 개. 옛 주소 `https://lms-seven-tawny.vercel.app`도 같이 둔다) |
 | AI | `OPENAI_API_KEY`·`OPENAI_MODEL`, `ANTHROPIC_API_KEY`·`ANTHROPIC_MODEL`, `GEMINI_API_KEY`·`GEMINI_MODEL` (키나 모델 이름이 없으면 그 모델은 "미설정"), `AI_DAILY_CALL_LIMIT` (서비스 전체 하루 모델 호출 상한, 기본 500, 0이면 상한 없음. 제공사 콘솔 지출 한도와 함께 정한다), `AI_USER_DAILY_CALL_LIMIT` (사용자 한 명의 하루 모델 호출 몫, 분석·퀴즈·채점·개념 설명 합계, 기본 40, 0이면 없음. 계정 몇 개로 전체 상한을 다 쓰지 못하게 전체보다 훨씬 작게 둔다) |
 | 가입 | `TURNSTILE_SECRET_KEY` (Cloudflare Turnstile 비밀 키. **운영 프로필은 필수**라 비어 있으면 백엔드가 뜨지 않는다. 프론트 `VITE_TURNSTILE_SITE_KEY`와 같이 켠다). 같은 IP의 가입 시도는 1시간 10번까지다(`app.auth.signup-attempt`, 이메일·카카오 가입 합계. 접속 IP가 정확해야 하므로 아래 점검표의 접속 IP 확인을 같이 본다) |
-| 카카오 로그인 | `KAKAO_REST_API_KEY`·`KAKAO_CLIENT_SECRET` (카카오 개발자 콘솔의 REST API 키와 카카오 로그인용 Client Secret. 둘 중 하나나 `KAKAO_REDIRECT_URI`가 비면 카카오 버튼이 숨는다), `KAKAO_ADMIN_KEY` (탈퇴할 때와 가입을 거절할 때 카카오 연결 끊기에 쓴다. **카카오를 켜면 꼭 넣는다**: 비면 연결 끊기를 건너뛰어, 처리방침·약관의 "탈퇴하면 카카오 연결도 끊어요"와 어긋난다), `KAKAO_REDIRECT_URI` (`https://lms-seven-tawny.vercel.app/api/auth/kakao/callback`, 카카오 콘솔에 등록한 주소와 글자까지 같게), `FRONTEND_BASE_URL` (카카오 로그인이 끝나면 돌아갈 화면 주소, Vercel 주소) |
-| 구글 로그인 | `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET` (Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보의 OAuth 클라이언트 ID·보안 비밀번호), `GOOGLE_REDIRECT_URI` (`https://lms-seven-tawny.vercel.app/api/auth/google/callback`, 콘솔 "승인된 리디렉션 URI"와 글자까지 같게). 셋 중 하나라도 비면 구글 버튼이 숨는다. 동의 화면은 "프로덕션" 게시 상태여야 팀원 아닌 계정도 로그인된다(테스트 상태면 등록한 테스트 사용자만) |
+| 카카오 로그인 | `KAKAO_REST_API_KEY`·`KAKAO_CLIENT_SECRET` (카카오 개발자 콘솔의 REST API 키와 카카오 로그인용 Client Secret. 둘 중 하나나 `KAKAO_REDIRECT_URI`가 비면 카카오 버튼이 숨는다), `KAKAO_ADMIN_KEY` (탈퇴할 때와 가입을 거절할 때 카카오 연결 끊기에 쓴다. **카카오를 켜면 꼭 넣는다**: 비면 연결 끊기를 건너뛰어, 처리방침·약관의 "탈퇴하면 카카오 연결도 끊어요"와 어긋난다), `KAKAO_REDIRECT_URI` (`https://mystudyguide.dev/api/auth/kakao/callback`, 카카오 콘솔에 등록한 주소와 글자까지 같게), `FRONTEND_BASE_URL` (카카오 로그인이 끝나면 돌아갈 화면 주소, Vercel 주소) |
+| 구글 로그인 | `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET` (Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보의 OAuth 클라이언트 ID·보안 비밀번호), `GOOGLE_REDIRECT_URI` (`https://mystudyguide.dev/api/auth/google/callback`, 콘솔 "승인된 리디렉션 URI"와 글자까지 같게). 셋 중 하나라도 비면 구글 버튼이 숨는다. 동의 화면은 "프로덕션" 게시 상태여야 팀원 아닌 계정도 로그인된다(테스트 상태면 등록한 테스트 사용자만) |
 | 메일 | `MAIL_HOST`(`email-smtp.ap-southeast-2.amazonaws.com`)·`MAIL_PORT`(587)·`MAIL_USERNAME`·`MAIL_PASSWORD`(SES 콘솔 "SMTP 설정 → SMTP 자격 증명 생성"의 값, AWS 액세스 키가 아니다)·`MAIL_FROM`(`noreply@mystudyguide.dev`). `MAIL_HOST`나 `MAIL_FROM`이 비면 인증 메일 기능이 꺼진다. 보내는 도메인 `mystudyguide.dev`는 Cloudflare에서 샀고 DNS도 Cloudflare다(DKIM CNAME 3개·`_dmarc` TXT, 모두 회색 구름 "DNS only"). SES가 샌드박스면 SES에 등록한 주소로만 보내진다. 이메일 가입 인증은 `SIGNUP_EMAIL_VERIFICATION=true`, 기존 회원의 로그인 때 한 번 확인은 `LOGIN_EMAIL_VERIFICATION=true`로 따로 켠다(둘 다 기본 꺼짐, 실제 메일이 오는 것을 확인한 뒤 같이 켠다) |
 | 재가입 제한 | `REJOIN_HASH_SECRET` (탈퇴한 이메일의 HMAC 키, 32자 이상 무작위 값. 비우면 탈퇴 뒤 30일 재가입 제한이 꺼진다. 운영 중에는 바꾸지 않는다) |
 | 선택 | `MATERIAL_CONTENT_ENABLED` (기본 꺼짐. 처리방침에 확정한 뒤에만 켠다), `MATERIAL_USER_MAX_TOTAL_SIZE`·`MATERIAL_USER_MAX_COUNT` (사용자 한 명의 학습자료 저장 상한, 기본 200MB·100개, 0이면 없음. 업로드 폴더는 매일 백업에 통째로 묶여 7일치가 남으므로 디스크 20GB를 보고 정한다) |
