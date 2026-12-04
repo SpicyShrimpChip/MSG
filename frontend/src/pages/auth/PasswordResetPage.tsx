@@ -109,8 +109,12 @@ function PasswordResetPage() {
             className="mt-2"
             disabled={sendCode.isPending}
           >
-            인증 코드 받기
+            {sendCode.isPending ? '보내는 중…' : '인증 코드 받기'}
           </Button>
+          <span role="status" className="sr-only">
+            {sendCode.isPending ? '인증 코드를 보내고 있어요' : ''}
+          </span>
+
           <p className="text-body text-ink-soft">
             카카오·Google로 가입했다면 비밀번호 없이 그 버튼으로 로그인해요.{' '}
             <Link
@@ -211,8 +215,12 @@ function PasswordResetPage() {
             disabled={sendCode.isPending}
             className="font-medium text-primary underline-offset-4 hover:underline disabled:text-ink-muted"
           >
-            코드 다시 받기
+            {sendCode.isPending ? '보내는 중…' : '코드 다시 받기'}
           </button>
+          <span role="status" className="sr-only">
+            {sendCode.isPending ? '인증 코드를 보내고 있어요' : ''}
+          </span>
+
           <button
             type="button"
             onClick={changeEmail}
