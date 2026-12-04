@@ -102,6 +102,12 @@ public class User {
 		return passwordHash != null;
 	}
 
+	// 비밀번호를 바꾼다(비밀번호 재설정). 해시는 서비스에서 만든 것만 받는다. 소셜로만 가입한 계정은 부르지 않는다
+	public void changePassword(String passwordHash, LocalDateTime now) {
+		this.passwordHash = passwordHash;
+		this.updatedAt = now;
+	}
+
 	/**
 	 * 학습 목적·관심 직무를 바꾼다. 값은 서비스에서 검증한 것만 받는다.
 	 * 기타가 아니면 직접 쓴 분야 이름은 지운다.

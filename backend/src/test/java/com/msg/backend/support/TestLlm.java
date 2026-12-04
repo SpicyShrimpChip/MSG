@@ -30,11 +30,12 @@ public class TestLlm implements ApplicationContextInitializer<ConfigurableApplic
 				"app.ai-daily-limit.calls", "1000000",
 				"app.ai-daily-limit.user-calls", "1000000")));
 		MutablePropertySources sources = context.getEnvironment().getPropertySources();
-		// 모든 가입이 같은 IP(127.0.0.1)라 가입 시도 제한은 끈다. 제한 테스트는 @TestPropertySource로 켜고, 그 값이 이긴다.
+		// 모든 가입·인증 코드 요청이 같은 IP(127.0.0.1)라 IP별 제한은 끈다. 제한 테스트는 @TestPropertySource로 켜고, 그 값이 이긴다.
 		// 분석 실행은 같은 스레드에서 돌려 시작 응답 때 이미 끝나 있게 한다(백그라운드는 AnalysisBackgroundApiTest가 켠다).
 		// 켜질 때 남은 진행 중 분석 정리도 끈다: 테스트 JVM 안에서 컨텍스트가 새로 뜰 때 다른 테스트의 행을 건드리지 않게
 		MapPropertySource secrets = new MapPropertySource("testSecrets", Map.of("app.rejoin.hash-secret", "",
-				"app.auth.signup-attempt.max-per-ip", "0", "app.analysis.background", "false",
+				"app.auth.signup-attempt.max-per-ip", "0", "app.auth.email-code-request.max-per-ip", "0",
+				"app.analysis.background", "false",
 				"app.analysis.recover-on-startup", "false"));
 		if (sources.contains(INLINED)) {
 			sources.addAfter(INLINED, secrets);

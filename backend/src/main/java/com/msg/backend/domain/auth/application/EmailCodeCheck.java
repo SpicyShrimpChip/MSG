@@ -17,6 +17,11 @@ public enum EmailCodeCheck {
 		this.message = message;
 	}
 
+	/** 사용자에게 보여 줄 문구. VALID는 null */
+	public String message() {
+		return message;
+	}
+
 	public boolean valid() {
 		return this == VALID;
 	}

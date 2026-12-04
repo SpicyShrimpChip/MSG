@@ -35,6 +35,8 @@ const NOT_CHECKED: Record<string, string> = {
   updateConsents: AUTH_ALWAYS_SERVER,
   updateLearningProfile: AUTH_ALWAYS_SERVER,
   linkSocialAccount: AUTH_ALWAYS_SERVER,
+  requestPasswordResetCode: AUTH_ALWAYS_SERVER,
+  resetPassword: AUTH_ALWAYS_SERVER,
   deleteAccount: AUTH_ALWAYS_SERVER,
 };
 

@@ -4,6 +4,8 @@ import type {
   LoginInput,
   LoginMethods,
   LoginResult,
+  PasswordResetCodeInput,
+  PasswordResetInput,
   PendingSocialSignup,
   SignupInput,
   SocialSignupInput,
@@ -66,6 +68,29 @@ export async function completeSocialSignup(
   });
   startSession(result.accessToken);
   return result;
+}
+
+// 비밀번호 재설정 인증 코드를 메일로 받는다. 확정: Swagger `인증` POST /api/auth/password-reset/code
+// 가입하지 않은 이메일·소셜로만 가입한 계정도 같은 성공 응답이다(메일은 가지 않는다). 같은 이메일 60초 간격·24시간 5통과
+// 같은 곳의 요청이 너무 많으면 429, 메일 기능이 꺼져 있거나 보내지 못하면 503
+export async function requestPasswordResetCode(
+  input: PasswordResetCodeInput,
+): Promise<void> {
+  await request<null>({
+    method: 'POST',
+    url: '/auth/password-reset/code',
+    data: input,
+  });
+}
+
+// 메일로 받은 코드로 새 비밀번호를 정한다. 확정: Swagger `인증` POST /api/auth/password-reset
+// 성공하면 그 계정의 모든 로그인 세션이 끝나므로 다시 로그인해야 한다. 코드가 틀리거나 만료됐으면 400
+export async function resetPassword(input: PasswordResetInput): Promise<void> {
+  await request<null>({
+    method: 'POST',
+    url: '/auth/password-reset',
+    data: input,
+  });
 }
 
 export async function logout(): Promise<void> {

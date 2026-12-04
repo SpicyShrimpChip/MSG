@@ -94,6 +94,19 @@ export interface LoginInput {
   password: string;
 }
 
+// 비밀번호 재설정 인증 코드 요청 (백엔드 PasswordResetCodeRequest)
+export interface PasswordResetCodeInput {
+  email: string;
+}
+
+// 비밀번호 재설정 (백엔드 PasswordResetRequest). 새 비밀번호 규칙은 회원가입과 같다
+export interface PasswordResetInput {
+  email: string;
+  code: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+}
+
 // Refresh Token은 응답 본문이 아니라 HttpOnly 쿠키로 온다
 export interface LoginResult {
   accessToken: string;

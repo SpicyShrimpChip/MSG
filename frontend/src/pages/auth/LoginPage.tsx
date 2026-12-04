@@ -25,13 +25,17 @@ interface LoginLocationState {
   from?: string;
   // 회원가입 직후 넘어온 경우 가입한 이메일
   signedUpEmail?: string;
+  // 비밀번호를 재설정한 직후 넘어온 경우 그 이메일
+  passwordResetEmail?: string;
 }
 
 function LoginPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const state = (useLocation().state ?? {}) as LoginLocationState;
-  const [email, setEmail] = useState(state.signedUpEmail ?? '');
+  const [email, setEmail] = useState(
+    state.signedUpEmail ?? state.passwordResetEmail ?? '',
+  );
   const [password, setPassword] = useState('');
   // 소셜 로그인이 실패해 돌아온 경우 (?socialError=코드). 취소는 문구 없이 돌아온다
   const [searchParams] = useSearchParams();
@@ -72,6 +76,11 @@ function LoginPage() {
             가입이 완료됐어요. 로그인해 주세요.
           </p>
         )}
+        {state.passwordResetEmail && (
+          <p role="status" className="text-body text-ink-soft">
+            비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.
+          </p>
+        )}
         <FormRow label="이메일" htmlFor="login-email">
           <TextInput
             id="login-email"
@@ -97,6 +106,14 @@ function LoginPage() {
               clearError();
             }}
           />
+          <Link
+            to="/password-reset"
+            // 입력해 둔 이메일을 이어서 쓴다 (주소에는 넣지 않는다)
+            state={{ email: email.trim() }}
+            className="self-end text-caption font-medium text-ink-soft underline-offset-4 hover:text-primary hover:underline"
+          >
+            비밀번호를 잊었나요?
+          </Link>
         </FormRow>
         <ErrorText error={mutation.error} />
         <Button

@@ -312,3 +312,8 @@ app:
     signup-attempt:
       max-per-ip: 10
       window: 1h
+    # 한 IP의 인증 코드 메일 요청 수 (비밀번호 재설정 등, 이메일 상관없이 합계). 여러 이메일로 메일을 대량으로 보내게 하는 것을 막는다.
+    # 이메일 하나당 간격·하루 수는 app.email-code. 0이면 제한하지 않는다
+    email-code-request:
+      max-per-ip: 10
+      window: 1h

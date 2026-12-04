@@ -192,6 +192,11 @@ export const router = createBrowserRouter([
         lazy: lazyPage(() => import('@/pages/auth/LoginPage')),
       },
       {
+        path: 'password-reset',
+        handle: { title: '비밀번호 재설정' } satisfies RouteHandle,
+        lazy: lazyPage(() => import('@/pages/auth/PasswordResetPage')),
+      },
+      {
         path: 'signup',
         handle: { title: '회원가입' } satisfies RouteHandle,
         lazy: lazyPage(() => import('@/pages/auth/SignupPage')),
