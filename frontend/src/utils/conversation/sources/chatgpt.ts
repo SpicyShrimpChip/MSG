@@ -14,6 +14,7 @@ import { isRecord } from '../shared';
 // - 대화는 100개씩 conversations-000.json, -001.json …으로 나뉜다
 // - 역할은 user·assistant뿐이고, 생각 과정(thoughts·reasoning_recap)·맞춤 지침은 따로 된 메시지다
 // - 답변 글에 화면에는 안 보이는 출처·위젯 표시(\ue200종류\ue202인자\ue201)가 섞여 있다
+// - 웹 검색 답변에는 <row>·<AsyncImage/>·<Cite/>·<Link/> 같은 위젯 태그가 글자로 섞여 있다(2026-12-04 확인)
 // - 첨부는 metadata.attachments에 이름·종류만 있다. 길게 붙여 넣은 글도 첨부가 되고 내용은 없다
 
 interface RawNode {
@@ -69,6 +70,81 @@ function stripMarkers(text: string): string {
     .replace(STRAY_MARKER, '');
 }
 
+// 웹 검색 답변에는 위젯을 그리는 태그가 글자로 섞여 온다(2026-12-04 확인)
+// <row>·<box>·<title>·<text>·<badge>는 묶음, <AsyncImage/>·<Cite/>는 그림·출처 칩, <Link title="…"/>는 링크 이름
+const WIDGET_TAG =
+  /([ \t]*)<(\/?)(row|box|title|text|badge|AsyncImage|Link|Cite)((?:\s[^<>]*?)?)(\/?)>/g;
+// 이 태그로 시작한 줄은 들여쓰기도 지운다(4칸 들여쓰기가 마크다운 코드 블록이 되지 않게)
+const WIDGET_LINE_START = /^\s*<(?:row|box|title|text|badge|AsyncImage)[\s/>]/;
+const FENCE = /^\s*(?:```|~~~)/;
+
+// 알려진 태그만 지운다. 코드 블록·`코드` 안과 모르는 태그(<div> 등)는 그대로 둔다
+function stripWidgetTags(text: string): string {
+  if (!text.includes('<')) return text;
+  const out: string[] = [];
+  let fenced = false;
+  let depth = 0;
+
+  for (const line of text.split('\n')) {
+    if (FENCE.test(line)) {
+      fenced = !fenced;
+      out.push(line);
+      continue;
+    }
+    if (fenced) {
+      out.push(line);
+      continue;
+    }
+
+    const insideBlock = depth > 0;
+    let hadTag = false;
+    // 짝수 칸은 코드 밖, 홀수 칸은 `코드`
+    const cleaned = line
+      .split(/(`[^`]*`)/)
+      .map((part, index) =>
+        index % 2 === 1
+          ? part
+          : part.replace(
+              WIDGET_TAG,
+              (
+                _match,
+                space: string,
+                close: string,
+                name: string,
+                attrs: string,
+                selfClose: string,
+              ) => {
+                hadTag = true;
+                if (name === 'row' || name === 'box') {
+                  if (close) depth = Math.max(0, depth - 1);
+                  else if (!selfClose) depth += 1;
+                }
+                if (name === 'Link') {
+                  const title = /\stitle="([^"]*)"/.exec(attrs)?.[1];
+                  return close || !title ? '' : `${space}${title}`;
+                }
+                // 출처 칩·그림은 앞 공백도 같이 지워 "그쳐요 ." 처럼 남지 않게 한다
+                if (name === 'Cite' || name === 'AsyncImage') return '';
+                return space;
+              },
+            ),
+      )
+      .join('');
+
+    if (!hadTag && !insideBlock) {
+      out.push(line);
+      continue;
+    }
+    const result =
+      insideBlock || WIDGET_LINE_START.test(line)
+        ? cleaned.trim()
+        : cleaned.trimEnd();
+    // 태그만 있던 줄은 빈 줄로 남기지 않는다
+    if (result.trim()) out.push(result);
+  }
+  return out.join('\n');
+}
+
 // 이미지가 아닌 첨부(문서, 길게 붙여 넣은 글 등)가 있는지, 이미지 첨부가 있는지
 function attachmentKinds(attachments: unknown[] | undefined) {
   let image = false;
@@ -120,7 +196,9 @@ function nodeToMessage(node: RawNode): ConversationMessage | null {
     text = parts
       .map((part) => {
         if (typeof part === 'string')
-          return role === 'assistant' ? stripMarkers(part) : part;
+          return role === 'assistant'
+            ? stripWidgetTags(stripMarkers(part))
+            : part;
         // 이미지 등 글자가 아닌 조각
         hasImagePart = true;
         return IMAGE_PLACEHOLDER;

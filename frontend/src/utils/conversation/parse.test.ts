@@ -232,6 +232,71 @@ describe('parseConversationExport', () => {
     ]);
   });
 
+  it('ChatGPT 웹 검색 답변의 위젯 태그는 지우고 안의 글자만 남긴다', () => {
+    // 2026-12-04 실제 파일의 구조를 흉내 낸 가짜 글이다
+    const answer = [
+      '오늘은 맑아요.',
+      '',
+      '<row align="center" gap={3}>',
+      '  <AsyncImage query="sunny street" aspectRatio="1:1" maxWidth="108px"/>',
+      '  <box flex="1" gap={1}>',
+      '    <title size="2xl" color="default" tabularNums>11~14°C</title>',
+      '    **예상 기온**',
+      '    <badge color="warning">오전 비</badge>',
+      '    <text color="secondary" size="xs">기준 시각</text>',
+      '  </box>',
+      '</row>',
+      '',
+      '| 시간 | 날씨 |',
+      '|---|---|',
+      '| 새벽 | <badge color="info">비</badge> |',
+      '',
+      '1. <Link ref="turn1news1" title="기상청 예보"/>',
+      '비는 오전에 그쳐요 <Cite refs={["turn1search0","turn1search5"]}/>.',
+      '  - 안쪽 목록 <Cite refs={["turn1search1"]}/>',
+      '```html',
+      '<row>코드 예시</row>',
+      '```',
+      '`<badge>` 태그는 글자예요.',
+      'a < b 이고 <div>는 그대로 둬요',
+    ].join('\n');
+
+    expect(
+      gptTexts([
+        gptMessage('user', ['<badge>내가 쓴 글</badge>']),
+        gptMessage('assistant', [answer]),
+      ]),
+    ).toEqual([
+      // 사용자가 쓴 글은 건드리지 않는다
+      ['user', '<badge>내가 쓴 글</badge>'],
+      [
+        'assistant',
+        [
+          '오늘은 맑아요.',
+          '',
+          '11~14°C',
+          '**예상 기온**',
+          '오전 비',
+          '기준 시각',
+          '',
+          '| 시간 | 날씨 |',
+          '|---|---|',
+          '| 새벽 | 비 |',
+          '',
+          '1. 기상청 예보',
+          '비는 오전에 그쳐요.',
+          // 목록 들여쓰기는 그대로 둔다
+          '  - 안쪽 목록',
+          '```html',
+          '<row>코드 예시</row>',
+          '```',
+          '`<badge>` 태그는 글자예요.',
+          'a < b 이고 <div>는 그대로 둬요',
+        ].join('\n'),
+      ],
+    ]);
+  });
+
   it('ChatGPT 첨부는 이미지와 문서를 나눠 표시하고 이미지를 두 번 붙이지 않는다', () => {
     const image = { id: 'f1', name: 'board.png', mime_type: 'image/png' };
     const pdf = {
