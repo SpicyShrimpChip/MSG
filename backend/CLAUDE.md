@@ -26,6 +26,7 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 └── global/
     ├── common/ config/ error/(@RestControllerAdvice) security/(Security, JWT)
     ├── llm/            LLM 클라이언트 (OpenAI·Anthropic·Gemini)
+    ├── mail/           메일 발송 (SMTP, 운영은 SES)
     └── storage/        FileStorage(지금은 LocalFileStorage, S3는 구현 추가), FileCleanupService
 ```
 
@@ -47,6 +48,7 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 - 탈퇴 뒤 재가입 제한(`RejoinRestriction`, 1절)은 이메일 원문을 남기지 않는다(HMAC만). 기간·항목은 처리방침 2·4번과 같게 맞춘다.
 - 소셜 로그인(카카오·구글, 흐름은 1절): 제공사마다 다른 부분은 `SocialOAuthClient` 구현에만 두고 로그인·연결·가입 판단은 `SocialLoginService` 하나로 한다. state 쿠키가 맞지 않으면 제공사를 부르지 않는다. 같은 이메일의 비밀번호 계정에 **자동 연결하지 않는다**(비밀번호 가입은 이메일 주인을 확인하지 않는다). 처음 온 사용자는 약관 동의 전 **DB에 쓰지 않는다**(카카오 정책). 가입을 거절할 때도 제공사 쪽 연결을 정리한다(동의 순간 이미 연결된다, `discard`). 외부 API(unlink)는 `afterCommit`이 아니라 컨트롤러가 서비스 반환 뒤에 부른다(`afterCommit`은 DB 연결을 잡고 있다). 통합 테스트는 `TestKakao`·`TestGoogle`(가짜 서버 `FakeKakaoServer`·`FakeGoogleServer`)로 돌아 실제 제공사를 부르지 않는다(`backend/.env`에 키가 있어도 덮는다).
 - 가입 봇 확인(Turnstile, 1절): 외부 확인은 DB 트랜잭션 밖(컨트롤러)에서 먼저 한다. 통합 테스트는 모든 가입이 같은 IP라 가입 시도 제한을 끈다(`TestLlm`).
+- 인증 메일(1절): 코드는 해시만 저장하고 확인(`EmailCodeService.verify`)은 따로 커밋한다. 메일은 트랜잭션 밖에서 보낸다(`EmailCodeMailer`, 컨트롤러에서 부른다). `MAIL_HOST`·`MAIL_FROM`이 비면 꺼지고, 통합 테스트는 `RecordingEmailSender`로 실제로 보내지 않는다.
 - 업로드 파일은 확장자·크기와 **파일 내용**(실제 형식)을 검증한다(`MaterialFileInspector`). 브라우저가 보낸 MIME은 믿지 않고, 저장 위치(key)는 서버가 만들며 사용자가 보낸 파일 이름을 쓰지 않는다.
 - 자료 올리기의 `requestKey` 재전송·용량 상한은 사용자 행을 잠근 채 확인한다(2절, 동시 올리기로 넘기지 못하게). 파일을 저장하는 새 기능을 만들면 용량 합계에 넣는다.
 - DB 행과 저장소 파일을 함께 지울 때는 행 삭제 트랜잭션에서 `FileCleanupService.deleteAfterCommit`으로 삭제 작업을 남긴다(커밋 뒤 삭제, 실패하면 주기 작업이 재시도). 파일을 먼저 지우지 않는다.
@@ -54,7 +56,7 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 ## DB 마이그레이션 (Flyway)
 
 - 테이블 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. Hibernate는 `ddl-auto: validate`로 검사만 한다.
-- **머지된 `V*.sql`은 고치지 않고 새 번호를 추가한다. 다음 번호는 `V7`.** 새 번호는 팀원과 겹치지 않게 미리 말한다. 운영 DB를 만든 뒤라 **다시 합치지 않는다**(`docs/wiki/backend.md`). 지금 목록과 합친 이력은 3절.
+- **머지된 `V*.sql`은 고치지 않고 새 번호를 추가한다. 다음 번호는 `V8`.** 새 번호는 팀원과 겹치지 않게 미리 말한다. 운영 DB를 만든 뒤라 **다시 합치지 않는다**(`docs/wiki/backend.md`). 지금 목록과 합친 이력은 3절.
 - 버전 번호는 `db/migration`과 `db/vector`가 **함께** 쓴다. 같은 번호를 두 폴더에 쓰지 않는다. pgvector 확장(`db/vector/V0_1`)은 H2에 없어 local·prod·`pgTest`에서만 읽고, `0.1`이라 항상 `V1`보다 먼저 돈다.
 - H2에서도 돌도록 마이그레이션에 DB 전용 문법을 쓰지 않는다. `CREATE EXTENSION vector`처럼 PostgreSQL 전용은 `db/vector/`에 둔다.
 - 샘플 데이터는 `db/seed/R__*.sql`(반복 실행)이고 운영 프로필은 읽지 않는다.

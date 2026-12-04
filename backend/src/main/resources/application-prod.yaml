@@ -49,6 +49,10 @@ app:
     refresh-cookie:
       secure: true
 
+  # 운영에서는 인증 코드를 로그에 남기지 않는다(환경변수로도 켤 수 없게 값으로 고정)
+  mail:
+    log-only: false
+
   # 회원가입 자동 가입 방지는 운영에서 꼭 켠다. TURNSTILE_SECRET_KEY가 비어 있으면 서버가 뜨지 않는다
   turnstile:
     required: true
