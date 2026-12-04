@@ -62,8 +62,11 @@ public class AuthService {
 	public record RefreshResult(String accessToken, String refreshToken) {
 	}
 
-	@Transactional
-	public UserResponse signup(SignupRequest request) {
+	/**
+	 * 가입 요청을 미리 확인한다: 비밀번호 확인·규칙(400), 이미 가입한 이메일(409), 재가입 제한(409).
+	 * 이메일 인증 코드를 쓰기 전에 불러, 고칠 수 있는 입력 오류로 코드를 버리지 않게 한다. signup도 같은 확인을 한다.
+	 */
+	public void checkSignup(SignupRequest request) {
 		String email = normalizeEmail(request.email());
 		if (!request.password().equals(request.passwordConfirm())) {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, PASSWORD_MISMATCH_MESSAGE);
@@ -76,6 +79,13 @@ public class AuthService {
 		}
 		// 탈퇴한 뒤 기간이 지나지 않은 이메일이면 409 (app.rejoin, 키가 없으면 확인하지 않음)
 		rejoinRestriction.ensureCanJoin(email);
+	}
+
+	/** 가입한다. emailVerified면 이메일 인증 코드를 확인한 가입이라 이메일 확인됨으로 만든다 (SignupEmailVerification.confirm) */
+	@Transactional
+	public UserResponse signup(SignupRequest request, boolean emailVerified) {
+		checkSignup(request);
+		String email = normalizeEmail(request.email());
 
 		LearningProfileValidator.Profile profile = profileValidator.validate(request.learningPurpose(),
 				request.jobField(), request.jobFieldOther());
@@ -84,6 +94,9 @@ public class AuthService {
 				request.agreedAiAnalysis(), now);
 		user.changeLearningProfile(profile.purpose(), profile.jobField(), profile.jobFieldOther(), now);
 		user.changeAiQuizConsent(request.agreedAiQuiz(), now);
+		if (emailVerified) {
+			user.markEmailVerified(now);
+		}
 		try {
 			userRepository.saveAndFlush(user);
 		} catch (DataIntegrityViolationException e) {

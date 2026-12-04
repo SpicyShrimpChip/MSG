@@ -99,6 +99,7 @@ class SocialSignupApiTest {
 		assertThat(KakaoLoginFlow.setCookie(response, REFRESH_COOKIE).orElseThrow()).contains("HttpOnly");
 		User user = userRepository.findByEmail("kakao@example.com").orElseThrow();
 		assertThat(user.hasPassword()).isFalse();
+		assertThat(user.isEmailVerified()).isTrue();
 		assertThat(socialAccountRepository.findAllByUserId(user.getId())).singleElement()
 				.extracting("providerUserId").isEqualTo("4242");
 		// 받은 Access Token으로 바로 내 정보를 볼 수 있다

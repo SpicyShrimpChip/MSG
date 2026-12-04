@@ -4,14 +4,18 @@ import com.msg.backend.domain.auth.application.AuthService;
 import com.msg.backend.domain.auth.application.AuthService.LoginResult;
 import com.msg.backend.domain.auth.application.AuthService.RefreshResult;
 import com.msg.backend.domain.auth.application.EmailCodeRequestLimiter;
+import com.msg.backend.domain.auth.application.EmailVerificationPolicy;
 import com.msg.backend.domain.auth.application.PasswordResetService;
 import com.msg.backend.domain.auth.application.SignupAttemptLimiter;
 import com.msg.backend.domain.auth.application.SignupBotCheck;
+import com.msg.backend.domain.auth.application.SignupEmailVerification;
 import com.msg.backend.domain.auth.dto.AccessTokenResponse;
+import com.msg.backend.domain.auth.dto.EmailFeaturesResponse;
 import com.msg.backend.domain.auth.dto.LoginRequest;
 import com.msg.backend.domain.auth.dto.LoginResponse;
 import com.msg.backend.domain.auth.dto.PasswordResetCodeRequest;
 import com.msg.backend.domain.auth.dto.PasswordResetRequest;
+import com.msg.backend.domain.auth.dto.SignupCodeRequest;
 import com.msg.backend.domain.auth.dto.SignupRequest;
 import com.msg.backend.domain.user.dto.UserResponse;
 import com.msg.backend.global.common.ApiResponse;
@@ -24,6 +28,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -48,16 +53,40 @@ public class AuthController {
 	private final RefreshTokenCookies refreshTokenCookies;
 	private final PasswordResetService passwordResetService;
 	private final EmailCodeRequestLimiter emailCodeRequestLimiter;
+	private final EmailVerificationPolicy emailVerificationPolicy;
+	private final SignupEmailVerification signupEmailVerification;
+
+	@Operation(summary = "이메일 인증 기능 상태", description = "가입 인증 코드가 필요한지, 비밀번호 재설정 메일을 보낼 수 있는지. "
+			+ "서버 스위치(app.email-verification)와 메일 설정에 따라 바뀐다.")
+	@GetMapping("/email-features")
+	public ApiResponse<EmailFeaturesResponse> emailFeatures() {
+		return ApiResponse.success(new EmailFeaturesResponse(emailVerificationPolicy.signupRequired(),
+				emailVerificationPolicy.passwordResetAvailable()));
+	}
+
+	@Operation(summary = "회원가입 인증 코드 받기", description = "가입할 이메일로 6자리 코드(10분, 한 번만)를 보낸다. "
+			+ "이메일 인증이 꺼져 있으면 400, 이미 가입한 이메일·탈퇴 뒤 재가입 제한이면 409. 같은 이메일은 60초 간격·24시간 5통, "
+			+ "같은 IP에서 요청이 너무 많으면 429. 메일을 보내지 못하면 503.")
+	@PostMapping("/signup/code")
+	public ApiResponse<Void> sendSignupCode(@Valid @RequestBody SignupCodeRequest request, HttpServletRequest httpRequest) {
+		emailCodeRequestLimiter.acquire(httpRequest.getRemoteAddr());
+		signupEmailVerification.sendCode(request.email());
+		return ApiResponse.success("인증 코드를 보냈어요. 메일함을 확인해 주세요.", null);
+	}
 
 	@Operation(summary = "회원가입", description = "이메일 중복이면 409. 비밀번호 규칙: 8자 이상, 영문·숫자·특수문자 포함. "
-			+ "같은 IP에서 가입 시도가 너무 많으면 429.")
+			+ "같은 IP에서 가입 시도가 너무 많으면 429. 이메일 인증이 켜져 있으면(GET /api/auth/email-features) "
+			+ "emailCode에 받은 코드를 보내야 하고, 틀리거나 만료됐으면 400.")
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<UserResponse> signup(@Valid @RequestBody SignupRequest request, HttpServletRequest httpRequest) {
 		signupAttemptLimiter.acquire(httpRequest.getRemoteAddr());
 		// 외부 확인은 DB 트랜잭션 밖에서 먼저 한다
 		signupBotCheck.verify(request.turnstileToken());
-		return ApiResponse.success(authService.signup(request));
+		// 고칠 수 있는 입력 오류는 코드를 쓰기 전에 막고, 코드 확인은 따로 커밋한다(틀린 횟수가 남게)
+		authService.checkSignup(request);
+		boolean emailVerified = signupEmailVerification.confirm(request.email(), request.emailCode());
+		return ApiResponse.success(authService.signup(request, emailVerified));
 	}
 
 	@Operation(summary = "로그인", description = "Access Token은 본문으로, Refresh Token은 HttpOnly 쿠키로 준다. "

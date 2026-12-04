@@ -110,6 +110,8 @@ public class SocialLoginService {
 			throw new BusinessException(HttpStatus.CONFLICT, alreadyLinked(profile));
 		}
 		LoginResult result = authService.login(new LoginRequest(email, password), clientIp);
+		// 제공사가 확인한 이메일이 이 계정의 이메일과 같다
+		user.markEmailVerified(LocalDateTime.now(clock));
 		try {
 			socialAccountRepository.saveAndFlush(UserSocialAccount.link(user, profile.provider(),
 					profile.providerUserId(), LocalDateTime.now(clock)));
@@ -148,6 +150,8 @@ public class SocialLoginService {
 		User user = User.signUpWithSocial(email, request.name().strip(), request.agreedAiAnalysis(), now);
 		user.changeLearningProfile(learning.purpose(), learning.jobField(), learning.jobFieldOther(), now);
 		user.changeAiQuizConsent(request.agreedAiQuiz(), now);
+		// 제공사가 확인한 이메일만 받는다 (handle의 emailVerified 확인)
+		user.markEmailVerified(now);
 		try {
 			userRepository.saveAndFlush(user);
 			socialAccountRepository.saveAndFlush(UserSocialAccount.link(user, profile.provider(),

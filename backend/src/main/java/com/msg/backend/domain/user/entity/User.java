@@ -63,6 +63,9 @@ public class User {
 	@Column(length = JobField.OTHER_MAX_LENGTH)
 	private String jobFieldOther;
 
+	// 가입한 이메일을 확인한 시각 (V8). 이메일 인증 코드·비밀번호 재설정·카카오·구글 연결로 채운다. 확인하지 않았으면 null
+	private LocalDateTime emailVerifiedAt;
+
 	@Column(nullable = false)
 	private LocalDateTime termsAgreedAt;
 
@@ -100,6 +103,17 @@ public class User {
 	// 비밀번호로 로그인할 수 있는지 (카카오로만 가입했으면 false)
 	public boolean hasPassword() {
 		return passwordHash != null;
+	}
+
+	// 가입한 이메일을 확인했다고 기록한다. 처음 확인한 시각을 남기고, 이미 있으면 그대로 둔다
+	public void markEmailVerified(LocalDateTime now) {
+		if (emailVerifiedAt == null) {
+			emailVerifiedAt = now;
+		}
+	}
+
+	public boolean isEmailVerified() {
+		return emailVerifiedAt != null;
 	}
 
 	// 비밀번호를 바꾼다(비밀번호 재설정). 해시는 서비스에서 만든 것만 받는다. 소셜로만 가입한 계정은 부르지 않는다
