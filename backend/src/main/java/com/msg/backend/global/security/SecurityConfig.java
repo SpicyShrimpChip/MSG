@@ -26,7 +26,7 @@ public class SecurityConfig {
 			"/api/auth/google/start", "/api/auth/google/callback", "/api/auth/social/pending", "/api/auth/email-features"};
 	private static final String[] PUBLIC_AUTH = {
 			"/api/auth/signup", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/api/auth/social/signup", "/api/auth/social/link",
-			"/api/auth/password-reset/code", "/api/auth/password-reset", "/api/auth/signup/code"
+			"/api/auth/password-reset/code", "/api/auth/password-reset", "/api/auth/signup/code", "/api/auth/login/code"
 	};
 	private static final String[] PUBLIC_DOCS = {"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"};
 

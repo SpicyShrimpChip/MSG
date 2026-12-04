@@ -199,7 +199,7 @@ public class SocialAuthController {
 		}
 		signupTicketCookies.clear(response);
 		refreshTokenCookies.write(response, result.refreshToken());
-		return ApiResponse.success(new LoginResponse(result.accessToken(), result.user()));
+		return ApiResponse.success(LoginResponse.from(result));
 	}
 
 	@Operation(summary = "소셜 계정을 기존 계정에 연결", description = "같은 이메일의 비밀번호 계정이 있어 연결 확인 화면으로 온 경우. "
@@ -225,7 +225,7 @@ public class SocialAuthController {
 		}
 		signupTicketCookies.clear(response);
 		refreshTokenCookies.write(response, result.refreshToken());
-		return ApiResponse.success(new LoginResponse(result.accessToken(), result.user()));
+		return ApiResponse.success(LoginResponse.from(result));
 	}
 
 	/**
