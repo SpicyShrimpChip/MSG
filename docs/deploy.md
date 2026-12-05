@@ -105,7 +105,7 @@ tools/release.sh          # 확인 → 물어본 뒤 내보내기 → 운영이 
 tools/release.sh --check  # 확인만
 ```
 
-- 스크립트가 보는 것: 나갈 커밋, main 마지막 커밋의 CI, 백엔드가 바뀌었으면 배포될 이미지(`sha-<앞 7자리>`)를 Backend CI가 올렸는지, DB 마이그레이션 여부(있으면 직전 백업 확인). 내보낸 뒤 Vercel 운영 배포가 끝나고 운영 `/api` 응답의 `X-Backend-Version`이 기대한 이미지가 될 때까지 20분 기다린다. 필요한 것은 git·gh(로그인)·curl이다.
+- 스크립트가 보는 것: 나갈 커밋, main 마지막 커밋의 CI, 운영이 쓰는 백엔드 이미지가 배포될 이미지(`sha-<앞 7자리>`)와 다르면 그 이미지가 GHCR에 실제로 있는지(CI가 성공해도 이미지 올리기를 건너뛸 수 있어 CI 결과만 보지 않는다), DB 마이그레이션 여부(있으면 직전 백업 확인). 내보낸 뒤 Vercel 운영 배포가 끝나고 운영 `/api` 응답의 `X-Backend-Version`이 기대한 이미지가 될 때까지 20분 기다린다. 필요한 것은 git·gh(로그인)·curl이다.
 - 손으로 할 때는 `git fetch && git push origin origin/main:production`과 같다.
 - 내보낸 뒤 서버 설정(`backend.env`)에 새 값이 필요한 기능은 그 값이 운영 주소 기준인지도 본다(예: 소셜 로그인 Redirect URI가 `localhost`면 운영 로그인이 실패한다).
 

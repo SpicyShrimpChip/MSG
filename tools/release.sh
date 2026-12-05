@@ -61,21 +61,46 @@ check_ci() {
 check_ci "Frontend CI" frontend-ci.yml frontend
 check_ci "Backend CI" backend-ci.yml backend
 
+# GHCR에 그 태그의 이미지가 실제로 있는지(공개 이미지라 익명 토큰으로 본다).
+# CI가 성공해도 이미지 올리기 단계를 건너뛰었으면 없을 수 있어, CI 결과만 믿지 않는다
+image_exists() {
+  local repo="${IMAGE#ghcr.io/}" tag="$1" token
+  token=$(curl -fsS -m 15 "https://ghcr.io/token?scope=repository:$repo:pull" |
+    sed -n 's/.*"token":"\([^"]*\)".*/\1/p') || return 1
+  [ -n "$token" ] || return 1
+  curl -fsS -m 15 -o /dev/null -I -H "Authorization: Bearer $token" \
+    -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json" \
+    "https://ghcr.io/v2/$repo/manifests/$tag" 2>/dev/null
+}
+
+# 지금 운영 백엔드가 응답하는 이미지(응답 헤더 X-Backend-Version). 못 읽으면 빈 값
+running_image() {
+  curl -sS -m 15 -D - -o /dev/null "$SITE_URL/api/notices" 2>/dev/null | tr -d '\r' |
+    sed -n 's/^[Xx]-[Bb]ackend-[Vv]ersion: //p' | tail -n 1 || true
+}
+
+# 서버(deploy/auto-deploy.sh)는 main 끝이 아니라 backend 폴더를 마지막으로 바꾼 커밋의 이미지를 띄운다.
+# git 차이가 아니라 운영이 실제로 쓰는 이미지와 비교한다(앞선 내보내기에서 이미지가 없어 서버가 옛 백엔드에 머문 경우도 잡게)
 echo "== 백엔드"
-backend_changed=$(git diff --name-only "$prod" "$main" -- backend | head -n 1)
 backend_commit=$(git log -1 --format=%H "$main" -- backend)
 want_image="$IMAGE:sha-${backend_commit:0:7}"
-if [ -z "$backend_changed" ]; then
+running=$(running_image)
+if [ "$running" = "$want_image" ]; then
   ok "백엔드 변경 없음(운영 이미지 ${want_image##*:} 그대로)"
 else
-  echo "  배포될 이미지: $want_image"
+  echo "  배포될 이미지: $want_image (지금 운영: ${running:-응답 없음})"
   image_run=$(gh run list -R "$REPO" --workflow backend-ci.yml --commit "$backend_commit" \
     --json status,conclusion --jq '.[0] | "\(.status)|\(.conclusion)"')
   case "$image_run" in
-    "completed|success") ok "Backend CI가 이미지를 올렸어요" ;;
-    "") warn "그 커밋의 Backend CI가 없어요. 이미지가 없으면 서버가 1분마다 기다려요" ;;
+    "completed|success") ;;
+    "") warn "그 커밋의 Backend CI가 없어요" ;;
     *) warn "그 커밋의 Backend CI: ${image_run/|/ }" ;;
   esac
+  if image_exists "sha-${backend_commit:0:7}"; then
+    ok "GHCR에 이미지가 있어요"
+  else
+    warn "GHCR에 ${want_image##*:} 이미지가 없어요. 서버는 이 이미지를 기다리며 옛 백엔드를 계속 써요(backend 폴더를 바꾼 커밋이 main에 들어가 이미지가 새로 올라가면 풀려요)"
+  fi
 fi
 
 echo "== DB 마이그레이션"
