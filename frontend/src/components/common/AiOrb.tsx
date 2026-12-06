@@ -53,7 +53,7 @@ interface AiOrbProps {
 
 // AI 응답을 기다리는 동안 도는 점 구슬(32px). 보통은 안내 글과 함께 AiWaiting으로 쓰고,
 // 아이콘 자리(빈 화면 EmptyState 등)에는 이것만 넣는다.
-// 화면 상태 표시라 AI 보라가 아니라 primary 파랑으로 칠한다(기본 흑백은 밝은 화면의 연한 파랑 바탕에 묻힌다).
+// 화면 상태 표시라 AI 보라가 아니라 primary(먹색)로 칠한다.
 // 꾸밈용이라 화면 낭독기에는 숨기고 진행 상태는 옆 글자로 알린다. "동작 줄이기"면 라이브러리가 멈춘 그림만 그린다
 function AiOrb({ state = 'connecting', className }: AiOrbProps) {
   const color = usePrimaryColor();

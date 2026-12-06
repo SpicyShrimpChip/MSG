@@ -1054,14 +1054,3 @@
     }
   }
 }
-
-/* 랜딩에서는 푸터와 상단바 띠도 랜딩 바탕색을 쓴다(마지막 구역 그림과 푸터, 상단바와 본문 사이에 색 경계가 생기지 않게).
-   변수만 바꾸므로 다른 화면은 그대로다. 레이어 밖에 둬야 index.css의 값을 이긴다 */
-:root:has(.landing) {
-  --color-footer: #e2e2e0;
-  --header-band: #e2e2e0;
-}
-:root.dark:has(.landing) {
-  --color-footer: #111214;
-  --header-band: #111214;
-}

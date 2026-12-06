@@ -13,7 +13,7 @@ interface ImportStepsProps {
   current: number;
 }
 
-// 번호 원과 단계 이름을 한 줄로. 지난 단계는 체크, 지금 단계는 파랑으로 채운다
+// 번호 원과 단계 이름을 한 줄로. 지난 단계는 체크, 지금 단계는 먹색으로 채운다
 function ImportSteps({ current }: ImportStepsProps) {
   return (
     <ol className="flex flex-wrap items-center gap-x-3 gap-y-2">

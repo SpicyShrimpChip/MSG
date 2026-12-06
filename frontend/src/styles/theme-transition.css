@@ -7,12 +7,12 @@
 @property --color-heading {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1c1b19;
+  initial-value: #1e1f20;
 }
 @property --color-heading-soft {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3a3733;
+  initial-value: #3a3b3d;
 }
 @property --color-logo {
   syntax: '<color>';
@@ -22,167 +22,167 @@
 @property --color-primary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #23407a;
+  initial-value: #303236;
 }
 @property --color-primary-hover {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1a3163;
+  initial-value: #1e1f20;
 }
 @property --color-on-primary {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #f6f6f4;
 }
 @property --color-primary-soft {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e9edf5;
+  initial-value: #d7d7d5;
 }
 @property --color-primary-pill {
   syntax: '<color>';
   inherits: true;
-  initial-value: #dde3ef;
+  initial-value: #cbcbc9;
 }
 @property --color-footer {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f2f0eb;
+  initial-value: #e2e2e0;
 }
 @property --color-surface-raised {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #eeeeec;
 }
 @property --color-section {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f2f0eb;
+  initial-value: #d7d7d5;
 }
 @property --color-ai {
   syntax: '<color>';
   inherits: true;
-  initial-value: #6a45c2;
+  initial-value: #5b3bb0;
 }
 @property --color-ai-soft {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f7f4fc;
+  initial-value: #e6e2f0;
 }
 @property --color-ai-border {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ddd3f3;
+  initial-value: #cdc3e6;
 }
 @property --color-ai-chip {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f1ecfa;
+  initial-value: #ddd6ee;
 }
 @property --color-ai-chip-hover {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e6ddf6;
+  initial-value: #d2c9e8;
 }
 @property --color-highlight {
   syntax: '<color>';
   inherits: true;
-  initial-value: #fde68a;
+  initial-value: #e3f76a;
 }
 @property --color-on-highlight {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3f2d00;
+  initial-value: #1e1f20;
 }
 @property --color-strength {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1f7a46;
+  initial-value: #1a6b3c;
 }
 @property --color-strength-soft {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e8f3ec;
+  initial-value: #d5e3d9;
 }
 @property --color-weakness {
   syntax: '<color>';
   inherits: true;
-  initial-value: #b8432f;
+  initial-value: #a03523;
 }
 @property --color-weakness-soft {
   syntax: '<color>';
   inherits: true;
-  initial-value: #fbece8;
+  initial-value: #ecd9d4;
 }
 @property --color-weakness-bar {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d9604c;
+  initial-value: #cf5440;
 }
 @property --color-chart-pre {
   syntax: '<color>';
   inherits: true;
-  initial-value: #eb6834;
+  initial-value: #d95926;
 }
 @property --color-chart-post {
   syntax: '<color>';
   inherits: true;
-  initial-value: #23407a;
+  initial-value: #303236;
 }
 @property --color-shade {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1c1b19;
+  initial-value: #1e1f20;
 }
 @property --color-overlay {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1c1b19;
+  initial-value: #1e1f20;
 }
 @property --color-danger {
   syntax: '<color>';
   inherits: true;
-  initial-value: #b91c1c;
+  initial-value: #a81818;
 }
 @property --color-surface {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f8f7f4;
+  initial-value: #e2e2e0;
 }
 @property --color-surface-muted {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f2f0eb;
+  initial-value: #d7d7d5;
 }
 @property --color-ink {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1c1b19;
+  initial-value: #1e1f20;
 }
 @property --color-ink-soft {
   syntax: '<color>';
   inherits: true;
-  initial-value: #57534c;
+  initial-value: #4f5052;
 }
 @property --color-ink-muted {
   syntax: '<color>';
   inherits: true;
-  initial-value: #6f6a62;
+  initial-value: #5a5b5e;
 }
 @property --color-line {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e8e5df;
+  initial-value: #cfcfcd;
 }
 @property --color-line-strong {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d3cec5;
+  initial-value: #bdbdbb;
 }
 @property --color-input-border {
   syntax: '<color>';
   inherits: true;
-  initial-value: #8a857c;
+  initial-value: #7a7b7e;
 }
 
 :root {
