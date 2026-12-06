@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 /* 화면 모드를 바꿀 때 색이 서서히 바뀌게 하는 토큰 등록. 색 토큰을 추가하면 이 파일에도 같이 추가한다 */
 @import './styles/theme-transition.css';
-/* 유리 재질(.glass): 상단바 알약처럼 떠 있는 요소에만 쓴다 */
+/* 유리 재질(.glass): 주 메뉴 드롭다운처럼 떠 있는 요소에만 쓴다 */
 @import './styles/glass.css';
 
 /* 다크모드는 <html class="dark">로 켠다 (index.html 스크립트와 useThemeStore가 붙이고 뗀다) */
@@ -27,8 +27,8 @@
   --color-heading: #1c1b19;
   --color-heading-soft: #3a3733;
 
-  /* 로고의 작은 따옴표(팬톤 클래식 블루 근사값, 바탕 대비 8.3:1). 로고에만 쓴다. 큰 따옴표는 heading */
-  --color-logo: #0f4c81;
+  /* 로고의 별표(네온 연두, 형광펜 색). 로고에만 쓴다. 글자·가루는 heading */
+  --color-logo: #c2e000;
 
   /* 잉크 파랑: 버튼·링크·선택 표시·점수 막대·핵심 숫자 (흰 글자 10.1:1, 바탕 위 글자 9.4:1) */
   --color-primary: #23407a;
@@ -96,8 +96,8 @@
   /* 섹션 제목: 링크(primary)처럼 보이지 않는 밝은 회색 */
   --color-heading-soft: #d9d4cb;
 
-  /* 로고 작은 따옴표: 어두운 바탕 대비 5.6:1 */
-  --color-logo: #5b93c9;
+  /* 로고 별표 */
+  --color-logo: #d8f53a;
 
   /* 어두운 바탕에서는 버튼을 밝은 잉크 파랑으로, 버튼 글자를 어둡게 바꾼다 */
   --color-primary: #a9bfee;
@@ -165,6 +165,8 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* 상단바 띠 바탕: 페이지 바탕과 같은 색. 바탕색이 다른 화면(랜딩)은 그 화면의 CSS에서 바꾼다 */
+    --header-band: var(--color-surface);
   }
 
   /* 키보드 포커스·앵커(#) 이동 때 화면 위에 붙은 체험 띠·상단바 밑으로 숨지 않게, 그 높이만큼 위를 비우고 멈춘다.
