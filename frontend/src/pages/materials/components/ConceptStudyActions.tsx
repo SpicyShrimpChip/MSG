@@ -12,7 +12,7 @@ import type { ConceptStudy } from '@/types';
 import { STUDY_STATUS_LABEL, checkQuizLink, formatDate } from '@/utils';
 
 // 개념 하나의 학습 상태와 다음 행동: 학습 완료 → 확인 퀴즈 → (복습 필요면) 다시 학습.
-// 학습 완료는 공부했다는 기록일 뿐이라 이해 확인·숙련도를 바꾸지 않는다. 상태·이유 문장은 서버 코드 규칙 값(파랑)이다
+// 학습 완료는 공부했다는 기록일 뿐이라 이해 확인·숙련도를 바꾸지 않는다. 상태·이유 문장은 서버 코드 규칙 값(먹색)이다
 function ConceptStudyActions({
   study,
   materialId,

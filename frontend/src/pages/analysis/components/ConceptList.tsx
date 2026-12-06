@@ -176,7 +176,7 @@ interface ConceptListProps {
 }
 
 // 공부할 순서대로 본 개념 목록. 예전의 개념 표·개념 상세·추천 학습 순서를 한 목록으로 합쳤다.
-// 순서는 서버 규칙(studyOrder), 숙련도는 코드 계산(파랑), 모델별 이유·추천 공부 방법만 AI(보라)
+// 순서는 서버 규칙(studyOrder), 숙련도는 코드 계산(먹색·단계 색), 모델별 이유·추천 공부 방법만 AI(보라)
 function ConceptList({
   concepts,
   models,

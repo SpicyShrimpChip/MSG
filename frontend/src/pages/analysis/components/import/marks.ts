@@ -7,9 +7,9 @@ import {
   normalizeKeyword,
 } from '@/utils';
 
-// 대화 보기에서 가린 표시(파랑)와 찾은 키워드·검색어(형광펜)를 찾아 칠하는 부분
+// 대화 보기에서 가린 표시(회색)와 찾은 키워드·검색어(형광펜)를 찾아 칠하는 부분
 
-// 가린 표시는 파랑, 찾은 키워드·검색어는 형광펜(노랑)
+// 가린 표시는 회색, 찾은 키워드·검색어는 형광펜(네온 연두)
 export const MARK_CLASS = {
   mask: 'rounded bg-primary-soft px-0.5 font-medium text-heading',
   keyword: 'rounded bg-highlight px-0.5 text-on-highlight',

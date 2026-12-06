@@ -44,7 +44,7 @@ function QuizCard({ quiz }: { quiz: QuizSummary }) {
           )}
         </p>
       </div>
-      {/* 아직 안 푼 퀴즈만 주 버튼으로 둬서 파란 버튼이 줄마다 반복되지 않게 한다 */}
+      {/* 아직 안 푼 퀴즈만 주 버튼으로 둬서 주 버튼이 줄마다 반복되지 않게 한다 */}
       <div className="flex items-center gap-4">
         {solved && (
           <Link

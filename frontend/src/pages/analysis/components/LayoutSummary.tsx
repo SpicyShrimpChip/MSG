@@ -8,7 +8,7 @@ interface LayoutSummaryProps {
   onToggleDefault: () => void;
 }
 
-// 동적 배치 전체 이유(AI, 보라색)와 배치할 때 본 숫자(코드, 파란색)를 한 줄 띠로 보여 준다.
+// 동적 배치 전체 이유(AI, 보라색)와 배치할 때 본 숫자(코드, 먹색)를 한 줄 띠로 보여 준다.
 // AI 배치가 마음에 들지 않으면 기본 배치로 되돌릴 수 있다
 function LayoutSummary({
   layout,

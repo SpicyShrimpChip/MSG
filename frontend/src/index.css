@@ -24,124 +24,124 @@
   --container-page: 75rem;
 
   /* 페이지 제목, 섹션 제목·표 상단선·보조 링크 */
-  --color-heading: #1c1b19;
-  --color-heading-soft: #3a3733;
+  --color-heading: #1e1f20;
+  --color-heading-soft: #3a3b3d;
 
   /* 로고의 별표(네온 연두, 형광펜 색). 로고에만 쓴다. 글자·가루는 heading */
   --color-logo: #c2e000;
 
-  /* 잉크 파랑: 버튼·링크·선택 표시·점수 막대·핵심 숫자 (흰 글자 10.1:1, 바탕 위 글자 9.4:1) */
-  --color-primary: #23407a;
-  --color-primary-hover: #1a3163;
-  --color-on-primary: #ffffff;
-  --color-primary-soft: #e9edf5;
-  --color-primary-pill: #dde3ef;
+  /* 먹색: 버튼·링크·선택 표시·점수 막대·핵심 숫자. 글자색보다 한 단계 옅은 짙은 회색이다 (버튼 글자 11.9:1, 바탕 위 글자 9.9:1) */
+  --color-primary: #303236;
+  --color-primary-hover: #1e1f20;
+  --color-on-primary: #f6f6f4;
+  --color-primary-soft: #d7d7d5;
+  --color-primary-pill: #cbcbc9;
 
-  /* 푸터: 옅은 중립 회색 (글자는 heading) */
-  --color-footer: #f2f0eb;
+  /* 푸터: 페이지 바탕과 같은 색 (글자는 heading) */
+  --color-footer: #e2e2e0;
 
   /* 바탕 위에 올라온 카드 바탕 */
-  --color-surface-raised: #ffffff;
+  --color-surface-raised: #eeeeec;
   /* 큰 안내 상자(3단계 카드, 서비스 소개 상자) 바탕. 작은 강조(아이콘 상자, 선택 상태)는 primary-soft */
-  --color-section: #f2f0eb;
+  --color-section: #d7d7d5;
 
   /* AI가 만든 콘텐츠에만 쓴다 (버튼·점수에는 쓰지 않는다) */
-  --color-ai: #6a45c2;
-  --color-ai-soft: #f7f4fc;
-  --color-ai-border: #ddd3f3;
-  --color-ai-chip: #f1ecfa;
-  --color-ai-chip-hover: #e6ddf6;
+  --color-ai: #5b3bb0;
+  --color-ai-soft: #e6e2f0;
+  --color-ai-border: #cdc3e6;
+  --color-ai-chip: #ddd6ee;
+  --color-ai-chip-hover: #d2c9e8;
 
-  /* 찾은 키워드·검색어 형광펜 (가져온 대화 보기). 가린 표시(primary-soft)와 구분되는 노랑 */
-  --color-highlight: #fde68a;
-  --color-on-highlight: #3f2d00;
+  /* 찾은 키워드·검색어 형광펜 (가져온 대화 보기). 가린 표시(primary-soft)와 구분되는 네온 연두 */
+  --color-highlight: #e3f76a;
+  --color-on-highlight: #1e1f20;
 
-  --color-strength: #1f7a46;
-  --color-strength-soft: #e8f3ec;
-  --color-weakness: #b8432f;
-  --color-weakness-soft: #fbece8;
+  --color-strength: #1a6b3c;
+  --color-strength-soft: #d5e3d9;
+  --color-weakness: #a03523;
+  --color-weakness-soft: #ecd9d4;
   /* 보완 필요 개념의 점수 막대 (글자보다 밝은 붉은 기, 바탕 대비 3:1 이상) */
-  --color-weakness-bar: #d9604c;
-  /* 사전·사후평가 비교 그래프 (코드가 계산한 점수). 사전=주황, 사후=파랑. dataviz 검사(CVD·대비) 통과 */
-  --color-chart-pre: #eb6834;
-  --color-chart-post: #23407a;
+  --color-weakness-bar: #cf5440;
+  /* 사전·사후평가 비교 그래프 (코드가 계산한 점수). 사전=주황, 사후=먹색 */
+  --color-chart-pre: #d95926;
+  --color-chart-post: #303236;
 
   /* 오류 메시지에만 쓴다 */
-  --color-danger: #b91c1c;
+  --color-danger: #a81818;
 
-  /* 그림자 색: 중립 먹색. 파란 그림자를 쓰지 않는다 (투명도는 쓰는 곳에서 정한다) */
-  --color-shade: #1c1b19;
+  /* 그림자 색: 중립 먹색. 색 있는 그림자를 쓰지 않는다 (투명도는 쓰는 곳에서 정한다) */
+  --color-shade: #1e1f20;
 
   /* 확인 창 뒤를 어둡게 덮는 막 (투명도는 쓰는 곳에서 정한다). 글자색(heading)을 쓰면 어두운 모드에서 밝게 덮인다 */
-  --color-overlay: #1c1b19;
+  --color-overlay: #1e1f20;
 
-  /* 바탕·본문 글자·보조 글자·구분선. 사이트 바탕은 아주 옅게 따뜻한 회색, 카드는 흰색(surface-raised), 표 머리·연한 칸은 surface-muted */
-  --color-surface: #f8f7f4;
-  --color-surface-muted: #f2f0eb;
-  --color-ink: #1c1b19;
-  --color-ink-soft: #57534c;
-  --color-ink-muted: #6f6a62;
-  --color-line: #e8e5df;
-  --color-line-strong: #d3cec5;
+  /* 바탕·본문 글자·보조 글자·구분선. 사이트 바탕은 랜딩과 같은 중립 회색, 카드는 그보다 밝은 회색(surface-raised), 표 머리·연한 칸은 surface-muted */
+  --color-surface: #e2e2e0;
+  --color-surface-muted: #d7d7d5;
+  --color-ink: #1e1f20;
+  --color-ink-soft: #4f5052;
+  --color-ink-muted: #5a5b5e;
+  --color-line: #cfcfcd;
+  --color-line-strong: #bdbdbb;
   /* 입력칸·검색칸 테두리 (바탕 대비 3:1 이상, WCAG 1.4.11) */
-  --color-input-border: #8a857c;
+  --color-input-border: #7a7b7e;
 }
 
-/* 다크모드 값: 같은 중립 회색을 어둡게 옮긴 바탕 + 밝은 화면에서 잉크 파랑이던 자리는 밝은 잉크 파랑.
+/* 다크모드 값: 같은 중립 회색을 어둡게 옮긴 바탕 + 밝은 화면에서 먹색이던 자리는 밝은 회색.
    위에 올라온 면일수록 밝게(바탕 < 카드 < 연한 칸). 글자·바탕 쌍은 모두 대비 4.5:1 이상 */
 :root.dark {
   color-scheme: dark;
 
-  --color-heading: #efebe4;
+  --color-heading: #e6e7ea;
   /* 섹션 제목: 링크(primary)처럼 보이지 않는 밝은 회색 */
-  --color-heading-soft: #d9d4cb;
+  --color-heading-soft: #cfd1d6;
 
   /* 로고 별표 */
   --color-logo: #d8f53a;
 
-  /* 어두운 바탕에서는 버튼을 밝은 잉크 파랑으로, 버튼 글자를 어둡게 바꾼다 */
-  --color-primary: #a9bfee;
-  --color-primary-hover: #c4d3f4;
-  --color-on-primary: #10141f;
-  --color-primary-soft: #232a3a;
-  --color-primary-pill: #2b3448;
+  /* 어두운 바탕에서는 버튼을 밝은 회색으로, 버튼 글자를 어둡게 바꾼다 */
+  --color-primary: #e6e7ea;
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #111214;
+  --color-primary-soft: #262930;
+  --color-primary-pill: #30333b;
 
-  --color-footer: #121110;
+  --color-footer: #111214;
 
-  --color-surface-raised: #1c1b19;
-  --color-section: #201e1b;
+  --color-surface-raised: #191b1f;
+  --color-section: #1d2025;
 
   --color-ai: #c3b2f5;
-  --color-ai-soft: #221d2e;
-  --color-ai-border: #3a3150;
-  --color-ai-chip: #2a2438;
-  --color-ai-chip-hover: #332c44;
+  --color-ai-soft: #1f1c2b;
+  --color-ai-border: #383152;
+  --color-ai-chip: #292440;
+  --color-ai-chip-hover: #332d4d;
 
-  --color-highlight: #6b5310;
-  --color-on-highlight: #fff3c4;
+  --color-highlight: #3b4224;
+  --color-on-highlight: #e3f78f;
 
   --color-strength: #7fd6a2;
-  --color-strength-soft: #16271d;
+  --color-strength-soft: #14261c;
   --color-weakness: #f2a497;
   --color-weakness-soft: #33201c;
   --color-weakness-bar: #e07a69;
   --color-chart-pre: #d95926;
-  --color-chart-post: #6f93df;
+  --color-chart-post: #e6e7ea;
 
   --color-danger: #fca5a5;
 
   --color-shade: #000000;
   --color-overlay: #000000;
 
-  --color-surface: #161513;
+  --color-surface: #111214;
   /* 카드(surface-raised) 안의 연한 칸·막대 바탕도 보이도록 raised보다 한 단계 밝게 */
-  --color-surface-muted: #262421;
-  --color-ink: #efebe4;
-  --color-ink-soft: #aaa398;
-  --color-ink-muted: #948e84;
-  --color-line: #2e2c28;
-  --color-line-strong: #3d3a35;
-  --color-input-border: #7a756c;
+  --color-surface-muted: #262930;
+  --color-ink: #e6e7ea;
+  --color-ink-soft: #9a9da6;
+  --color-ink-muted: #8f929b;
+  --color-line: #2b2e35;
+  --color-line-strong: #3a3d45;
+  --color-input-border: #70737c;
 }
 
 /* 터치 화면(폰·태블릿)에서는 글자 입력칸을 16px 이상으로 한다. 아이폰 사파리는 16px보다 작은 칸에 포커스하면
@@ -156,7 +156,7 @@
   }
 }
 
-/* 가린 곳 목록에서 "보기"로 고른 가린 표시 하나 (ConversationView). 파란 가린 표시·보라 말풍선 위에서도 보이게 가장 진한 글자색을 바탕으로 쓴다 */
+/* 가린 곳 목록에서 "보기"로 고른 가린 표시 하나 (ConversationView). 회색 가린 표시·보라 말풍선 위에서도 보이게 가장 진한 글자색을 바탕으로 쓴다 */
 ::highlight(mask-focus) {
   background-color: var(--color-heading);
   color: var(--color-surface);
