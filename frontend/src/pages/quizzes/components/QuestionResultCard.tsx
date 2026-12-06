@@ -96,7 +96,7 @@ interface QuestionResultCardProps {
   item: QuizResultItem;
 }
 
-// 문제별 결과. 점수·채점 상태는 서버 코드가 정한 값(파랑), ai로 시작하는 글만 보라색 AI 상자
+// 문제별 결과. 점수·채점 상태는 서버 코드가 정한 값(먹색), ai로 시작하는 글만 보라색 AI 상자
 function QuestionResultCard({
   index,
   question,
