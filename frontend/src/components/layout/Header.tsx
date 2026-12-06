@@ -13,7 +13,6 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { logout } from '@/api';
 import {
-  FEEDBACK_URL,
   HEADER_HIDE_TRANSITION,
   HEADER_SHOW_SPRING,
   MOTION_DURATION,
@@ -26,11 +25,11 @@ import FeedbackButton from './FeedbackButton';
 import MobileMenu, { MOBILE_MENU_ID } from './MobileMenu';
 import ThemeToggle from './ThemeToggle';
 import { usePhone } from './usePhone';
-import { useHideOnScroll } from './useHideOnScroll';
+import { useHideOnScroll, useScrolledFromTop } from './useHideOnScroll';
 import { LogoMark } from '../common';
 import { FIELD_CLASS } from '../common/fieldClass';
 
-// 숨을 때 위로 빼는 거리(px). 상단바(넓은 화면 80, 휴대폰 57, 중간 폭에서 두 줄로 접혀도)와 알약 그림자까지 화면 밖으로 나가게 넉넉히 둔다.
+// 숨을 때 위로 빼는 거리(px). 상단바(넓은 화면 80, 휴대폰 57, 중간 폭에서 두 줄로 접혀도)가 화면 밖으로 다 나가게 넉넉히 둔다.
 // 퍼센트로 두면 나올 때 첫 프레임에 위치가 튀었다
 const HIDE_OFFSET = 160;
 
@@ -159,6 +158,8 @@ function Header() {
   // 아래로 내리면 숨고 위로 올리면 다시 나온다(11/24). 메뉴·검색을 쓰는 중이면 숨기지 않는다:
   // 키보드 포커스가 상단바 안에 있거나(드롭다운 포함) 마우스가 올라가 있거나 햄버거 메뉴·휴대폰 검색칸이 열려 있을 때
   const scrolledAway = useHideOnScroll();
+  // 넓은 화면: 맨 위에서는 바탕 없이 페이지 위에 바로 놓이고, 조금이라도 내려와 내용과 겹치면 바탕색 띠를 깐다
+  const scrolledFromTop = useScrolledFromTop();
   const [focusInside, setFocusInside] = useState(false);
   const [pointerInside, setPointerInside] = useState(false);
   const hidden =
@@ -202,10 +203,9 @@ function Header() {
   };
 
   return (
-    // 좁은 화면: 흰 바탕 한 줄 + 햄버거 메뉴(MobileMenu). 넓은 화면처럼 위에 붙어 따라온다(11/6, 창을 좁힌 노트북에서 메뉴로 돌아가기 불편했다).
-    // 넓은 화면: 본문 폭(1152px)의 흰 알약(64px)이 위에 떠 있다. 바탕은 거의 불투명하고 흐림만 걸어, 지나가는 내용이 은은하게 비친다
-    // (11/24 굴절 유리를 뺐다: 밝은 바탕에서는 보이지 않고 예전 파란 띠 위에서는 연보라 판이 됐다).
-    // 바깥 자리(h-20 = 80px)는 배경이 투명해 페이지 바탕이 그대로 보인다.
+    // 좁은 화면: 페이지 바탕색 띠 한 줄 + 햄버거 메뉴(MobileMenu). 넓은 화면처럼 위에 붙어 따라온다(창을 좁힌 노트북에서 메뉴로 돌아가기 편하게).
+    // 넓은 화면: 알약·유리 없이 본문 폭(1152px)에 맞춰 페이지 위에 바로 놓는다. 맨 위에서는 바탕이 투명하고,
+    // 내려온 뒤(위로 올려 다시 나왔을 때 포함)에는 화면 폭 전체에 페이지 바탕색 띠(--header-band)와 아래 선을 깔아 본문과 겹치지 않게 한다.
     // 숨을 때는 위로 빠르게 빠지고, 나올 때는 스프링으로 살짝 지나쳤다 제자리를 잡는다. "동작 줄이기"면 움직이지 않고 바로 바뀐다(MotionConfig)
     <m.header
       initial={false}
@@ -217,24 +217,17 @@ function Header() {
       }}
       onPointerEnter={() => setPointerInside(true)}
       onPointerLeave={() => setPointerInside(false)}
-      className="pointer-events-auto relative border-b border-line bg-surface-raised lg:h-20 lg:border-transparent lg:bg-transparent lg:pt-2 print:hidden"
+      data-raised={scrolledFromTop || undefined}
+      className="pointer-events-auto relative border-b border-line bg-(--header-band) transition-colors lg:h-20 lg:border-transparent lg:bg-transparent lg:pt-2 lg:data-raised:border-line lg:data-raised:bg-(--header-band) print:hidden"
     >
-      <div className="glass mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 max-lg:max-w-page max-lg:bg-transparent max-lg:py-3.5 max-lg:shadow-none max-lg:backdrop-filter-none max-sm:gap-x-3 max-sm:px-4 max-sm:py-2 lg:h-16 lg:w-[calc(100%-3rem)] lg:max-w-[72rem] lg:flex-nowrap lg:rounded-full lg:bg-surface-raised/90 lg:pr-3 lg:pl-5">
+      <div className="mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 max-lg:max-w-page max-lg:py-3.5 max-sm:gap-x-3 max-sm:px-4 max-sm:py-2 lg:h-16 lg:w-[calc(100%-3rem)] lg:max-w-[72rem] lg:flex-nowrap lg:px-0">
         {/* 배치: [로고 + 메뉴] ……… [검색·계정·화면 모드]. 메뉴는 로고 옆(48px)에 붙이고 빈 공간은 가운데에 둔다
             (메뉴를 정가운데에 두면 넓은 오른쪽 묶음 때문에 메뉴가 검색칸에 붙어 오른쪽으로 쏠려 보였다, 11/6).
             min-w-max: 내용 폭 아래로는 줄지 않게 (없으면 로고 글자가 줄바꿈된다) */}
         <div className="flex items-center max-lg:mr-auto lg:min-w-max lg:shrink-0">
-          <Link to="/" className="flex items-center gap-2.5 text-heading">
+          <Link to="/" className="flex items-center text-heading">
             <LogoMark />
-            {/* 아주 좁은 폰(360px 미만)에서 테스트 기간 의견 단추가 한 줄에 들어가게 글자는 화면 읽기용으로만 남긴다 */}
-            <span
-              className={cn(
-                'text-xl font-semibold whitespace-nowrap',
-                FEEDBACK_URL && 'max-[359px]:sr-only',
-              )}
-            >
-              MSG
-            </span>
+            <span className="sr-only">MSG</span>
           </Link>
         </div>
 

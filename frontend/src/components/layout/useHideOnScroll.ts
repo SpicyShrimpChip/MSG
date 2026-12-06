@@ -64,3 +64,20 @@ export function useHideOnScroll() {
 
   return hidden;
 }
+
+// 맨 위에서 이만큼(px)보다 더 내려왔으면 상단바가 본문과 겹친다고 본다 (튕김 스크롤의 작은 값은 넘긴다)
+const RAISED_AFTER = 4;
+
+// 맨 위에서 내려왔는지. 넓은 화면 상단바가 맨 위에서는 바탕 없이 놓이고 내려오면 바탕색 띠를 까는 데 쓴다
+export function useScrolledFromTop() {
+  // 새로고침으로 중간에서 열려도 처음부터 맞게 그리도록 첫 값을 스크롤 위치에서 읽는다
+  const [scrolled, setScrolled] = useState(() => window.scrollY > RAISED_AFTER);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > RAISED_AFTER);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return scrolled;
+}
