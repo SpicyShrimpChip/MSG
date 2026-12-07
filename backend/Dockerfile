@@ -9,7 +9,7 @@
 #             (같은 소스를 이미지 안에서 한 번 더 컴파일하지 않는다, 11/25)
 
 # ---------- jar 만들기 (runtime 대상만) ----------
-FROM eclipse-temurin:17-jdk-jammy AS build
+FROM eclipse-temurin:17-jdk-jammy@sha256:8fa8154a51eb54bcc7d2579576ed1003beeb81e1efd6b9b2e2bee92d3e42ece3 AS build
 WORKDIR /workspace
 
 # 의존성 내려받기를 먼저 해서, 소스만 바뀌면 이 층을 다시 쓰게 한다
@@ -23,7 +23,7 @@ RUN ./gradlew bootJar --no-daemon -x test \
     && cp "$(ls build/libs/*.jar | grep -v -- '-plain.jar')" app.jar
 
 # ---------- 실행 환경 (두 대상이 같이 쓴다) ----------
-FROM eclipse-temurin:17-jre-jammy AS runtime-base
+FROM eclipse-temurin:17-jre-jammy@sha256:fd8fcfc0a08450cb9989b780d5c2d4e62d10d94bb7a0624e41d5431dc09fbaf9 AS runtime-base
 WORKDIR /app
 
 # root가 아닌 계정으로 실행하고, 업로드 원본 폴더만 쓸 수 있게 한다

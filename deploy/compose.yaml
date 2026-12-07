@@ -18,7 +18,7 @@ x-logging: &default-logging
 
 services:
   caddy:
-    image: caddy:2
+    image: caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
     logging: *default-logging
     restart: unless-stopped
     ports:
@@ -60,7 +60,7 @@ services:
         condition: service_healthy
 
   db:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     logging: *default-logging
     restart: unless-stopped
     environment:
