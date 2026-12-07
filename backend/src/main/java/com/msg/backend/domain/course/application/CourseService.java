@@ -47,7 +47,8 @@ public class CourseService {
 		if (courseRepository.existsByUserIdAndSemesterAndNameKey(userId, request.semester(), Course.nameKey(name))) {
 			throw new BusinessException(HttpStatus.CONFLICT, DUPLICATE_MESSAGE);
 		}
-		Course course = Course.create(userId, name, request.semester(), keywords, LocalDateTime.now(clock));
+		Course course = Course.create(userId, name, request.semester(), keywords, request.examDate(),
+				LocalDateTime.now(clock));
 		saveAndFlush(course);
 		return CourseResponse.from(course);
 	}
@@ -61,7 +62,7 @@ public class CourseService {
 				userId, request.semester(), Course.nameKey(name), id)) {
 			throw new BusinessException(HttpStatus.CONFLICT, DUPLICATE_MESSAGE);
 		}
-		course.edit(name, request.semester(), keywords, LocalDateTime.now(clock));
+		course.edit(name, request.semester(), keywords, request.examDate(), LocalDateTime.now(clock));
 		saveAndFlush(course);
 		return CourseResponse.from(course);
 	}

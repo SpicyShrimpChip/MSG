@@ -1,6 +1,6 @@
 import type { Course } from '@/types';
 import { Button, Card, Chip } from '@/components';
-import { formatSemester } from '@/utils';
+import { daysUntil, formatDday, formatSemester } from '@/utils';
 
 interface CourseCardProps {
   course: Course;
@@ -10,6 +10,7 @@ interface CourseCardProps {
 }
 
 function CourseCard({ course, onEdit, onDelete, deleting }: CourseCardProps) {
+  const dday = formatDday(daysUntil(course.examDate));
   return (
     <Card as="li" className="flex flex-col gap-3 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -17,6 +18,8 @@ function CourseCard({ course, onEdit, onDelete, deleting }: CourseCardProps) {
           <h3 className="text-lg font-semibold text-heading">{course.name}</h3>
           <p className="text-caption text-ink-muted">
             {formatSemester(course.semester)}
+            {course.examDate && ` · 시험 ${course.examDate}`}
+            {dday && ` (${dday})`}
           </p>
         </div>
         <div className="flex gap-2">

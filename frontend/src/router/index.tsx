@@ -1,7 +1,7 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { Layout, LoadingFallback } from '@/components';
 import { enterDemoFromUrl } from '@/store';
-import MainPage from '@/pages/main/MainPage';
+import IndexRoute from '@/pages/main/IndexRoute';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
 import { lazyPage } from './lazyPage';
@@ -30,7 +30,7 @@ export const router = createBrowserRouter([
     // 첫 방문에서 페이지 코드를 불러오는 동안 보여 줄 화면
     hydrateFallbackElement: <LoadingFallback />,
     children: [
-      { index: true, element: <MainPage /> },
+      { index: true, element: <IndexRoute /> },
 
       // 로그인이 필요한 화면 (체험 중이면 로그인 없이 연다)
       {

@@ -4,6 +4,7 @@ import static com.msg.backend.support.TestApi.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -179,6 +180,39 @@ class CourseApiTest {
 		update(token, id, "운영체제", "2026-2", List.of("커널")).andExpect(status().isOk());
 		update(token, id, "자료구조", "2026-2", List.of())
 				.andExpect(status().isConflict());
+	}
+
+	// ---------- 시험 날짜 ----------
+
+	@Test
+	void 시험_날짜는_넣으면_돌려주고_빼면_null이고_수정에서_지울_수_있다() throws Exception {
+		create(token, "자료구조", "2026-2", List.of()).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.data.examDate").value(nullValue()));
+
+		String withDate = objectMapper.writeValueAsString(
+				Map.of("name", "운영체제", "semester", "2026-2", "keywords", List.of(), "examDate", "2026-12-11"));
+		String response = mockMvc.perform(post("/api/courses")
+						.header(HttpHeaders.AUTHORIZATION, bearer(token))
+						.contentType(MediaType.APPLICATION_JSON).content(withDate))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.data.examDate").value("2026-12-11"))
+				.andReturn().getResponse().getContentAsString();
+		long id = ((Number) JsonPath.read(response, "$.data.id")).longValue();
+
+		update(token, id, "운영체제", "2026-2", List.of())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.examDate").value(nullValue()));
+	}
+
+	@Test
+	void 시험_날짜_형식이_틀리면_400() throws Exception {
+		String bad = objectMapper.writeValueAsString(
+				Map.of("name", "운영체제", "semester", "2026-2", "keywords", List.of(), "examDate", "12월 11일"));
+		mockMvc.perform(post("/api/courses")
+						.header(HttpHeaders.AUTHORIZATION, bearer(token))
+						.contentType(MediaType.APPLICATION_JSON).content(bad))
+				.andExpect(status().isBadRequest());
+		assertThat(courseCount()).isZero();
 	}
 
 	// ---------- 삭제 ----------
