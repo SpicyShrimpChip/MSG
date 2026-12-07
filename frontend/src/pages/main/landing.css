@@ -1166,6 +1166,14 @@
     color: var(--s);
     margin: 16px 0 28px;
   }
+  .landing .end .end-alt {
+    margin-top: 22px;
+    font-size: 15px;
+  }
+  /* 좁은 화면에서 줄이 바뀌어도 링크 이름은 한 덩어리로 둔다 */
+  .landing .end .end-alt a {
+    white-space: nowrap;
+  }
   .landing .ev {
     position: absolute;
     left: 50%;
@@ -1212,8 +1220,11 @@
   .landing .end[data-linked] .end-pin > .w > p {
     --from: 0.4;
   }
-  .landing .end[data-linked] .end-pin > .w > :last-child {
+  .landing .end[data-linked] .end-pin > .w > .pill {
     --from: 0.5;
+  }
+  .landing .end[data-linked] .end-pin > .w > .end-alt {
+    --from: 0.6;
   }
   /* 키보드로 버튼에 오면 스크롤 위치와 상관없이 바로 보인다 */
   .landing .end[data-linked] .end-pin > .w:focus-within > * {
@@ -1268,6 +1279,10 @@
   /* 넓은 화면: 무대 아래 구역은 서로 멀리 띄우고 내용을 크게 해서, 한 화면에 한 주제만 또렷하게 보이게 한다.
      높이를 한 화면으로 못 박지 않는다(내용이 적은 구역이 비어 보인다). 낮은 화면에서는 간격이 화면 높이에 맞춰 줄어든다 */
   @media (min-width: 901px) {
+    /* 첫 화면 설명: 넓은 화면에서는 쉼표 뒤에서 줄을 바꿔 두 박자로 읽히게 한다 */
+    .landing .lede-a {
+      display: block;
+    }
     .landing .w > .sec {
       padding-top: clamp(150px, 26svh, 240px);
     }

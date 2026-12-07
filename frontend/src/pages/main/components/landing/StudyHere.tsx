@@ -10,8 +10,9 @@ import { FileText, ListChecks, MessagesSquare } from 'lucide-react';
 import { detailEnd } from '../../detailEnd';
 import { stuckScroll, TAB_BUILD, TAB_SPAN, tabScrollY } from '../../studyTabs';
 import ExampleNote from './ExampleNote';
+import { SHOW_CHATBOT } from './landingFeatures';
 
-const TOOLS = [
+const ALL_TOOLS = [
   {
     id: 'sum',
     name: '요약',
@@ -32,7 +33,11 @@ const TOOLS = [
   },
 ] as const;
 
-type ToolId = (typeof TOOLS)[number]['id'];
+type ToolId = (typeof ALL_TOOLS)[number]['id'];
+// 화면에 보이는 탭(챗봇은 스위치가 꺼져 있으면 뺀다. 예시 패널 코드는 그대로 둔다)
+const TOOLS = SHOW_CHATBOT
+  ? ALL_TOOLS
+  : ALL_TOOLS.filter((tool) => tool.id !== 'bot');
 
 function SummaryPanel() {
   return (
@@ -266,7 +271,9 @@ function StudyHere({ linked = false }: { linked?: boolean }) {
             })}
           </div>
         </div>
-        <ExampleNote screen="요약, 퀴즈, 챗봇" />
+        <ExampleNote
+          screen={SHOW_CHATBOT ? '요약, 퀴즈, 챗봇' : '요약, 퀴즈'}
+        />
       </div>
       {/* 붙박인 동안 탭을 넘길 스크롤 길이(넓은 화면에서만, 높이는 위 효과가 넣는다) */}
       {linked && <div ref={roomRef} className="sp-room" aria-hidden="true" />}

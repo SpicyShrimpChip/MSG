@@ -407,6 +407,9 @@
   .landing .end .w > :nth-child(3) {
     --d: 0.24s;
   }
+  .landing .end .w > :nth-child(4) {
+    --d: 0.36s;
+  }
 
   /* 바로 공부: 탭을 바꾸면 새 패널이 살짝 올라오며 나타난다(사용자가 바꾼 뒤에만) */
   .landing[data-motion] .sp[data-switched] .sp-panel[data-on] {

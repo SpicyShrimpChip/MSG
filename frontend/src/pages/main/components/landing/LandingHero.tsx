@@ -21,8 +21,10 @@ function LandingHero({ onTour }: { onTour?: () => void }) {
         <div className="hbot">
           <div>
             <p className="lede sub">
-              AI와 나눈 대화에서 헷갈린 개념을 찾아, 무엇부터 공부할지 순서를 짜
-              드려요.
+              <span className="lede-a">
+                모두에게 과외 선생님이 있을 순 없으니까.
+              </span>{' '}
+              AI와 나눈 대화에서 막힌 곳부터 짚어 드려요.
             </p>
             <div className="cta">
               <DemoStartButton className="pill">

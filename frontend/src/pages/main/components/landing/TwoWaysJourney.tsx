@@ -1,3 +1,5 @@
+import { SHOW_CHATBOT } from './landingFeatures';
+
 // 7. "두 가지로 시작해서 한 길로 공부해요." 시작 카드 둘이 한 선으로 합쳐져 네 단계로 이어진다.
 // 멘토링에서 나온 "첫 화면에 여정을 한 번에" 처방. 카드는 설명이라 누르는 곳이 아니다(진입은 첫 화면 버튼)
 function TwoWaysJourney() {
@@ -41,7 +43,7 @@ function TwoWaysJourney() {
           </li>
           <li>
             <small>공부</small>
-            <b>요약·퀴즈·챗봇</b>
+            <b>{SHOW_CHATBOT ? '요약·퀴즈·챗봇' : '요약·퀴즈'}</b>
           </li>
           <li>
             <small>확인</small>

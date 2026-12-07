@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { DemoStartButton } from '@/components';
 
 // 11. 마지막 구역: 같은 종이가 가지런한 한 더미로 쌓여 있다(첫 화면의 흩어짐 → 정리).
@@ -49,6 +50,11 @@ function LandingEnd({ linked }: { linked: boolean }) {
           <DemoStartButton className="pill">
             로그인 없이 체험하기
           </DemoStartButton>
+          {/* 바로 쓰려는 사람은 두 시작 경로로(로그인이 필요하면 로그인·가입을 거쳐 돌아온다) */}
+          <div className="start end-alt">
+            바로 시작하려면 <Link to="/analysis/import">AI 대화 가져오기</Link>{' '}
+            또는 <Link to="/materials/upload">자료 올리고 시작하기</Link>
+          </div>
         </div>
         <div className="ev" aria-hidden="true" />
       </div>
