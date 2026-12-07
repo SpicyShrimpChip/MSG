@@ -1,0 +1,684 @@
+/*
+  랜딩 움직임. MainPage가 .landing에 data-motion을 붙였을 때만 적용된다("동작 줄이기"면 붙이지 않아 지금 모습 그대로).
+  구역([data-area])은 화면에 들어오면 data-play가 붙고(useRevealOnScroll), 그때 한 번 재생한다.
+  넓은 화면에서는 첫 화면 아래 구역을 스크롤한 만큼만 움직인다([data-scrub], useScrollScrub, 파일 끝). 덩어리(제목·카드)가 먼저 들어오고,
+  더 내리면 말풍선·형광펜·막대·판단 칸 같은 세부가 시간 재생과 같은 순서로 나온다. 이 구역에는 data-play를 쓰지 않는다.
+  - 숨긴 모습은 :not([data-play])에, 전환은 [data-play]에만 둔다. data-play를 떼면 전환 없이 바로 처음 모습으로 돌아가 다시 재생할 수 있다
+  - 조각마다 나오는 시각은 --d(초). 아래 "나오는 순서"에서 구역별로 정한다
+*/
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ── 올라오기: 살짝 아래에서 올라오며 짙어진다 ──
+     덩어리(제목·카드 틀 등)는 스크롤 연동 구역에서는 useScrollScrub이 움직이므로 [data-scrub]이면 뺀다.
+     카드 안 세부(말풍선, 근거 줄, 판단 문장 등)는 어느 구역이든 data-play가 붙으면 차례로 올라온다 */
+  .landing[data-motion]
+    [data-area]:not([data-play], [data-scrub])
+    :is(
+      h1,
+      .stepno,
+      .h2,
+      .sub,
+      .cta,
+      .start,
+      .lock,
+      .card,
+      .ex,
+      .jin > div,
+      .zone,
+      .zarrow,
+      .zfoot
+    ),
+  .landing[data-motion]
+    [data-area]:not([data-play], [data-scrub])
+    :is(
+      .chip,
+      .focus h3,
+      .quote,
+      .nx,
+      .talk .row,
+      .msgs > li,
+      .tq,
+      .cl li,
+      .jout li,
+      .zone li,
+      .sp-tabs button,
+      .sum > *,
+      .src,
+      .cite,
+      .ch span,
+      .ln
+    ),
+  .landing[data-motion]
+    [data-area='end']:not([data-play], [data-linked])
+    .w
+    > * {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .landing[data-motion]
+    [data-area][data-play]:not([data-scrub])
+    :is(
+      h1,
+      .stepno,
+      .h2,
+      .sub,
+      .cta,
+      .start,
+      .lock,
+      .card,
+      .ex,
+      .jin > div,
+      .zone,
+      .zarrow,
+      .zfoot
+    ),
+  .landing[data-motion]
+    [data-area][data-play]:not([data-scrub])
+    :is(
+      .chip,
+      .focus h3,
+      .quote,
+      .nx,
+      .talk .row,
+      .msgs > li,
+      .tq,
+      .cl li,
+      .jout li,
+      .zone li,
+      .sp-tabs button,
+      .sum > *,
+      .src,
+      .cite,
+      .ch span,
+      .ln
+    ),
+  .landing[data-motion] [data-area='end'][data-play]:not([data-linked]) .w > * {
+    transition:
+      opacity 0.55s var(--default-transition-timing-function) var(--d, 0s),
+      transform 0.55s var(--default-transition-timing-function) var(--d, 0s);
+  }
+
+  /* ── 톡: 작게 시작해 커진다 (판단 칸, 짚은 곳 상자, 퀴즈 보기) ── */
+  .landing[data-motion]
+    [data-area]:not([data-play], [data-scrub])
+    :is(.models li, .pop, .tc > li, .qz span) {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  .landing[data-motion]
+    [data-area][data-play]:not([data-scrub])
+    :is(.models li, .pop, .tc > li, .qz span) {
+    transition:
+      opacity 0.35s var(--default-transition-timing-function) var(--d, 0s),
+      transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0s);
+  }
+
+  /* ── 형광펜과 밑줄이 왼쪽에서 그어진다 ── */
+  .landing[data-motion] [data-area] mark {
+    background: linear-gradient(var(--hl), var(--hl)) 0 0 / 100% 100% no-repeat;
+  }
+  .landing[data-motion] [data-area]:not([data-play], [data-scrub]) mark {
+    background-size: 0% 100%;
+  }
+  .landing[data-motion] [data-area][data-play]:not([data-scrub]) mark {
+    transition: background-size 0.7s var(--default-transition-timing-function)
+      var(--d, 0s);
+  }
+  .landing[data-motion] [data-area] .msgs .hit u {
+    box-shadow: none;
+    background: linear-gradient(
+        var(--color-weakness-bar),
+        var(--color-weakness-bar)
+      )
+      0 100% / 100% 2px no-repeat;
+  }
+  .landing[data-motion]
+    [data-area]:not([data-play], [data-scrub])
+    .msgs
+    .hit
+    u {
+    background-size: 0% 2px;
+  }
+  .landing[data-motion] [data-area][data-play]:not([data-scrub]) .msgs .hit u {
+    transition: background-size 0.6s var(--default-transition-timing-function)
+      1.4s;
+  }
+
+  /* ── 단계 막대가 한 칸씩 찬다 ── */
+  .landing[data-motion] [data-area] .seg i.f {
+    transform-origin: left;
+  }
+  .landing[data-motion] [data-area]:not([data-play], [data-scrub]) .seg i.f {
+    transform: scaleX(0);
+  }
+  .landing[data-motion] [data-area][data-play]:not([data-scrub]) .seg i.f {
+    transition: transform 0.45s var(--default-transition-timing-function)
+      calc(var(--d, 0s) + var(--seg, 0.35s) + var(--k, 0s));
+  }
+  .landing .seg i:nth-child(2) {
+    --k: 0.12s;
+  }
+  .landing .seg i:nth-child(3) {
+    --k: 0.24s;
+  }
+
+  /* ── 두 길이 한 길로: 선이 왼쪽에서 드러난다 ── */
+  .landing[data-motion] [data-area]:not([data-play], [data-scrub]) .jc {
+    clip-path: inset(0 100% 0 0);
+  }
+  .landing[data-motion] [data-area][data-play]:not([data-scrub]) .jc {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.9s var(--default-transition-timing-function) 0.6s;
+  }
+
+  /* ── 나오는 순서 (--d) ── */
+  .landing .hero .hbot .sub {
+    --d: 0.2s;
+  }
+  .landing .hero .cta {
+    --d: 0.35s;
+  }
+  .landing .hero .start {
+    --d: 0.5s;
+  }
+  .landing .hero .lock {
+    --d: 0.6s;
+  }
+
+  .landing [data-area] .sub {
+    --d: 0.1s;
+  }
+  .landing [data-area] .card {
+    --d: 0.2s;
+  }
+  .landing [data-area] .ex {
+    --d: 2.2s;
+  }
+
+  /* 오늘은 이것부터 */
+  .landing .focus .chip {
+    --d: 0.35s;
+  }
+  .landing .focus h3 {
+    --d: 0.45s;
+  }
+  .landing .focus .quote {
+    --d: 0.6s;
+  }
+  .landing .focus mark {
+    --d: 0.95s;
+  }
+  .landing .models li:nth-child(1) {
+    --d: 1.5s;
+  }
+  .landing .models li:nth-child(2) {
+    --d: 1.66s;
+  }
+  .landing .models li:nth-child(3) {
+    --d: 1.82s;
+  }
+  .landing .focus .nx {
+    --d: 2.05s;
+  }
+
+  /* 막힌 곳은 기록에 */
+  .landing .talk .row {
+    --d: 0.35s;
+  }
+  .landing .msgs > li:nth-child(1) {
+    --d: 0.5s;
+  }
+  .landing .msgs > li:nth-child(2) {
+    --d: 0.75s;
+  }
+  .landing .msgs > li:nth-child(3) {
+    --d: 1s;
+  }
+  .landing .talk .pop {
+    --d: 1.9s;
+  }
+  .landing .msgs > li:nth-child(4) {
+    --d: 2.2s;
+  }
+  .landing .msgs > li:nth-child(5) {
+    --d: 2.35s;
+  }
+
+  /* 세 AI: 한 칸씩 따로 나온다 */
+  .landing .tq {
+    --d: 0.3s;
+  }
+  .landing .tq mark {
+    --d: 0.7s;
+  }
+  .landing .tc > li:nth-child(1) {
+    --d: 1.4s;
+  }
+  .landing .tc > li:nth-child(2) {
+    --d: 1.72s;
+  }
+  .landing .tc > li:nth-child(3) {
+    --d: 2.04s;
+  }
+
+  /* 순서마다 이유 */
+  .landing .know {
+    --d: 0s;
+  }
+  .landing [data-area='reason'] .sub {
+    --d: 0.1s;
+  }
+  .landing .cl li:nth-child(1) {
+    --d: 0.4s;
+  }
+  .landing .cl li:nth-child(2) {
+    --d: 0.58s;
+  }
+  .landing .cl li:nth-child(3) {
+    --d: 0.76s;
+  }
+  .landing .cl li:nth-child(4) {
+    --d: 0.94s;
+  }
+  .landing .know + .ex {
+    --d: 1.6s;
+  }
+
+  /* 두 가지로 시작 */
+  .landing .jin > div:nth-child(1) {
+    --d: 0.25s;
+  }
+  .landing .jin > div:nth-child(2) {
+    --d: 0.4s;
+  }
+  /* 여정 단계는 선(스크롤 연동에서는 1.2초부터 2초 동안 그려진다)이 그 자리에 닿을 때 하나씩 나온다 */
+  .landing .jout li:nth-child(1) {
+    --d: 1.2s;
+  }
+  .landing .jout li:nth-child(2) {
+    --d: 1.7s;
+  }
+  .landing .jout li:nth-child(3) {
+    --d: 2.2s;
+  }
+  .landing .jout li:nth-child(4) {
+    --d: 2.7s;
+  }
+
+  /* 개인정보 흐름: 대화 고르기 → 체크 → 말풍선 → 이름 가리기 → 서버 도착 */
+  .landing .imp-list li:nth-child(1) {
+    --d: 0.2s;
+  }
+  .landing .imp-list li:nth-child(2) {
+    --d: 0.35s;
+  }
+  .landing .imp-check {
+    --d: 0.7s;
+  }
+  .landing .imp-line .msk {
+    --d: 1.4s;
+  }
+  /* 화살표·서버 칸은 스크롤 연동에서는 덩어리라 --d를 쓰지 않는다(좁은 화면의 시간 재생에서만) */
+  .landing .zarrow {
+    --d: 0.85s;
+  }
+  .landing .zone.srv {
+    --d: 1s;
+  }
+  .landing .imp-recv {
+    --d: 2.7s;
+  }
+  .landing .zfoot {
+    --d: 1.3s;
+  }
+
+  /* 바로 공부 */
+  .landing .sp-tabs button:nth-child(1) {
+    --d: 0.15s;
+  }
+  .landing .sp-tabs button:nth-child(2) {
+    --d: 0.25s;
+  }
+  .landing .sp-tabs button:nth-child(3) {
+    --d: 0.35s;
+  }
+  .landing .sp-panel {
+    --d: 0.3s;
+  }
+  .landing .sum > :nth-child(1) {
+    --d: 0.45s;
+  }
+  .landing .sum > :nth-child(2) {
+    --d: 0.6s;
+  }
+  .landing .sum > :nth-child(3) {
+    --d: 0.75s;
+  }
+  .landing .sp .src {
+    --d: 1s;
+  }
+  .landing .sp .cite {
+    --d: 1.15s;
+  }
+  .landing .sp .cite.two2 {
+    --d: 1.3s;
+  }
+  .landing .sp mark {
+    --d: 1.7s;
+  }
+  .landing .qz span:nth-child(1) {
+    --d: 0.7s;
+  }
+  .landing .qz span:nth-child(2) {
+    --d: 0.8s;
+  }
+  .landing .qz span:nth-child(3) {
+    --d: 0.9s;
+  }
+  .landing .ch span:nth-child(1) {
+    --d: 0.8s;
+  }
+  .landing .ch span:nth-child(2) {
+    --d: 1.2s;
+  }
+  .landing .ch span:nth-child(3) {
+    --d: 1.6s;
+  }
+  .landing .ch span:nth-child(4) {
+    --d: 2s;
+  }
+
+  /* 다시 확인: 공부 전 막대가 먼저, 공부 뒤 막대가 나중에 */
+  .landing .chk .ln:nth-child(2) {
+    --d: 0.4s;
+  }
+  .landing .chk .ln:nth-child(3) {
+    --d: 0.7s;
+  }
+  .landing .chk .ln > div:nth-child(3) {
+    --seg: 1.1s;
+  }
+
+  /* 마지막 구역 */
+  .landing .end .w > :nth-child(2) {
+    --d: 0.12s;
+  }
+  .landing .end .w > :nth-child(3) {
+    --d: 0.24s;
+  }
+  .landing .end .w > :nth-child(4) {
+    --d: 0.36s;
+  }
+
+  /* 바로 공부: 탭을 바꾸면 새 패널이 살짝 올라오며 나타난다(사용자가 바꾼 뒤에만) */
+  .landing[data-motion] .sp[data-switched] .sp-panel[data-on] {
+    animation: sp-in 0.4s var(--default-transition-timing-function);
+  }
+  @keyframes sp-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* ── 스크롤 연동 (useScrollScrub): 내린 만큼만 움직이고 멈추면 그 자리에 선다 ──
+     --in: 들어오는 정도(0~1.5), --out: 나가는 정도(0~1), --si: 구역 안 덩어리 차례(글자 색 --i와 이름이 겹치지 않게).
+     덩어리마다 출발 모습을 --dx·--dy(이동), --rx(뒤로 눕힘), --rz(돌림), --ds(줄어든 정도, 음수면 크게)로 정하고,
+     --se(0→1, 끝에서 느려지게)만큼 제자리로 온다 */
+  .landing[data-motion] [data-scrub] {
+    opacity: calc(1 - var(--out, 0) * 0.85);
+    transform: translateY(calc(var(--out, 0) * -64px))
+      scale(calc(1 - var(--out, 0) * 0.1));
+    transform-origin: 50% 100%;
+  }
+  .landing[data-motion] [data-scrub] [data-si] {
+    --sk: clamp(0, (var(--in, 1.5) - var(--si, 0) * 0.1) / 0.55, 1);
+    --se: calc(var(--sk) * (2 - var(--sk)));
+    opacity: var(--sk);
+    transform: perspective(1400px)
+      translate3d(
+        calc((1 - var(--se)) * var(--dx, 0px)),
+        calc((1 - var(--se)) * var(--dy, 64px)),
+        0
+      )
+      rotateX(calc((1 - var(--se)) * var(--rx, 0deg)))
+      rotate(calc((1 - var(--se)) * var(--rz, 0deg)))
+      scale(calc(1 - (1 - var(--se)) * var(--ds, 0)));
+  }
+  /* 제목 묶음: 크게 시작해 제 크기로 줄며 내려앉는다 */
+  .landing [data-scrub] :is(.head, .two > :first-child)[data-si] {
+    --ds: -0.16;
+    --dy: 96px;
+    transform-origin: 0 100%;
+  }
+  /* 두 갈래: 시작 카드가 왼쪽에서 서로 다른 각도로 미끄러져 오고, 여정 선이 내린 만큼 오른쪽으로 그려진다 */
+  .landing [data-scrub] .jin > :first-child {
+    --dx: -180px;
+    --dy: 24px;
+    --rz: -5deg;
+  }
+  .landing [data-scrub] .jin > :last-child {
+    --dx: -180px;
+    --dy: 24px;
+    --rz: 5deg;
+  }
+  /* 개인정보: 내 브라우저는 왼쪽, 서버는 오른쪽에서 오고 화살표가 그 사이에서 튀어나온다 */
+  .landing [data-scrub] .zone:not(.srv) {
+    --dx: -200px;
+    --dy: 0px;
+  }
+  .landing [data-scrub] .zarrow {
+    --dy: 0px;
+    --ds: 0.7;
+  }
+  .landing [data-scrub] .zone.srv {
+    --dx: 200px;
+    --dy: 0px;
+  }
+  /* 세 AI: 형광펜 문장과 세 칸이 한 덩어리로 아래에서 올라온다(칸마다 튀어나오는 건 data-play가 맡는다) */
+  .landing [data-scrub] .tri {
+    --dy: 140px;
+    --ds: 0.06;
+  }
+  /* 바로 공부·다시 확인 등: 목록은 왼쪽에서, 큰 카드는 뒤로 눕혀진 채 아래에서 올라와 선다 */
+  .landing [data-scrub] .sp-tabs {
+    --dx: -160px;
+    --dy: 0px;
+  }
+  .landing [data-scrub] :is(.sp-panels, .two > :last-child, .know)[data-si] {
+    --dy: 180px;
+    --rx: 28deg;
+    --ds: 0.1;
+    transform-origin: 50% 100%;
+  }
+
+  /* 카드 안 세부도 스크롤한 만큼만: 덩어리가 거의 자리 잡은 뒤부터 더 내린 양이 구역의 시간선 --dt(초 단위 숫자, useScrollScrub)가 되고,
+     조각마다 자기 시각 --dd(시간 재생의 --d와 같은 순서, useScrollScrub이 읽어 넣는다)를 지나면 --q가 0→1로 찬다.
+     멈추면 그 자리에 서고, 올리면 거꾸로 돌아간다.
+     자동 둘러보기(useAutoTour, .landing[data-tour]의 --tour: 1)에서는 --dt를 시계로 재생하므로 곡선을 얹는다:
+     --qe 부드럽게 출발·도착, --qo 빠르게 출발해 끝에서 느려짐(형광펜·선), --qb 끝에서 살짝 넘쳤다 돌아옴(판단 칸).
+     손으로 내릴 때(--tour: 0)는 세 값 모두 --q와 같아 스크롤과 똑같이 움직인다 */
+  .landing[data-motion]
+    [data-scrub]
+    :is(
+      .chip,
+      .focus h3,
+      .quote,
+      .nx,
+      .talk .row,
+      .msgs > li,
+      .tq,
+      .cl li,
+      .jout li,
+      .zone li,
+      .sp-tabs button,
+      .sum > *,
+      .src,
+      .cite,
+      .ch span,
+      .ln,
+      .models li,
+      .pop,
+      .tc > li,
+      .qz span,
+      mark,
+      .msgs .hit u,
+      .seg i.f,
+      .jc,
+      .jout,
+      .imp-check,
+      .imp-line .msk,
+      .imp-recv
+    ) {
+    --q: clamp(0, (var(--dt, 99) - var(--dd, 0)) / var(--dur, 0.45), 1);
+    --q1: calc(var(--q) - 1);
+    --qe: calc(
+      var(--q) + var(--tour, 0) *
+        (var(--q) * var(--q) * (3 - 2 * var(--q)) - var(--q))
+    );
+    --qo: calc(
+      var(--q) + var(--tour, 0) *
+        (1 + var(--q1) * var(--q1) * var(--q1) - var(--q))
+    );
+    --qb: calc(
+      var(--q) + var(--tour, 0) *
+        (
+          1 + 2.70158 * var(--q1) * var(--q1) * var(--q1) + 1.70158 *
+            var(--q1) * var(--q1) - var(--q)
+        )
+    );
+  }
+  .landing[data-motion]
+    [data-scrub]
+    :is(
+      .chip,
+      .focus h3,
+      .quote,
+      .nx,
+      .talk .row,
+      .msgs > li,
+      .tq,
+      .cl li,
+      .jout li,
+      .zone li,
+      .sp-tabs button,
+      .sum > *,
+      .src,
+      .cite,
+      .ch span,
+      .ln
+    ) {
+    /* 감싼 요소의 --dur(여정 선 등)을 물려받지 않게 늘 다시 정한다 */
+    --dur: 0.45;
+    opacity: calc(var(--qe) * var(--base, 1));
+    transform: translateY(calc((1 - var(--qe)) * 16px));
+  }
+  /* 흐리게 깔린 말풍선은 다 올라와도 반만 짙다(landing.css와 같은 값) */
+  .landing[data-motion] [data-scrub] .msgs li:not(.hit) {
+    --base: 0.5;
+  }
+  .landing[data-motion] [data-scrub] :is(.models li, .pop, .tc > li, .qz span) {
+    --dur: 0.35;
+    opacity: var(--qe);
+    transform: scale(calc(0.88 + var(--qb) * 0.12));
+  }
+  /* 형광펜과 막힌 곳 밑줄은 길게(MARK_SPAN, useScrollScrub과 같은 값) 스크롤해야 다 칠해진다.
+     자동 둘러보기에서는 더 쫀득하게: 앞 62% 동안 부드러운 곡선을 두 번 겹쳐(--qm) 처음엔 거의 멈춰 있다가 가운데서 확 칠하고 끝에서 감속해 다 채운다.
+     다 채운 뒤(--q 0.62~1, 0.78에서 가장 크게, 자동 둘러보기에서 약 0.55초) 펜을 꾹 누른 것처럼 두께가 부풀었다 돌아온다(--qp, 0→1→0).
+     폭이 덜 찬 채 부풀면 빈 끝에 테두리만 둘려 보이므로 부풂은 꼭 다 채운 뒤에 한다 */
+  .landing[data-motion] [data-scrub] :is(mark, .msgs .hit u) {
+    --dur: 1.8;
+    --qw: clamp(0, var(--q) / 0.62, 1);
+    --qs: calc(var(--qw) * var(--qw) * (3 - 2 * var(--qw)));
+    --qss: calc(var(--qs) * var(--qs) * (3 - 2 * var(--qs)));
+    --qm: calc(var(--q) + var(--tour, 0) * (var(--qss) - var(--q)));
+    --qt: min(
+      clamp(0, (var(--q) - 0.62) / 0.16, 1),
+      clamp(0, (1 - var(--q)) / 0.22, 1)
+    );
+    --qp: calc(var(--tour, 0) * var(--qt) * var(--qt) * (3 - 2 * var(--qt)));
+  }
+  /* 형광펜은 배경이 글자 상자 밖으로 못 나가므로 같은 색 그림자를 넓혀 부풀린다 */
+  .landing[data-motion] [data-scrub] mark {
+    background-size: calc(var(--qm) * 100%) 100%;
+    box-shadow: 0 0 0 calc(var(--qp) * 6px) var(--hl);
+  }
+  .landing[data-motion] [data-scrub] .msgs .hit u {
+    background-size: calc(var(--qm) * 100%) 2px;
+  }
+  /* 부풂은 첫 장면(오늘은 이것부터) 형광펜에만 둔다. 나머지 형광펜과 막힌 곳 밑줄은 부풂 몫의 시간 없이 끝까지 칠한다 */
+  .landing[data-motion]
+    [data-scrub]:not([data-area='today'])
+    :is(mark, .msgs .hit u) {
+    --qw: var(--q);
+  }
+  .landing[data-motion] [data-scrub]:not([data-area='today']) mark {
+    box-shadow: none;
+  }
+  .landing[data-motion] [data-scrub] .seg i.f {
+    transform: scaleX(var(--qo));
+  }
+  /* 두 갈래: 시작 카드가 들어온 뒤 연결선이 합쳐지고(0.2초부터 1초 동안), 이어서 한 길 선이 왼쪽부터 그려지며(1.2초부터)
+     단계가 선이 닿는 차례로 나온다. 선 위 점·아래 글자까지 보이게 위아래로 넉넉히 잘라 낸다 */
+  .landing[data-motion] [data-scrub] .jc {
+    --dur: 1;
+    clip-path: inset(0 calc((1 - var(--qo)) * 100%) 0 0);
+  }
+  .landing[data-motion] [data-scrub] .jout {
+    --dur: 2;
+    clip-path: inset(-40px calc((1 - var(--qo)) * 100%) -120px -20px);
+  }
+
+  /* 공부한 대화에 체크가 차고, 키워드 없는 잡담은 흐려진다 */
+  .landing[data-motion] [data-scrub] .imp-check:not(.off) {
+    background-color: color-mix(
+      in srgb,
+      var(--btn) calc(var(--qe) * 100%),
+      transparent
+    );
+    background-size: calc(var(--qb) * 12px);
+  }
+  /* 잡담은 다 올라온 뒤 흐려진다(--q는 0.35초에 시작해 1.25초 동안: 앞은 올라오기, 뒤는 흐려지기) */
+  .landing[data-motion] [data-scrub] .zone li.imp-off {
+    --dur: 1.25;
+    /* 뒤 절반 동안 0→1: 카드 면이 비고 본문이 회색으로 낮아진다 */
+    --qf: clamp(0, (var(--qe) - 0.5) * 2, 1);
+    opacity: clamp(0, var(--qe) * 2.8, 1);
+    transform: translateY(calc((1 - clamp(0, var(--qe) * 2.8, 1)) * 16px));
+    background-color: color-mix(
+      in srgb,
+      var(--c) calc((1 - var(--qf)) * 100%),
+      transparent
+    );
+  }
+  .landing[data-motion] [data-scrub] .imp-off .imp-line {
+    color: color-mix(in srgb, var(--s) calc(var(--qf) * 100%), var(--i));
+  }
+  /* 가린 한 곳: 원래 글자가 먼저 사라지고 가린 표시가 왼쪽부터 덮는다 */
+  /* 서버 카드는 왼쪽에서 건너와 자리 잡는다 */
+  .landing[data-motion] [data-scrub] .imp-recv {
+    --dur: 0.6;
+    opacity: var(--qe);
+    transform: translateX(calc((1 - var(--qe)) * -72px));
+  }
+  .landing[data-motion] [data-scrub] .imp-line .msk {
+    --dur: 1.2;
+    --qa: clamp(0, var(--qe) * 1.6, 1);
+    --qc: clamp(0, (var(--qo) - 0.35) / 0.65, 1);
+  }
+  /* 원래 글자는 흐려지며 폭도 줄어 가린 표시 크기로 좁아진다(9em은 예시 번호보다 넉넉한 폭) */
+  .landing[data-motion] [data-scrub] .imp-line .msk-o {
+    max-width: calc((1 - var(--qa)) * 9em);
+    visibility: visible;
+    opacity: calc(1 - var(--qa));
+  }
+  .landing[data-motion] [data-scrub] .imp-line .msk-l {
+    clip-path: inset(0 calc((1 - var(--qc)) * 100%) 0 0);
+  }
+
+  /* ── 자동 둘러보기 (useAutoTour) ── */
+  .landing[data-tour] {
+    --tour: 1;
+  }
+}

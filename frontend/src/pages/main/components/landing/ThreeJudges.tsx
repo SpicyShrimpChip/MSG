@@ -1,18 +1,18 @@
+import { StageTag } from './StageTag';
 import ExampleNote from './ExampleNote';
+import StepLabel from './StepLabel';
 
 // 4. "세 AI가 따로 읽고 판단해요." 핵심 차별점이라 독립 구역. 카드 없이 형광펜 문장을 크게 놓고
 // GPT·Claude·Gemini 판단을 세 단으로 나란히 둔다. 화면 문구는 "블라인드"가 아니라 "따로 판단"이다
 function ThreeJudges() {
   return (
-    <section className="sec">
-      <div className="two end-al">
+    <section className="sec" data-area="three">
+      <div className="head">
+        <StepLabel step={3} />
         <h2 className="h2">
           <span>세 AI가</span>따로 읽고 판단해요.
         </h2>
-        <p className="sub">
-          같은 대화를 GPT·Claude·Gemini가 서로의 답을 보지 않고 같은 기준으로
-          판단해요. 의견이 갈리면 갈린 그대로 보여 드려요.
-        </p>
+        <p className="sub">의견이 갈리면 갈린 그대로 보여 드려요.</p>
       </div>
       <div className="tri">
         <p className="tq">
@@ -21,34 +21,33 @@ function ThreeJudges() {
         </p>
         <ul className="tc">
           <li>
-            <small>GPT</small>
+            <small>GPT</small>{' '}
             <b>
-              <span className="dot" />
-              이해 부족
+              <StageTag tone="weak" size={22}>
+                이해 부족
+              </StageTag>
             </b>
             <p>대동법과 균역법이 줄인 세금을 바꿔 말했어요.</p>
           </li>
           <li>
-            <small>Claude</small>
+            <small>Claude</small>{' '}
             <b>
-              <span className="dot" />
-              이해 부족
+              <StageTag tone="weak" size={22}>
+                이해 부족
+              </StageTag>
             </b>
             <p>설명을 들은 뒤에도 두 제도의 차이를 다시 물었어요.</p>
           </li>
           <li>
-            <small>Gemini</small>
+            <small>Gemini</small>{' '}
             <b>
-              <span className="dot g" />
-              부분 이해
+              <StageTag tone="mid" size={22}>
+                부분 이해
+              </StageTag>
             </b>
             <p>공납을 쌀로 낸다는 점은 알고 있었어요.</p>
           </li>
         </ul>
-        <p className="tn">
-          단계는 이 의견을 그대로 쓰지 않고, 대화와 퀴즈 기록을 정해진 규칙으로
-          계산해서 매겨요.
-        </p>
       </div>
       <ExampleNote screen="학습 대시보드" />
     </section>

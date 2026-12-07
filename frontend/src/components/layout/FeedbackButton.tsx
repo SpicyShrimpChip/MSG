@@ -1,4 +1,5 @@
 import { MessageSquareText } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { FeedbackLink } from '@/components/common';
 
 // 테스트 기간에만 여는 창구라 눈에 띄게 둔다. 어디서나 같은 이름("의견·오류 보내기")을 쓴다.
@@ -11,12 +12,25 @@ function FeedbackButton({
 }: {
   variant?: 'floating' | 'header';
 }) {
+  // 랜딩에서는 내용(예시 카드)을 가리고 주 버튼보다 눈에 띄지 않게 맨 위로 단추와 같은 옅은 동그라미로 줄이고,
+  // 마우스를 올리거나 키보드로 오면 이름을 펼친다
+  const onLanding = useLocation().pathname === '/';
   if (variant === 'header') {
     return (
       <FeedbackLink className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 text-caption font-semibold whitespace-nowrap text-on-primary transition-colors hover:bg-primary-hover max-[359px]:px-2.5 max-[359px]:text-xs lg:hidden print:hidden max-[359px]:[&>svg]:hidden">
         {/* 아주 좁은 폰(360px 미만)은 상단바 한 줄에 들어가게 아이콘을 뺀다 */}
         <MessageSquareText size={15} aria-hidden="true" />
         의견·오류 보내기
+      </FeedbackLink>
+    );
+  }
+  if (onLanding) {
+    return (
+      <FeedbackLink className="group fixed right-6 bottom-20 z-30 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface-raised px-3 text-heading shadow-lg shadow-shade/15 transition-colors hover:bg-surface-muted max-lg:hidden print:hidden">
+        <MessageSquareText size={20} aria-hidden="true" className="shrink-0" />
+        <span className="sr-only text-caption font-semibold whitespace-nowrap group-hover:not-sr-only group-focus-visible:not-sr-only">
+          의견·오류 보내기
+        </span>
       </FeedbackLink>
     );
   }

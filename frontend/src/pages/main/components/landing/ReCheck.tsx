@@ -1,18 +1,16 @@
+import { StageBar, StageTag } from './StageTag';
 import ExampleNote from './ExampleNote';
 
 // 10. "공부한 뒤에는 다시 확인해요." 공부 전·뒤 단계 표 (숫자 없이 단계만)
 function ReCheck() {
   return (
-    <section className="sec">
+    <section className="sec" data-area="recheck">
       <div className="two ctr">
         <div>
           <h2 className="h2">
             <span>공부한 뒤에는</span>다시 확인해요.
           </h2>
-          <p className="sub">
-            공부하기 전과 같은 개념, 같은 난이도로 한 번 더 풀어요. 올랐으면
-            다음 개념으로, 아니면 복습 퀴즈로 이어져요.
-          </p>
+          <p className="sub">같은 개념, 같은 난이도로 한 번 더 풀어요.</p>
         </div>
         <div>
           <div className="card chk">
@@ -24,45 +22,29 @@ function ReCheck() {
             <div className="ln">
               <div>
                 <b>대동법</b>
-                <small>한 단계 올랐어요</small>
+                <small>두 단계 올랐어요</small>
               </div>
               <div>
-                <div className="seg lo" aria-hidden="true">
-                  <i className="f" />
-                  <i />
-                  <i />
-                </div>
-                <span>보완 필요</span>
+                <StageBar tone="weak" />
+                <StageTag tone="weak">보완 필요</StageTag>
               </div>
               <div>
-                <div className="seg" aria-hidden="true">
-                  <i className="f" />
-                  <i className="f" />
-                  <i />
-                </div>
-                <span>보통</span>
+                <StageBar tone="strong" />
+                <StageTag tone="strong">강점</StageTag>
               </div>
             </div>
             <div className="ln">
               <div>
                 <b>균역법</b>
-                <small>아직 부족해요 · 복습 퀴즈로 이어서</small>
+                <small>한 단계 올랐어요 · 복습 퀴즈로 이어서</small>
               </div>
               <div>
-                <div className="seg lo" aria-hidden="true">
-                  <i className="f" />
-                  <i />
-                  <i />
-                </div>
-                <span>보완 필요</span>
+                <StageBar tone="weak" />
+                <StageTag tone="weak">보완 필요</StageTag>
               </div>
               <div>
-                <div className="seg lo" aria-hidden="true">
-                  <i className="f" />
-                  <i />
-                  <i />
-                </div>
-                <span>보완 필요</span>
+                <StageBar tone="mid" />
+                <StageTag tone="mid">보통</StageTag>
               </div>
             </div>
           </div>
