@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import type { CSSProperties } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
 import { FeedbackLink } from '@/components/common';
 import { FEEDBACK_URL } from '@/constants';
@@ -7,14 +8,23 @@ import { cn } from '@/utils';
 // 소스 저장소(공개 레포). 체험 링크로 들어온 사람이 코드·PR 기록으로 바로 갈 수 있게 둔다
 const REPOSITORY_URL = 'https://github.com/SpicyShrimpChip/MSG';
 
+// 넓은 화면 오른쪽 아래에 떠 있는 단추 줄(맨 위로 44px, 그 위 의견 단추)이 화면 오른쪽 끝에서 차지하는 폭(여유 포함).
+// 앱 화면의 의견 단추는 글자 두 줄 알약(약 190px), 랜딩은 동그라미라 맨 위로 단추와 같은 폭이다
+const FLOAT_WIDE = '14.5rem';
+const FLOAT_ROUND = '5.5rem';
+
 function Footer() {
+  const onLanding = useLocation().pathname === '/';
+  const floatWidth = FEEDBACK_URL && !onLanding ? FLOAT_WIDE : FLOAT_ROUND;
   return (
     <footer className="bg-footer print:hidden">
       <div
+        // 넓은 화면: 떠 있는 단추 줄은 오른쪽 끝 한 줄만 차지하므로, 아래를 띄우지 않고 그 폭만큼 오른쪽을 비운다.
+        // 본문 바깥 여백((100vw - 75rem) / 2)이 그 폭보다 넓으면 비울 것이 없다. 좁은 화면은 링크가 줄바꿈되어 아래를 띄운다
+        style={{ '--float-w': floatWidth } as CSSProperties}
         className={cn(
           'mx-auto flex max-w-page flex-wrap justify-between gap-4 px-6 pt-8 pb-20 text-sm text-heading',
-          // 오른쪽 아래에 떠 있는 맨 위로 단추와 (넓은 화면에서) 그 위 의견 단추가 맨 아래 링크를 가리지 않게 그만큼 띄운다
-          FEEDBACK_URL && 'lg:pb-44',
+          'lg:pr-[max(1.5rem,calc(var(--float-w)_-_max(0px,(100vw_-_75rem)/2)))] lg:pb-8',
         )}
       >
         <div className="flex flex-col gap-1.5">
