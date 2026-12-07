@@ -1,5 +1,6 @@
 import type { Course, CourseInput } from '@/types';
 import { ApiError } from '@/api/request';
+import { toDateKey } from '@/utils/examDate';
 import { mockDelay } from './delay';
 import { persisted } from './storage';
 import { removeMockMaterialsOfCourse } from './materials';
@@ -17,18 +18,31 @@ const SAMPLE: Course[] = [
     name: '한국사',
     semester: '2026-2',
     keywords: ['공납과 방납', '대동법', '영정법', '균역법', '삼정의 문란'],
+    examDate: daysFromToday(4),
   },
   {
     id: 2,
     name: '영어 문법',
     semester: '2026-2',
     keywords: ['현재완료', '과거완료', '가정법 과거'],
+    examDate: null,
   },
 ];
 
+// 체험에서 D-day가 늘 보이게 오늘 기준으로 날짜를 만든다
+function daysFromToday(days: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
+}
+
 // 처음 쓸 때 읽는다 (VITE_USE_MOCK=false면 앱 시작 때 저장소를 건드리지 않음)
 const store = persisted<Course[]>(STORAGE_KEY, { initial: () => SAMPLE });
-const getAll = () => store.get();
+// 시험 날짜가 생기기 전에 저장된 목록은 날짜 없음으로 읽는다
+const getAll = () =>
+  store
+    .get()
+    .map((course) => ({ ...course, examDate: course.examDate ?? null }));
 const setAll = (next: Course[]) => store.set(next);
 
 export function mockGetCourses(): Promise<Course[]> {

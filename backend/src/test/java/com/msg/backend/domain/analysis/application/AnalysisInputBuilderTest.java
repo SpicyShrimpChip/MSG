@@ -23,7 +23,7 @@ class AnalysisInputBuilderTest {
 	private final AnalysisInputBuilder builder = new AnalysisInputBuilder(
 			new AnalysisProperties(MAX_INPUT, MAX_MESSAGE, 1, 4000, 10, Duration.ofMinutes(10),
 					Duration.ofSeconds(150)));
-	private final Course course = Course.create(1L, "정보보호", "2026-2", List.of("해시"), NOW);
+	private final Course course = Course.create(1L, "정보보호", "2026-2", List.of("해시"), null, NOW);
 	private long nextMessageId = 1;
 
 	@Test
@@ -94,7 +94,7 @@ class AnalysisInputBuilderTest {
 
 	@Test
 	void 영문_키워드는_다른_낱말_안에_든_것으로는_고르지_않는다() {
-		Course network = Course.create(1L, "네트워크", "2026-2", List.of("IP"), NOW);
+		Course network = Course.create(1L, "네트워크", "2026-2", List.of("IP"), null, NOW);
 		Conversation conversation = conversation(1L, NOW.minusDays(1));
 		ConversationMessage ship = message(conversation, MessageRole.USER, "shipping 일정 알려 줘");
 		ConversationMessage filler = message(conversation, MessageRole.ASSISTANT, "다음 주예요");

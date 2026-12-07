@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { ChartColumn, CircleAlert, Download } from 'lucide-react';
 import * as m from 'motion/react-m';
 import {
@@ -364,7 +365,11 @@ function CourseAnalysis({ course }: { course: Course }) {
 
 function Dashboard() {
   const { data: courses } = useCourses();
-  const [courseId, setCourseId] = useState<number | null>(null);
+  // 홈에서 과목을 골라 들어오면 ?courseId=로 그 과목부터 보여 준다
+  const [params] = useSearchParams();
+  const [courseId, setCourseId] = useState<number | null>(
+    () => Number(params.get('courseId')) || null,
+  );
   const course = courses.find((item) => item.id === courseId) ?? courses[0];
 
   if (!course) {

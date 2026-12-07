@@ -3,6 +3,8 @@ export * from './conversation';
 export * from './analysis';
 export * from './mastery';
 export * from './date';
+export * from './examDate';
+export * from './homeJourney';
 export * from './keywords';
 export * from './semester';
 export * from './material';
