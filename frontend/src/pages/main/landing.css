@@ -640,6 +640,11 @@
     font-size: 14px;
     font-weight: 500;
   }
+  /* "GPT 판단": 판단하는 쪽이 모델임을 보이는 이름표. 판단 글자보다 옅게 둔다 */
+  .landing .models .who {
+    font-size: 13px;
+    color: var(--s);
+  }
   .landing .tc b .stg {
     font: inherit;
     letter-spacing: inherit;

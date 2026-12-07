@@ -35,13 +35,16 @@ function TodayFocus() {
             </div>
             <ul className="models">
               <li>
-                <StageTag tone="weak">GPT 이해 부족</StageTag>
+                <span className="who">GPT 판단</span>
+                <StageTag tone="weak">이해 부족</StageTag>
               </li>
               <li>
-                <StageTag tone="weak">Claude 이해 부족</StageTag>
+                <span className="who">Claude 판단</span>
+                <StageTag tone="weak">이해 부족</StageTag>
               </li>
               <li>
-                <StageTag tone="mid">Gemini 부분 이해</StageTag>
+                <span className="who">Gemini 판단</span>
+                <StageTag tone="mid">부분 이해</StageTag>
               </li>
             </ul>
             <p className="nx">
