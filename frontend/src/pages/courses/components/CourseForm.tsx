@@ -42,6 +42,8 @@ function CourseForm({
     () => editing?.semester ?? getCurrentSemester(),
   );
   const [keywords, setKeywords] = useState(editing?.keywords ?? []);
+  // 비어 있으면 '' (서버에는 null로 보낸다)
+  const [examDate, setExamDate] = useState(editing?.examDate ?? '');
   const [nameError, setNameError] = useState<string>();
 
   const mutation = useSingleFlightMutation({
@@ -52,6 +54,7 @@ function CourseForm({
       void queryClient.invalidateQueries({ queryKey: COURSES_QUERY_KEY });
       setName('');
       setKeywords([]);
+      setExamDate('');
       onDone();
     },
   });
@@ -84,7 +87,12 @@ function CourseForm({
       return;
     }
     setNameError(undefined);
-    mutation.mutate({ name: trimmed, semester, keywords });
+    mutation.mutate({
+      name: trimmed,
+      semester,
+      keywords,
+      examDate: examDate || null,
+    });
   };
 
   return (
@@ -134,6 +142,22 @@ function CourseForm({
               </option>
             ))}
           </SelectInput>
+        </FormRow>
+        <FormRow
+          label="시험 날짜"
+          htmlFor="course-exam-date"
+          hint="선택이에요. 넣으면 홈에서 시험이 가까운 과목부터 보여 드려요."
+        >
+          <TextInput
+            id="course-exam-date"
+            type="date"
+            value={examDate}
+            onChange={(e) => {
+              setExamDate(e.target.value);
+              clearErrors();
+            }}
+            className="w-full max-w-60"
+          />
         </FormRow>
         <FormRow
           label="키워드"
