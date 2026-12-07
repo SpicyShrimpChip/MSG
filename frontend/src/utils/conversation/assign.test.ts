@@ -23,12 +23,14 @@ const security: Course = {
   name: '정보보호개론',
   semester: '2026-2',
   keywords: ['암호화', '해시', 'TLS'],
+  examDate: null,
 };
 const os: Course = {
   id: 2,
   name: '운영체제',
   semester: '2026-2',
   keywords: ['프로세스', '교착 상태', '해시'],
+  examDate: null,
 };
 
 describe('assignToCourses', () => {

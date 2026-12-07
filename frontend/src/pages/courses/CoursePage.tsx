@@ -62,24 +62,21 @@ function CourseManager() {
 
   return (
     <>
-      {/* 처음 쓰는 사람이 순서를 알 수 있게: 자료를 아직 안 올렸을 때만. 과목을 만들면 다음 단계로 가는 버튼이 붙는다 */}
+      {/* 처음 쓰는 사람이 순서를 알 수 있게: 자료를 아직 안 올렸을 때만. 단계 이름은 홈(utils/homeJourney.ts)과 같다 */}
       {materials.length === 0 && (
         <Notice icon={Footprints} iconClassName="text-primary">
           <p className="text-lg font-semibold text-heading">
             처음이라면 이 순서로 시작해요
           </p>
           <ol className="mt-2 flex list-inside list-decimal flex-col gap-1 text-base text-ink">
-            <li>이 화면에서 과목과 키워드 등록</li>
-            <li>필기·정리 노트 같은 학습자료 올리기</li>
-            <li>퀴즈를 풀고 결과로 부족한 개념 확인</li>
+            <li>시작: 과목을 만들고 AI 대화를 가져오거나 자료 올리기</li>
+            <li>진단: 대화 분석이나 사전 테스트로 강점·약점 보기</li>
+            <li>공부: 부족한 개념부터 요약·퀴즈</li>
+            <li>확인: 사후 평가로 다시 풀어 보기</li>
           </ol>
           {courses.length > 0 && (
-            <Button
-              to="/materials/upload"
-              variant="secondary"
-              className="mt-3 self-start"
-            >
-              다음: 자료 올리기
+            <Button to="/" variant="secondary" className="mt-3 self-start">
+              홈에서 다음 할 일 보기
             </Button>
           )}
         </Notice>

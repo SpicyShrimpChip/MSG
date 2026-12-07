@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,23 +56,27 @@ public class Course {
 	@Column(name = "keyword", nullable = false, length = KEYWORD_MAX_LENGTH)
 	private List<String> keywords = new ArrayList<>();
 
+	// 다음 시험 날짜. 비워 둘 수 있다
+	private LocalDate examDate;
+
 	@Column(nullable = false)
 	private LocalDateTime createdAt;
 
 	@Column(nullable = false)
 	private LocalDateTime updatedAt;
 
-	public static Course create(Long userId, String name, String semester, List<String> keywords, LocalDateTime now) {
+	public static Course create(Long userId, String name, String semester, List<String> keywords, LocalDate examDate,
+			LocalDateTime now) {
 		Course course = new Course();
 		course.userId = userId;
-		course.apply(name, semester, keywords);
+		course.apply(name, semester, keywords, examDate);
 		course.createdAt = now;
 		course.updatedAt = now;
 		return course;
 	}
 
-	public void edit(String name, String semester, List<String> keywords, LocalDateTime now) {
-		apply(name, semester, keywords);
+	public void edit(String name, String semester, List<String> keywords, LocalDate examDate, LocalDateTime now) {
+		apply(name, semester, keywords, examDate);
 		this.updatedAt = now;
 	}
 
@@ -85,10 +90,11 @@ public class Course {
 		return name.toLowerCase(Locale.ROOT);
 	}
 
-	private void apply(String name, String semester, List<String> keywords) {
+	private void apply(String name, String semester, List<String> keywords, LocalDate examDate) {
 		this.name = name;
 		this.nameKey = nameKey(name);
 		this.semester = semester;
+		this.examDate = examDate;
 		this.keywords.clear();
 		this.keywords.addAll(keywords);
 	}

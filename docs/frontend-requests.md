@@ -84,8 +84,9 @@ NoticeDetail = {
 | DELETE | `/api/courses/{id}` | -             | 없음. **그 과목의 학습자료와 원본 파일도 함께 지운다** |
 
 ```ts
-Course      = { id: number, name: string, semester: string, keywords: string[] }
-CourseInput = { name: string, semester: string, keywords: string[] } // id 없음
+Course      = { id: number, name: string, semester: string, keywords: string[], examDate: string | null }
+CourseInput = { name: string, semester: string, keywords: string[], examDate: string | null } // id 없음
+examDate    = "2026-12-11" // 다음 시험 날짜(yyyy-MM-dd). 비워 둘 수 있고, 빼고 보내면 null로 저장한다
 semester    = "2026-1" | "2026-summer" | "2026-2" | "2026-winter"
 ```
 

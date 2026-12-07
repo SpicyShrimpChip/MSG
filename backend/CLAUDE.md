@@ -56,7 +56,7 @@ Swagger UI: `/swagger-ui/index.html` — 프론트와 API를 맞출 때 이 문�
 ## DB 마이그레이션 (Flyway)
 
 - 테이블 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. Hibernate는 `ddl-auto: validate`로 검사만 한다.
-- **머지된 `V*.sql`은 고치지 않고 새 번호를 추가한다. 다음 번호는 `V9`.** 새 번호는 팀원과 겹치지 않게 미리 말한다. 운영 DB를 만든 뒤라 **다시 합치지 않는다**(`docs/wiki/backend.md`). 지금 목록과 합친 이력은 3절.
+- **머지된 `V*.sql`은 고치지 않고 새 번호를 추가한다. 다음 번호는 `V10`.** 새 번호는 팀원과 겹치지 않게 미리 말한다. 운영 DB를 만든 뒤라 **다시 합치지 않는다**(`docs/wiki/backend.md`). 지금 목록과 합친 이력은 3절.
 - 버전 번호는 `db/migration`과 `db/vector`가 **함께** 쓴다. 같은 번호를 두 폴더에 쓰지 않는다. pgvector 확장(`db/vector/V0_1`)은 H2에 없어 local·prod·`pgTest`에서만 읽고, `0.1`이라 항상 `V1`보다 먼저 돈다.
 - H2에서도 돌도록 마이그레이션에 DB 전용 문법을 쓰지 않는다. `CREATE EXTENSION vector`처럼 PostgreSQL 전용은 `db/vector/`에 둔다.
 - 샘플 데이터는 `db/seed/R__*.sql`(반복 실행)이고 운영 프로필은 읽지 않는다.

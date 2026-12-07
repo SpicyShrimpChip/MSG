@@ -669,7 +669,7 @@ describe('키워드로 대화 고르기 (assignToCourses)', () => {
     return result.conversations;
   })();
   const course = (keywords: string[]) => [
-    { id: 1, name: '운영체제', semester: '2026-2', keywords },
+    { id: 1, name: '운영체제', semester: '2026-2', keywords, examDate: null },
   ];
 
   it('제목이나 메시지에 키워드가 있는 대화만 고르고 찾은 키워드를 알려 준다', () => {

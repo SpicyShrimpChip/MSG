@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -22,5 +23,8 @@ public record CourseRequest(
 
 		@NotNull(message = "키워드 목록이 빠졌어요.")
 		@Size(max = Course.KEYWORD_MAX_COUNT, message = "키워드는 20개까지 넣을 수 있어요.")
-		List<String> keywords) {
+		List<String> keywords,
+
+		// 다음 시험 날짜 (yyyy-MM-dd). 비우거나 빼면 null
+		LocalDate examDate) {
 }
