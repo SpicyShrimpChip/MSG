@@ -29,7 +29,7 @@ export { default as StudyStatusBadge } from './StudyStatusBadge';
 export { default as TextInput } from './TextInput';
 export { default as PasswordInput } from './PasswordInput';
 export { FIELD_CLASS } from './fieldClass';
-export { TEXT_LINK_CLASS } from './textLinkClass';
+export { QUIET_LINK_CLASS, TEXT_LINK_CLASS } from './textLinkClass';
 export { default as FeedbackLink } from './FeedbackLink';
 export { LIST_PANEL_CLASS, LIST_ROW_CLASS } from './listPanelClass';
 export { default as SelectInput } from './SelectInput';
@@ -37,6 +37,7 @@ export { default as ScoreBar } from './ScoreBar';
 export { default as Spinner } from './Spinner';
 export { default as BoardTable, type BoardColumn } from './BoardTable';
 export { default as Notice } from './Notice';
+export { default as InfoBox } from './InfoBox';
 export { default as DemoStartButton } from './DemoStartButton';
 export {
   default as LearningProfileFields,

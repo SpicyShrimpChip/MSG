@@ -1,7 +1,5 @@
 import { ApiError } from '@/api/request';
 import type { ConversationImport, ConversationImportResult } from '@/types';
-import { loadConversationCore } from '@/utils/conversation/core';
-import { maskText } from '@/utils/conversation/mask';
 import { mockDelay } from './delay';
 
 // 서버(PersonalInfoDetector)가 하는 개인정보 재검사를 흉내 낸다: 가리지 않은 개인정보가 남은 대화가 하나라도 있으면
@@ -9,7 +7,12 @@ import { mockDelay } from './delay';
 export async function mockImportConversations(
   input: ConversationImport,
 ): Promise<ConversationImportResult> {
-  // 가리기 규칙은 러스트 WebAssembly에 있다
+  // 가리기 규칙은 러스트 WebAssembly에 있다. 목업 묶음은 모든 화면이 받으므로 가리기 코드는 여기서 필요할 때만 불러온다
+  // (가져오기 화면이 이미 불러왔으면 그대로 쓴다)
+  const [{ loadConversationCore }, { maskText }] = await Promise.all([
+    import('@/utils/conversation/core'),
+    import('@/utils/conversation/mask'),
+  ]);
   await loadConversationCore();
   const rejected = input.conversations
     .filter(({ title, messages }) =>
