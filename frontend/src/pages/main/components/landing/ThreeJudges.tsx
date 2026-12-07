@@ -21,7 +21,7 @@ function ThreeJudges() {
         </p>
         <ul className="tc">
           <li>
-            <small>GPT</small>{' '}
+            <small>GPT의 판단</small>{' '}
             <b>
               <StageTag tone="weak" size={22}>
                 이해 부족
@@ -30,7 +30,7 @@ function ThreeJudges() {
             <p>대동법과 균역법이 줄인 세금을 바꿔 말했어요.</p>
           </li>
           <li>
-            <small>Claude</small>{' '}
+            <small>Claude의 판단</small>{' '}
             <b>
               <StageTag tone="weak" size={22}>
                 이해 부족
@@ -39,7 +39,7 @@ function ThreeJudges() {
             <p>설명을 들은 뒤에도 두 제도의 차이를 다시 물었어요.</p>
           </li>
           <li>
-            <small>Gemini</small>{' '}
+            <small>Gemini의 판단</small>{' '}
             <b>
               <StageTag tone="mid" size={22}>
                 부분 이해
