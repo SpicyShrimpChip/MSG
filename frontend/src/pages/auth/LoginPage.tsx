@@ -19,6 +19,7 @@ import {
   FormRow,
   PasswordInput,
   TextInput,
+  QUIET_LINK_CLASS,
 } from '@/components';
 import { safeReturnTo, socialErrorMessage } from '@/utils';
 import type { EmailCodeTiming } from '@/types';
@@ -244,7 +245,7 @@ function LoginPage() {
             to="/signup"
             // 가입하고 로그인하면 원래 가려던 화면으로 이어지게 넘겨준다
             state={{ from }}
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className={QUIET_LINK_CLASS}
           >
             회원가입
           </Link>

@@ -6,7 +6,6 @@ export * from './date';
 export * from './examDate';
 export * from './homeJourney';
 export * from './keywords';
-export * from './layout';
 export * from './semester';
 export * from './material';
 export * from './sourceLocations';

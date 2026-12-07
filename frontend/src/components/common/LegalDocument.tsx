@@ -1,6 +1,7 @@
 // 개인정보 처리방침·이용약관처럼 조항으로 된 법적 고지 문서의 본문.
 // 한눈에 보기(해요체 요약) → 머리말 → 초안 안내 → 목차 → 조항 순서로 그린다. 제목은 페이지의 SubPage가 맡는다.
 
+import InfoBox from './InfoBox';
 import { cn } from '@/utils';
 
 export type LegalBlock =
@@ -103,11 +104,7 @@ function LegalDocument({
 
       <p className="max-w-3xl leading-relaxed text-ink-soft">{intro}</p>
 
-      {draftNotice && (
-        <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
-          {draftNotice}
-        </p>
-      )}
+      {draftNotice && <InfoBox>{draftNotice}</InfoBox>}
 
       <nav aria-label="목차" className="rounded-2xl border border-line p-5">
         <p className="mb-2 font-semibold text-heading">목차</p>

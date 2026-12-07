@@ -22,6 +22,7 @@ import {
   SelectInput,
   SubPage,
   ConsentRequiredNotice,
+  InfoBox,
 } from '@/components';
 import { useCourses, useProviders, useSingleFlightMutation } from '@/hooks';
 import type {
@@ -32,15 +33,15 @@ import type {
   LatestAnalysis,
 } from '@/types';
 import {
-  DEFAULT_LAYOUT,
   formatDateTime,
   isAnalysisRunning,
   isNoResponseError,
   newestAnalysisId,
-  parseDashboardLayout,
   sortByStudyOrder,
   withStartedAttempt,
 } from '@/utils';
+// 배치 검증(zod)은 대시보드에서만 쓴다. '@/utils' 묶음에 넣으면 첫 화면부터 zod를 같이 받는다
+import { DEFAULT_LAYOUT, parseDashboardLayout } from '@/utils/layout';
 import AnalysisSummaryPanel from './components/AnalysisSummaryPanel';
 import AssessmentComparisonPanel from './components/AssessmentComparisonPanel';
 import ConceptList from './components/ConceptList';
@@ -296,9 +297,9 @@ function CourseAnalysis({ course }: { course: Course }) {
 
       {/* 목업(배포 미리보기 등)에서는 실제 판단처럼 보이지 않게 알린다 */}
       {mockData && (
-        <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
+        <InfoBox>
           체험 모드에서는 AI가 판단하지 않아요. 미리 만든 예시 결과예요.
-        </p>
+        </InfoBox>
       )}
 
       <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
@@ -337,11 +338,7 @@ function CourseAnalysis({ course }: { course: Course }) {
             {mutation.error.message}
           </p>
         )}
-        {blockedReason && (
-          <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
-            {blockedReason}
-          </p>
-        )}
+        {blockedReason && <InfoBox>{blockedReason}</InfoBox>}
       </div>
 
       {run ? (

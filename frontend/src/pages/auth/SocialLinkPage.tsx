@@ -9,6 +9,7 @@ import {
   LoadingFallback,
   PasswordInput,
   TextInput,
+  QUIET_LINK_CLASS,
 } from '@/components';
 import { useSingleFlightMutation } from '@/hooks';
 import type { PendingSocialSignup } from '@/types';
@@ -115,11 +116,7 @@ function SocialLinkForm({ pending, returnTo }: SocialLinkFormProps) {
       </Button>
       <p className="text-body text-ink-soft">
         연결하지 않으려면{' '}
-        <Link
-          to="/login"
-          replace
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
+        <Link to="/login" replace className={QUIET_LINK_CLASS}>
           이메일로 로그인
         </Link>
         해 주세요.

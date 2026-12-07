@@ -12,9 +12,10 @@ import {
   FormRow,
   PasswordInput,
   TextInput,
+  QUIET_LINK_CLASS,
 } from '@/components';
 import { NO_BACKEND } from '@/store';
-import { isPasswordValid } from '@/utils';
+import { cn, isPasswordValid } from '@/utils';
 import AuthCard from './components/AuthCard';
 import EmailCodeInput from './components/EmailCodeInput';
 import MockAuthNotice from './components/MockAuthNotice';
@@ -136,10 +137,7 @@ function PasswordResetPage() {
 
           <p className="text-body text-ink-soft">
             카카오·Google로 가입했다면 비밀번호 없이 그 버튼으로 로그인해요.{' '}
-            <Link
-              to="/login"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
+            <Link to="/login" className={QUIET_LINK_CLASS}>
               로그인으로 돌아가기
             </Link>
           </p>
@@ -230,7 +228,7 @@ function PasswordResetPage() {
             type="button"
             onClick={handleResend}
             disabled={sendCode.isPending || resendTimer.remaining > 0}
-            className="font-medium text-primary underline-offset-4 hover:underline disabled:text-ink-muted"
+            className={cn(QUIET_LINK_CLASS, 'disabled:text-ink-muted')}
           >
             {sendCode.isPending
               ? '보내는 중…'
