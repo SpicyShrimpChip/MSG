@@ -15,10 +15,12 @@ import {
   LoadingFallback,
   TextInput,
   type LearningProfileValue,
+  QUIET_LINK_CLASS,
 } from '@/components';
 import { useSingleFlightMutation } from '@/hooks';
 import type { PendingSocialSignup } from '@/types';
 import {
+  cn,
   SOCIAL_PROVIDER_NAME,
   buildSocialSignupInput,
   initialSocialName,
@@ -179,11 +181,7 @@ function SocialSignupForm({ pending, returnTo }: SocialSignupFormProps) {
 
       <ErrorText error={mutation.error} />
       {restartNeeded && (
-        <Link
-          to="/login"
-          replace
-          className="-mt-6 font-medium text-primary underline-offset-4 hover:underline"
-        >
+        <Link to="/login" replace className={cn('-mt-6', QUIET_LINK_CLASS)}>
           로그인 화면으로 가기
         </Link>
       )}

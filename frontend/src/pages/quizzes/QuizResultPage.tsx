@@ -22,6 +22,7 @@ import {
   ScoreBar,
   StudyStatusBadge,
   SubPage,
+  InfoBox,
 } from '@/components';
 import {
   QUESTION_TYPE_LABELS,
@@ -345,10 +346,10 @@ function QuizResultContent({ quizId }: { quizId: number }) {
     <div className="flex flex-col gap-6">
       {/* 체험 모드 채점은 실제 AI 판단처럼 보이지 않게 알린다 (대시보드와 같은 판단 근거 투명성) */}
       {mockData && (
-        <p className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink-soft">
+        <InfoBox>
           체험 모드에서는 AI가 채점하지 않아요. 미리 정해 둔 정답과 핵심 낱말로
           자동 채점한 예시 결과예요.
-        </p>
+        </InfoBox>
       )}
       <Card as="section" aria-label="점수" className="flex flex-col gap-3 p-6">
         <h2 className="text-lg font-semibold text-heading">

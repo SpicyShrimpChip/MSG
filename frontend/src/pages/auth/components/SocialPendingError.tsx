@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ApiError } from '@/api';
-import { ErrorText } from '@/components';
+import { ErrorText, QUIET_LINK_CLASS } from '@/components';
 
 // 가입 마무리·계정 연결 화면에서 소셜 로그인 정보(가입 마무리 쿠키, 10분)를 읽지 못했을 때
 function SocialPendingError({ error }: { error: Error }) {
@@ -12,11 +12,7 @@ function SocialPendingError({ error }: { error: Error }) {
         error={expired ? null : error}
         message="가입 정보가 만료됐어요. 소셜 로그인을 처음부터 다시 해 주세요."
       />
-      <Link
-        to="/login"
-        replace
-        className="font-medium text-primary underline-offset-4 hover:underline"
-      >
+      <Link to="/login" replace className={QUIET_LINK_CLASS}>
         로그인 화면으로 가기
       </Link>
     </div>
