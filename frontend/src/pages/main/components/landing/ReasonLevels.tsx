@@ -37,7 +37,7 @@ const CONCEPTS: ConceptExample[] = [
   },
 ];
 
-// 5. "순서마다 이유를 보여 드려요." 단계 막대(3칸) 개념 넷을 두 줄로.
+// 5. "왜 이 개념이 먼저인지 알려 줘요." 단계 막대(3칸) 개념 넷을 두 줄로.
 // 제목은 다른 구역처럼 카드 밖에 둔다(카드 안에 있으면 예시 화면의 일부로 읽힌다)
 function ReasonLevels() {
   return (
@@ -45,9 +45,9 @@ function ReasonLevels() {
       <div className="head">
         <StepLabel step={4} />
         <h2 className="h2">
-          <span>순서마다</span>이유를 보여 드려요.
+          <span>왜 이 개념이</span>먼저인지 알려 줘요
         </h2>
-        <p className="sub">단계는 AI가 아니라 정해진 규칙으로 계산해요.</p>
+        <p className="sub">퀴즈 결과와 대화 기록을 같이 보고 정해요.</p>
       </div>
       <div className="card know">
         <div>

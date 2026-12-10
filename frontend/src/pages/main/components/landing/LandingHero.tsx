@@ -22,9 +22,9 @@ function LandingHero({ onTour }: { onTour?: () => void }) {
           <div>
             <p className="lede sub">
               <span className="lede-a">
-                모두에게 과외 선생님이 있을 순 없으니까.
+                AI랑 공부한 대화에서 헷갈린 개념을 찾아
               </span>{' '}
-              AI와 나눈 대화에서 막힌 곳부터 짚어 드려요.
+              퀴즈와 공부 순서로 만들어 줘요.
             </p>
             <div className="cta">
               <DemoStartButton className="pill">

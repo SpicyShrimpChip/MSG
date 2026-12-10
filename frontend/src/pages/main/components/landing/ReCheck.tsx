@@ -1,16 +1,18 @@
 import { StageBar, StageTag } from './StageTag';
 import ExampleNote from './ExampleNote';
 
-// 10. "공부한 뒤에는 다시 확인해요." 공부 전·뒤 단계 표 (숫자 없이 단계만)
+// 10. "공부한 뒤 얼마나 늘었는지 봐요." 공부 전·뒤 단계 표 (숫자 없이 단계만)
 function ReCheck() {
   return (
     <section className="sec" data-area="recheck">
       <div className="two ctr">
         <div>
           <h2 className="h2">
-            <span>공부한 뒤에는</span>다시 확인해요.
+            <span>공부한 뒤 얼마나</span>늘었는지 봐요
           </h2>
-          <p className="sub">같은 개념, 같은 난이도로 한 번 더 풀어요.</p>
+          <p className="sub">
+            공부 전에 푼 것과 같은 난이도로 한 번 더 풀어요.
+          </p>
         </div>
         <div>
           <div className="card chk">

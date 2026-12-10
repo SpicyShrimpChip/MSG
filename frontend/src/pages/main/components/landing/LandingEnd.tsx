@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DemoStartButton } from '@/components';
 
@@ -8,7 +9,14 @@ import { DemoStartButton } from '@/components';
 // 내릴수록 그림이 커지며 흐려지고(물러나고) 그 위 화면 가운데에 질문과 버튼이 차례로 떠오른다(--end-p, 0~1).
 // 흐림은 미리 흐리게 그린 같은 그림(.ev::after)의 투명도만 바꾸고, 크기·위치는 transform만 바꿔
 // 스크롤 중 다시 그리는 일이 없게 한다. 글은 투명할 때도 DOM에 있어 화면 낭독기가 읽고, 키보드로 오면 바로 보인다
-function LandingEnd({ linked }: { linked: boolean }) {
+// onTourRestart: 자동 둘러보기를 쓸 수 있을 때만(넓은 화면, 동작 줄이기 꺼짐) 처음부터 다시 보는 버튼을 둔다
+function LandingEnd({
+  linked,
+  onTourRestart,
+}: {
+  linked: boolean;
+  onTourRestart?: () => void;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,6 +63,16 @@ function LandingEnd({ linked }: { linked: boolean }) {
             바로 시작하려면 <Link to="/analysis/import">AI 대화 가져오기</Link>{' '}
             또는 <Link to="/materials/upload">자료 올리고 시작하기</Link>
           </div>
+          {onTourRestart && (
+            <button
+              type="button"
+              className="tour-go end-tour"
+              onClick={onTourRestart}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              처음부터 다시 둘러보기
+            </button>
+          )}
         </div>
         <div className="ev" aria-hidden="true" />
       </div>

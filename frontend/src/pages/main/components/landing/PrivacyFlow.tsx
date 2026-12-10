@@ -14,7 +14,7 @@ function Masked({ original, label }: { original: string; label: string }) {
   );
 }
 
-// 8. "대화 파일은 내 컴퓨터에만 있어요." 고르기와 가리기를 같은 대화 카드 위에서 보여 준다:
+// 8. "대화 파일은 서버로 보내지 않아요." 고르기와 가리기를 같은 대화 카드 위에서 보여 준다:
 // 왼쪽(내 브라우저)은 카드 두 장, 오른쪽(서버)은 공부한 대화 한 장만 이름이 가려진 채 도착한다.
 // 넓은 화면에서는 스크롤을 따라 체크 → 잡담 흐려짐 → 이름 가림 → 서버 도착 순서로 진행되고,
 // 좁은 화면·동작 줄이기에서는 다 끝난 모습 그대로다. 예시 이름은 누가 봐도 가짜인 값만 쓴다
@@ -25,7 +25,7 @@ function PrivacyFlow() {
     <section className="sec" data-area="privacy">
       <div className="head">
         <h2 className="h2">
-          <span>대화 파일은</span>내 컴퓨터에만 있어요.
+          <span>대화 파일은</span>서버로 보내지 않아요
         </h2>
       </div>
       <div className="zones imp-zones">

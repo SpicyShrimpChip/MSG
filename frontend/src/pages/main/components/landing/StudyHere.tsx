@@ -108,7 +108,7 @@ const PANELS: Record<ToolId, ComponentType> = {
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-// 9. "찾은 자리에서 바로 공부해요." 요약·퀴즈·챗봇을 한꺼번에 깔지 않고 탭으로 하나씩 보여 준다.
+// 9. "헷갈린 개념은 요약과 퀴즈로 공부해요." 요약·퀴즈·챗봇을 한꺼번에 깔지 않고 탭으로 하나씩 보여 준다.
 // 왼쪽 목록이 탭이고, 위아래·좌우 화살표로 옮긴다. 패널은 한 칸에 겹쳐 두어 탭을 바꿔도 구역 높이가 변하지 않게 한다.
 // - 넓은 화면·움직임 켜짐(linked): 구역이 화면에 붙박이고 더 내린 만큼 탭이 요약 → 퀴즈 → 챗봇으로 넘어간다(studyTabs.ts).
 //   고른 탭 아래 막대가 다음 탭까지 남은 양을 보여 주고, 퀴즈·챗봇 패널의 세부도 내린 만큼 나온다.
@@ -221,7 +221,7 @@ function StudyHere({ linked = false }: { linked?: boolean }) {
       <div className="sp-stick">
         <div className="head">
           <h2 className="h2">
-            <span>찾은 자리에서</span>바로 공부해요.
+            <span>헷갈린 개념은</span>요약과 퀴즈로 공부해요
           </h2>
         </div>
         <div className="sp" data-switched={switched || undefined}>

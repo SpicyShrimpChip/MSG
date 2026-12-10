@@ -1175,6 +1175,11 @@
     margin-top: 22px;
     font-size: 15px;
   }
+  /* 자동 둘러보기를 처음부터 다시 보는 글자 버튼(넓은 화면에서만 있다) */
+  .landing .end .end-tour {
+    margin-top: 10px;
+    font-size: 14px;
+  }
   /* 좁은 화면에서 줄이 바뀌어도 링크 이름은 한 덩어리로 둔다 */
   .landing .end .end-alt a {
     white-space: nowrap;
@@ -1230,6 +1235,9 @@
   }
   .landing .end[data-linked] .end-pin > .w > .end-alt {
     --from: 0.6;
+  }
+  .landing .end[data-linked] .end-pin > .w > .end-tour {
+    --from: 0.65;
   }
   /* 키보드로 버튼에 오면 스크롤 위치와 상관없이 바로 보인다 */
   .landing .end[data-linked] .end-pin > .w:focus-within > * {

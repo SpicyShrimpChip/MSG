@@ -30,7 +30,7 @@ function Bubble({ message }: { message: Message }) {
   );
 }
 
-// 3. "막힌 곳은 기록에 남아 있어요." 가져온 대화를 채팅 모양으로 흐리게 깔고, 막힌 한 마디만 선명하게 짚는다
+// 3. "대화에서 헷갈린 질문을 찾아요." 가져온 대화를 채팅 모양으로 흐리게 깔고, 막힌 한 마디만 선명하게 짚는다
 function StuckInRecord() {
   return (
     <section className="sec" data-area="stuck">
@@ -38,7 +38,7 @@ function StuckInRecord() {
         <div>
           <StepLabel step={2} />
           <h2 className="h2">
-            <span>막힌 곳은</span>기록에 남아 있어요.
+            <span>대화에서 헷갈린</span>질문을 찾아요
           </h2>
         </div>
         <div>
@@ -57,7 +57,7 @@ function StuckInRecord() {
                   그럼 <u>대동법이 군포를 반으로 줄여 준 거야?</u>
                 </p>
                 <div className="pop">
-                  <small>짚은 곳</small>
+                  <small>헷갈린 곳</small>
                   군포를 줄인 건 균역법이에요. 두 제도를 바꿔 말했어요.
                 </div>
               </li>

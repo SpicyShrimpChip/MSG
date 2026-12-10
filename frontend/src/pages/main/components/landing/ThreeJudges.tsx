@@ -2,7 +2,7 @@ import { StageTag } from './StageTag';
 import ExampleNote from './ExampleNote';
 import StepLabel from './StepLabel';
 
-// 4. "세 AI가 따로 읽고 판단해요." 핵심 차별점이라 독립 구역. 카드 없이 형광펜 문장을 크게 놓고
+// 4. "GPT·Claude·Gemini가 각자 판단해요." 핵심 차별점이라 독립 구역. 카드 없이 형광펜 문장을 크게 놓고
 // GPT·Claude·Gemini 판단을 세 단으로 나란히 둔다. 화면 문구는 "블라인드"가 아니라 "따로 판단"이다
 function ThreeJudges() {
   return (
@@ -10,9 +10,9 @@ function ThreeJudges() {
       <div className="head">
         <StepLabel step={3} />
         <h2 className="h2">
-          <span>세 AI가</span>따로 읽고 판단해요.
+          <span>GPT·Claude·Gemini가</span>각자 판단해요
         </h2>
-        <p className="sub">의견이 갈리면 갈린 그대로 보여 드려요.</p>
+        <p className="sub">셋의 의견이 다르면 다른 대로 보여 줘요.</p>
       </div>
       <div className="tri">
         <p className="tq">
