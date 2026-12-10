@@ -4,6 +4,7 @@ import * as m from 'motion/react-m';
 import { MENU, MOTION_TRANSITION } from '@/constants';
 import { cn } from '@/utils';
 import { focusMainContent } from './mainContent';
+import MenuItemLabel from './MenuItemLabel';
 import { currentMenuPath } from './menuActive';
 
 export const MOBILE_MENU_ID = 'mobile-menu';
@@ -66,33 +67,52 @@ function MobileMenu({ onClose, account }: MobileMenuProps) {
         </div>
       )}
       <ul className="mx-auto flex max-h-[calc(100svh-5rem)] max-w-page flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-4 max-sm:max-h-[calc(100svh-8.5rem)] max-sm:px-4">
-        {MENU.map((group) => (
-          <li key={group.label}>
-            <p className="text-base font-semibold">{group.label}</p>
-            <ul className="mt-1 flex flex-col">
-              {group.children.map((child) => {
-                const active = child.path === currentPath;
-                return (
-                  <li key={child.path}>
-                    <Link
-                      to={child.path}
-                      onClick={closeAndFocusMain}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'block py-2 text-sm',
-                        active
-                          ? 'font-semibold text-primary'
-                          : 'text-ink-soft hover:text-heading',
-                      )}
-                    >
-                      {child.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
+        {MENU.map((group) =>
+          // 하위 메뉴가 없는 묶음은 이름이 곧 링크다
+          group.children.length === 0 ? (
+            <li key={group.label}>
+              <Link
+                to={group.path}
+                onClick={closeAndFocusMain}
+                aria-current={group.path === currentPath ? 'page' : undefined}
+                className={cn(
+                  'block text-base font-semibold',
+                  group.path === currentPath
+                    ? 'text-primary'
+                    : 'hover:text-primary',
+                )}
+              >
+                {group.label}
+              </Link>
+            </li>
+          ) : (
+            <li key={group.label}>
+              <p className="text-base font-semibold">{group.label}</p>
+              <ul className="mt-1 flex flex-col">
+                {group.children.map((child) => {
+                  const active = child.path === currentPath;
+                  return (
+                    <li key={child.path}>
+                      <Link
+                        to={child.path}
+                        onClick={closeAndFocusMain}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'block py-2 text-sm',
+                          active
+                            ? 'font-semibold text-primary'
+                            : 'text-ink-soft hover:text-heading',
+                        )}
+                      >
+                        <MenuItemLabel item={child} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ),
+        )}
       </ul>
     </m.nav>
   );
