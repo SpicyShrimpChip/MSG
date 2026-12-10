@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BookOpenCheck, ChartColumn, FolderOpen } from 'lucide-react';
-import { StartPaths, SubPage } from '@/components';
+import { LogoMark, StartPaths, SubPage } from '@/components';
 
 // 설문(2026-11-01~06, 50명 응답, 4~15번 문항은 49명 응답). 숫자는 설문 결과라 AI 보라색을 쓰지 않는다
 const SURVEY_RESPONDENTS = 49;
@@ -199,6 +199,32 @@ function AboutPage() {
             <li key={item}>{item}</li>
           ))}
         </ul>
+      </section>
+
+      {/* 이름과 로고: 공식 설명만 쓴다(로고 원본·규칙은 docs/brand/) */}
+      <section
+        aria-labelledby="about-brand-title"
+        className="flex flex-col gap-5 rounded-2xl bg-section p-6 sm:flex-row sm:items-center sm:gap-8 md:p-8"
+      >
+        <div className="flex shrink-0 items-center justify-center rounded-xl bg-surface-raised px-8 py-7">
+          <LogoMark className="h-14 w-auto" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <h2
+            id="about-brand-title"
+            className="text-xl font-semibold text-heading"
+          >
+            이름과 로고
+          </h2>
+          <p className="leading-relaxed text-ink-soft">
+            MSG는 My Study Guide, 나만의 공부 안내서라는 뜻이에요.
+          </p>
+          <p className="leading-relaxed text-ink-soft">
+            글자 오른쪽 위의 별표는 각주 표시예요. 책에서 별표를 단 문장의
+            출처를 아래에 적듯이, MSG도 판단마다 근거를 함께 보여 줘요. 세 AI의
+            판단이 갈린 곳을 짚는 표시이기도 해요.
+          </p>
+        </div>
       </section>
 
       <StartPaths headingAs="h2" />
