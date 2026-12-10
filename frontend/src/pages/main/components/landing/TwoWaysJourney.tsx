@@ -1,13 +1,13 @@
 import { SHOW_CHATBOT } from './landingFeatures';
 
-// 7. "두 가지로 시작해서 한 길로 공부해요." 시작 카드 둘이 한 선으로 합쳐져 네 단계로 이어진다.
+// 7. "대화 기록이 없어도 시작할 수 있어요." 시작 카드 둘이 한 선으로 합쳐져 네 단계로 이어진다.
 // 멘토링에서 나온 "첫 화면에 여정을 한 번에" 처방. 카드는 설명이라 누르는 곳이 아니다(진입은 첫 화면 버튼)
 function TwoWaysJourney() {
   return (
     <section className="sec" data-area="ways">
       <div className="head">
         <h2 className="h2">
-          <span>두 가지로 시작해서</span>한 길로 공부해요.
+          <span>대화 기록이 없어도</span>시작할 수 있어요
         </h2>
       </div>
       <div className="jr">

@@ -3,7 +3,8 @@ import { StageTag } from './StageTag';
 import ExampleNote from './ExampleNote';
 import StepLabel from './StepLabel';
 
-// 2. "오늘은 이것부터 해요." 개념 카드 예시 (근거 인용, 세 모델 의견). 예시 카드라 누를 수 있어 보이는 버튼 모양은 두지 않는다
+// 2. "오늘은 이 개념부터 해요." 개념 카드 예시 (가져온 대화 출처, 세 모델 의견).
+// 대화 속 질문 문장은 바로 다음 구역(StuckInRecord)에서 보여 주므로 여기서는 되풀이하지 않는다. 예시 카드라 누를 수 있어 보이는 버튼 모양은 두지 않는다
 function TodayFocus() {
   return (
     <section className="sec" data-area="today">
@@ -11,7 +12,7 @@ function TodayFocus() {
         <div>
           <StepLabel step={1} />
           <h2 className="h2">
-            <span>오늘은</span>이것부터 해요.
+            <span>오늘은</span>이 개념부터 해요
           </h2>
         </div>
         <div>
@@ -25,10 +26,6 @@ function TodayFocus() {
             <h3>대동법</h3>
 
             <div className="quote">
-              <q>
-                그럼 <mark>대동법이 군포를 반으로 줄여 준 거야?</mark>{' '}
-                균역법이랑 뭐가 달라?
-              </q>
               <small>
                 10월 2일 · 가져온 대화 &quot;한국사 조선 후기 복습&quot;
               </small>
