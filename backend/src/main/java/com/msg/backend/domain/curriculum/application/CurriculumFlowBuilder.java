@@ -30,16 +30,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 과목의 4단계 학습 흐름(사전 테스트 → 핵심 개념 학습 → 개념별 확인 퀴즈 → 사후 평가)을 제출·채점 기록으로 계산한다. AI를 부르지 않는다.
+ * 과목의 4단계 학습 흐름(사전평가 → 개념 공부 → 확인 퀴즈 → 사후평가)을 제출·채점 기록으로 계산한다. AI를 부르지 않는다.
  *
  * <ul>
  * <li>사전·사후 평가: 기존 비교(AssessmentService.compare)를 그대로 쓴다. 과목의 최신 사전평가(제출한 것 우선)와 그 사후평가.</li>
  * <li>개념 목록: 사전평가가 채점됐으면 그 개념(사후평가도 같은 개념), 아니면 과목 자료에서 뽑은 개념, 그것도 없으면 과목 키워드.</li>
  * <li>개념 학습·확인 퀴즈: 자료에서 뽑은 개념은 학습 기록(학습 완료)과 개념 확인 퀴즈 결과로 상태를 정한다(ConceptStudyService).
  * 과목 키워드뿐인 개념(학습 기록을 남길 곳이 없음)은 예전처럼 사전평가 제출 뒤 일반 퀴즈 결과로 본다.</li>
- * <li>먼저 공부할 개념(대상): 사전 테스트 기준 미만·미채점 개념, 없으면 전체.</li>
- * <li>지금 단계: 사전 미제출 → 사전 테스트 / 대상 중 학습 전·복습 필요 개념이 있음 → 개념 학습 / 학습 완료 뒤 확인 퀴즈를 안 푼 개념이 있음
- * → 확인 퀴즈 / 사후 미제출 → 사후 평가 / 모두 끝 → done. 이해 확인·추가 확인 필요(채점 대기 등)는 막지 않는다.</li>
+ * <li>먼저 공부할 개념(대상): 사전평가 기준 미만·미채점 개념, 없으면 전체.</li>
+ * <li>지금 단계: 사전 미제출 → 사전평가 / 대상 중 학습 전·복습 필요 개념이 있음 → 개념 학습 / 학습 완료 뒤 확인 퀴즈를 안 푼 개념이 있음
+ * → 확인 퀴즈 / 사후 미제출 → 사후평가 / 모두 끝 → done. 이해 확인·추가 확인 필요(채점 대기 등)는 막지 않는다.</li>
  * <li>단계 완료: 지금 단계와 따로 센다. 앞 단계가 남아 있어도 끝낸 단계는 done이다(#213). 사전·사후 평가는 제출, 개념 학습은 대상 중
  * 학습 전·복습 필요 개념이 없음, 확인 퀴즈는 대상이 모두 확인 퀴즈까지 마침(지금 단계 규칙과 같은 판정). 과목 키워드뿐인 개념은 사전평가
  * 제출 뒤 퀴즈로만 보므로 사전 미제출이면 끝낸 것으로 보지 않는다.</li>
@@ -56,8 +56,8 @@ class CurriculumFlowBuilder {
 	static final String POST_TEST = "post_test";
 	static final String DONE = "done";
 	private static final List<String> ORDER = List.of(PRE_TEST, CONCEPT_STUDY, CONCEPT_QUIZ, POST_TEST);
-	private static final Map<String, String> TITLES = Map.of(PRE_TEST, "사전 테스트", CONCEPT_STUDY, "핵심 개념 학습",
-			CONCEPT_QUIZ, "개념별 확인 퀴즈", POST_TEST, "사후 평가");
+	private static final Map<String, String> TITLES = Map.of(PRE_TEST, "사전평가", CONCEPT_STUDY, "개념 공부", CONCEPT_QUIZ,
+			"확인 퀴즈", POST_TEST, "사후평가");
 
 	private final AssessmentService assessmentService;
 	private final QuizRepository quizRepository;
@@ -193,7 +193,7 @@ class CurriculumFlowBuilder {
 					analysisStatus(agreed)));
 		});
 
-		// 대상: 사전 테스트에서 먼저 공부할 개념, 없으면 전체
+		// 대상: 사전평가에서 먼저 공부할 개념, 없으면 전체
 		List<CurriculumResponse.FlowConcept> targets = concepts.stream().filter(CurriculumResponse.FlowConcept::priority)
 				.toList();
 		if (targets.isEmpty()) {
@@ -292,15 +292,16 @@ class CurriculumFlowBuilder {
 	private static String preSummary(AssessmentComparisonResponse.Snapshot pre, boolean preDone,
 			List<CurriculumResponse.FlowConcept> concepts, int minPercent, CurriculumResponse.MaterialRef material) {
 		if (pre == null) {
-			return material == null ? "이 과목에 올린 자료가 없어요. 자료를 올리면 그 자료로 사전 테스트를 볼 수 있어요."
-					: "아직 사전 테스트를 보지 않았어요. 공부하기 전에 지금 이해 수준을 먼저 확인해요.";
+			return material == null ? "이 과목에 올린 자료가 없어요. 자료를 올리면 그 자료로 사전평가를 볼 수 있어요."
+					: "아직 사전평가를 보지 않았어요. 공부하기 전에 지금 이해 수준을 먼저 확인해요.";
 		}
 		if (!preDone) {
-			return "사전 테스트를 만들었지만 아직 풀지 않았어요.";
+			return "사전평가를 만들었지만 아직 풀지 않았어요.";
 		}
 		long weak = concepts.stream().filter(c -> "weak".equals(c.preStatus())).count();
-		String result = "사전 테스트 " + pre.score() + "/" + pre.maxScore() + "점. 기준(" + minPercent + "%)보다 낮은 개념 "
-				+ weak + "개.";
+		Integer rate = pre.maxScore() == 0 ? null : percent(pre.score(), pre.maxScore());
+		String result = pre.score() + "/" + pre.maxScore() + "점" + (rate == null ? "" : "(" + rate + "%)") + ". 기준 " + minPercent
+				+ "%보다 낮은 개념 " + weak + "개.";
 		int waiting = pre.pendingCount() + pre.reviewCount();
 		return waiting > 0 ? result + " 채점 대기·확인 필요 " + waiting + "문제는 점수에서 뺐어요." : result;
 	}
@@ -317,7 +318,7 @@ class CurriculumFlowBuilder {
 				: "개념 " + concepts.size() + "개를 자료로 공부해요.";
 		if (progress.studiableConcepts() == 0) {
 			return preDone ? head + " 개념마다 퀴즈로 확인해요. 퀴즈를 하나 풀면 다음 단계로 넘어가요."
-					: head + " 사전 테스트를 본 뒤 개념마다 퀴즈로 확인해요.";
+					: head + " 사전평가를 본 뒤 개념마다 퀴즈로 확인해요.";
 		}
 		String result = "총 " + progress.studiableConcepts() + "개 개념 중 " + progress.studiedConcepts() + "개 학습 완료 ("
 				+ progress.percent() + "%). " + head;
@@ -340,24 +341,24 @@ class CurriculumFlowBuilder {
 		}
 		List<String> weak = targets.stream().filter(c -> "weak".equals(c.practiceStatus()))
 				.map(CurriculumResponse.FlowConcept::name).toList();
-		String head = (preDone ? "사전 테스트 뒤 " : "") + "확인 퀴즈를 푼 개념 " + practiced + "/" + targets.size() + "개.";
+		String head = (preDone ? "사전평가 뒤 " : "") + "확인 퀴즈를 푼 개념 " + practiced + "/" + targets.size() + "개.";
 		return weak.isEmpty() ? head : head + " 아직 기준보다 낮은 개념: " + String.join(", ", weak) + ".";
 	}
 
 	private static String postSummary(AssessmentComparisonResponse.Snapshot post, boolean postDone, boolean preDone,
 			Integer overallDelta, long remaining) {
 		if (!preDone) {
-			return "사전 테스트를 본 뒤에 같은 개념·문항 수·난이도로 사후 평가를 봐요.";
+			return "사전평가를 본 뒤에 같은 개념·문항 수·난이도로 사후평가를 봐요.";
 		}
-		String left = remaining > 0 ? " 아직 학습하거나 확인하지 않은 개념이 " + remaining + "개 있지만 사후 평가는 볼 수 있어요." : "";
+		String left = remaining > 0 ? " 아직 학습하거나 확인하지 않은 개념이 " + remaining + "개 있지만 사후평가는 볼 수 있어요." : "";
 		if (post == null) {
-			return "아직 사후 평가를 보지 않았어요. 사전 테스트와 같은 기준으로 만들어 비교해요." + left;
+			return "아직 사후평가를 보지 않았어요. 사전평가와 같은 기준으로 만들어 비교해요." + left;
 		}
 		if (!postDone) {
-			return "사후 평가를 만들었지만 아직 풀지 않았어요." + left;
+			return "사후평가를 만들었지만 아직 풀지 않았어요." + left;
 		}
-		String result = "사후 평가 " + post.score() + "/" + post.maxScore() + "점.";
+		String result = post.score() + "/" + post.maxScore() + "점.";
 		return overallDelta == null ? result
-				: result + " 사전 테스트보다 " + (overallDelta >= 0 ? "+" : "") + overallDelta + "%p.";
+				: result + " 사전평가보다 " + (overallDelta >= 0 ? "+" : "") + overallDelta + "%p.";
 	}
 }
