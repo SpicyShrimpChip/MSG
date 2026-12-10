@@ -6,7 +6,7 @@ import { demoStartVisible } from './demoStartVisible';
 
 interface DemoStartButtonProps {
   className?: string;
-  // 체험을 시작하고 이동할 화면. 기본은 학습 대시보드
+  // 체험을 시작하고 이동할 화면. 기본은 홈(오늘 할 일), 로그인한 사용자와 같은 첫 화면
   to?: string;
   children?: ReactNode;
 }
@@ -15,7 +15,7 @@ interface DemoStartButtonProps {
 // 보이는 조건은 demoStartVisible(체험 중·로그인·세션 되살리는 중이면 숨김). 모양은 놓는 자리에서 className으로 정한다
 function DemoStartButton({
   className,
-  to = '/analysis',
+  to = '/',
   children = '로그인 없이 체험해 보기',
 }: DemoStartButtonProps) {
   const navigate = useNavigate();

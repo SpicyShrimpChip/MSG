@@ -83,7 +83,7 @@ export const useDemoStore = create<DemoState>()((set) => ({
   },
 }));
 
-// 주소 끝에 `?demo=1`이 있으면 "로그인 없이 체험해 보기"와 같게 체험을 시작하고 학습 대시보드로 보낸다.
+// 주소 끝에 `?demo=1`이 있으면 "로그인 없이 체험해 보기"와 같게 체험을 시작하고 홈으로 보낸다.
 // 체험을 켤 수 없는 빌드면 아무 일도 하지 않는다(start()의 확인과 같은 기준). 라우터를 만들기 전에 불러야 한다.
 export const enterDemoFromUrl = () => {
   if (!DEMO_AVAILABLE) return;
@@ -91,7 +91,7 @@ export const enterDemoFromUrl = () => {
     const url = new URL(window.location.href);
     if (url.searchParams.get('demo') !== '1') return;
     useDemoStore.getState().start();
-    window.history.replaceState(null, '', '/analysis');
+    window.history.replaceState(null, '', '/');
   } catch {
     // 주소를 읽을 수 없는 환경이면 평소처럼 시작한다
   }
