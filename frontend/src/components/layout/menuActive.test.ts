@@ -19,7 +19,7 @@ describe('주 메뉴 현재 위치', () => {
     ['/curriculum', '맞춤학습'],
     ['/assessments', '맞춤학습'],
     ['/quizzes/3/result', '맞춤학습'],
-    ['/privacy', '이용안내'],
+    ['/about', '서비스 소개'],
   ])('%s는 %s 하나만 켠다', (pathname, label) => {
     expect(activeGroups(pathname)).toEqual([label]);
   });
@@ -27,6 +27,7 @@ describe('주 메뉴 현재 위치', () => {
   it('메뉴에 없는 주소는 아무것도 켜지 않는다', () => {
     expect(activeGroups('/')).toEqual([]);
     expect(activeGroups('/notices')).toEqual([]);
+    expect(activeGroups('/privacy')).toEqual([]);
     expect(activeGroups('/analysisx')).toEqual([]);
   });
 
