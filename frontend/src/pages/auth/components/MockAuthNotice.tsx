@@ -19,7 +19,7 @@ function MockAuthNotice({ from }: MockAuthNoticeProps) {
           : '계정 없이 예시 데이터로 먼저 둘러볼 수도 있어요. 체험 중에 입력한 내용은 서버로 보내지 않아요.'}
       </p>
       <DemoStartButton
-        // 관리자 화면은 체험에 포함하지 않으므로 기본 화면(학습 대시보드)으로 보낸다
+        // 관리자 화면은 체험에 포함하지 않으므로 기본 화면(홈)으로 보낸다
         to={from && !from.startsWith('/admin') ? from : undefined}
         className="w-fit rounded-lg bg-primary px-3.5 py-2 font-semibold text-on-primary hover:bg-primary-hover"
       />
