@@ -34,7 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * 커리큘럼 4단계 흐름 (사전 테스트 → 핵심 개념 학습 → 개념별 확인 퀴즈 → 사후 평가). 가짜 모델로 만든 문제만 쓴다.
+ * 커리큘럼 4단계 흐름 (사전평가 → 개념 공부 → 확인 퀴즈 → 사후평가). 가짜 모델로 만든 문제만 쓴다.
  * 가짜 문제는 개념을 순서대로 돌아가며 붙이고 객관식 정답은 0번이다(QuizFixtures).
  */
 @IntegrationTest
@@ -168,7 +168,7 @@ class CurriculumFlowApiTest {
 		curriculum()
 				.andExpect(jsonPath("$.data.flow.conceptSource").value("course"))
 				.andExpect(jsonPath("$.data.flow.stages[1].summary")
-						.value(org.hamcrest.Matchers.containsString("사전 테스트를 본 뒤 개념마다 퀴즈로 확인해요.")))
+						.value(org.hamcrest.Matchers.containsString("사전평가를 본 뒤 개념마다 퀴즈로 확인해요.")))
 				.andExpect(jsonPath("$.data.flow.stages[1].summary")
 						.value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("다음 단계로 넘어가요"))))
 				.andExpect(jsonPath("$.data.flow.stages[1].summary")

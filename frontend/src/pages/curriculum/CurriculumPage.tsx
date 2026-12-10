@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
   ClipboardCheck,
   FileText,
+  Info,
   ListChecks,
   RotateCcw,
   Route,
@@ -113,19 +113,15 @@ function FlowStepper({ flow }: { flow: CurriculumFlow }) {
                 >
                   {stage.status === 'done' ? <Check size={14} /> : stage.order}
                 </span>
-                STEP {stage.order}
+                <span
+                  className={
+                    stage.status === 'current' ? 'text-primary' : undefined
+                  }
+                >
+                  {STATUS_LABEL[stage.status]}
+                </span>
               </span>
               <span className="font-semibold text-heading">{stage.title}</span>
-              <span
-                className={cn(
-                  'text-caption',
-                  stage.status === 'current'
-                    ? 'text-primary'
-                    : 'text-ink-muted',
-                )}
-              >
-                {STATUS_LABEL[stage.status]}
-              </span>
             </a>
           </li>
         ))}
@@ -147,7 +143,6 @@ function StepSection({
 }) {
   const index = flow.stages.findIndex((stage) => stage.key === stepKey);
   const stage = flow.stages[index];
-  const prev = flow.stages[index - 1];
   const next = flow.stages[index + 1];
   const titleId = `${anchor(stepKey)}-title`;
   return (
@@ -162,7 +157,7 @@ function StepSection({
       <div id={anchor(stepKey)} className="flex flex-wrap items-center gap-2">
         <span className="text-primary">{STEP_ICON[stepKey]}</span>
         <h2 id={titleId} className="text-lg font-semibold text-heading">
-          STEP {stage.order}. {stage.title}
+          {stage.order}. {stage.title}
         </h2>
         <Chip tone={stage.status === 'upcoming' ? 'neutral' : 'primary'}>
           {STATUS_LABEL[stage.status]}
@@ -170,22 +165,9 @@ function StepSection({
       </div>
       <p className="text-body text-ink">{stage.summary}</p>
       {children}
-      <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-3 text-caption">
-        {prev ? (
-          <a
-            href={`#${anchor(prev.key)}`}
-            className={cn(
-              TEXT_LINK_CLASS,
-              '-my-2 inline-flex items-center gap-1 py-2',
-            )}
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            이전: {prev.title}
-          </a>
-        ) : (
-          <span />
-        )}
-        {next && (
+      {/* 다른 단계로는 맨 위 단계 표로 간다. 여기에는 다음 단계만 둔다 */}
+      {next && (
+        <div className="flex justify-end border-t border-line pt-3 text-caption">
           <a
             href={`#${anchor(next.key)}`}
             className={cn(
@@ -196,30 +178,29 @@ function StepSection({
             다음: {next.title}
             <ArrowRight size={14} aria-hidden="true" />
           </a>
-        )}
-      </div>
+        </div>
+      )}
     </Card>
   );
 }
 
+// 점수·채점 대기 수는 단계 요약 문장(서버)에 있어 막대만 그린다
 function AssessmentScore({ test }: { test: FlowAssessment }) {
-  if (test.status !== 'submitted') return null;
-  return (
-    <div className="flex flex-col gap-1.5">
-      {test.rate !== null && <ScoreBar value={test.rate} />}
-      <p className="text-caption text-ink-soft">
-        {test.score}/{test.maxScore}점{test.rate !== null && ` (${test.rate}%)`}
-        {test.pendingCount > 0 && ` · 채점 대기·확인 ${test.pendingCount}문제`}
-      </p>
-    </div>
-  );
+  if (test.status !== 'submitted' || test.rate === null) return null;
+  return <ScoreBar value={test.rate} />;
 }
 
-function PreStatusBadge({ concept }: { concept: FlowConcept }) {
-  if (concept.preStatus === 'weak') return <LevelBadge level="weakness" />;
-  if (concept.preStatus === 'ok')
-    return <Chip tone="primary">사전 {concept.preRate}% · 기준 이상</Chip>;
-  return <Chip tone="neutral">사전 결과 없음</Chip>;
+// 점수를 세는 규칙. 근거라 지우지 않고 접어 둔다
+function RuleNote({ children }: { children: ReactNode }) {
+  return (
+    <details className="text-caption text-ink-soft">
+      <summary className="inline-flex cursor-pointer items-center gap-1 font-semibold text-heading">
+        <Info size={14} aria-hidden="true" />
+        점수는 어떻게 세나요?
+      </summary>
+      <p className="mt-1">{children}</p>
+    </details>
+  );
 }
 
 // ---------- STEP 1 ----------
@@ -233,17 +214,17 @@ function PreTestStep({ flow }: { flow: CurriculumFlow }) {
         {preTest.status === 'none' &&
           (assessmentMaterial ? (
             <Button to={`/assessments?materialId=${assessmentMaterial.id}`}>
-              사전 테스트 보러 가기
+              사전평가 보러 가기
             </Button>
           ) : (
             <Button to="/materials/upload">자료 올리기</Button>
           ))}
         {preTest.status === 'not_submitted' && preTest.quizId !== null && (
-          <Button to={`/quizzes/${preTest.quizId}`}>사전 테스트 풀기</Button>
+          <Button to={`/quizzes/${preTest.quizId}`}>사전평가 풀기</Button>
         )}
         {preTest.status === 'submitted' && preTest.quizId !== null && (
           <Button variant="secondary" to={`/quizzes/${preTest.quizId}/result`}>
-            사전 테스트 결과 보기
+            사전평가 결과 보기
           </Button>
         )}
       </div>
@@ -266,7 +247,7 @@ function StudyProgressBar({ flow }: { flow: CurriculumFlow }) {
     if (flow.preTest.status !== 'submitted' || keyword.percent === null) {
       return (
         <p className="text-caption text-ink-soft">
-          사전 테스트를 본 뒤부터 개념마다 퀴즈로 확인한 수를 세요.
+          사전평가를 본 뒤부터 개념마다 퀴즈로 확인한 수를 세요.
         </p>
       );
     }
@@ -291,16 +272,9 @@ function StudyProgressBar({ flow }: { flow: CurriculumFlow }) {
     );
   }
   return (
+    // 개념 수·복습 필요 수는 단계 요약 문장(서버)에 있어 막대와 최근 학습만 둔다
     <div className="flex flex-col gap-1.5">
       <ScoreBar value={progress.percent} />
-      <p className="text-body text-ink">
-        총 {progress.studiableConcepts}개 개념 중{' '}
-        <strong className="text-primary">
-          {progress.studiedConcepts}개 학습 완료 ({progress.percent}%)
-        </strong>
-        {progress.reviewNeededConcepts > 0 &&
-          ` · 복습 필요 ${progress.reviewNeededConcepts}개`}
-      </p>
       {progress.lastStudiedConcept && progress.lastStudiedAt && (
         <p className="text-caption text-ink-muted">
           최근 학습: {progress.lastStudiedConcept} (
@@ -360,10 +334,7 @@ function ConceptStudyStep({
                   ) : (
                     <Chip tone="neutral">퀴즈로 확인 (과목 키워드)</Chip>
                   )}
-                  <PreStatusBadge concept={concept} />
-                  {concept.hasStudyNote && (
-                    <Chip tone="neutral">자세한 설명 있음</Chip>
-                  )}
+                  {/* 사전평가 결과는 "왜 먼저 공부하나요?" 안에 있어 배지는 공부 상태 하나만 둔다 */}
                 </div>
                 {concept.materialTitle && (
                   <p className="flex items-center gap-1 text-caption text-ink-muted">
@@ -598,11 +569,11 @@ function ConceptQuizStep({
           )}
         </ul>
       )}
-      <p className="text-caption text-ink-muted">
+      <RuleNote>
         확인 퀴즈는 그 개념 문제만 나와요. 채점이 끝난 답만 점수에 넣고, 채점을
         기다리거나 AI 판단이 엇갈리거나 확신하지 못한 답은 틀린 답으로 세지 않아
         "추가 확인 필요"로 보여 줘요. 기준은 정답률 60%예요.
-      </p>
+      </RuleNote>
     </StepSection>
   );
 }
@@ -622,7 +593,7 @@ function PostTestStep({ flow }: { flow: CurriculumFlow }) {
       {review.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl bg-weakness-soft p-4">
           <p className="text-body font-semibold text-heading">
-            사후 평가 전에 복습하면 좋은 개념
+            사후평가 전에 복습하면 좋은 개념
           </p>
           <div className="flex flex-wrap gap-2">
             {review.map((concept) => (
@@ -678,16 +649,16 @@ function PostTestStep({ flow }: { flow: CurriculumFlow }) {
       <div className="flex flex-wrap gap-2">
         {!preDone ? (
           <p className="text-caption text-ink-soft">
-            사전 테스트를 먼저 봐야 같은 기준으로 비교할 수 있어요.
+            사전평가를 먼저 봐야 같은 기준으로 비교할 수 있어요.
           </p>
         ) : postTest.status === 'none' ? (
           assessmentMaterial && (
             <Button to={`/assessments?materialId=${assessmentMaterial.id}`}>
-              사후 평가 보러 가기
+              사후평가 보러 가기
             </Button>
           )
         ) : postTest.status === 'not_submitted' && postTest.quizId !== null ? (
-          <Button to={`/quizzes/${postTest.quizId}`}>사후 평가 풀기</Button>
+          <Button to={`/quizzes/${postTest.quizId}`}>사후평가 풀기</Button>
         ) : (
           <>
             <Button variant="secondary" to="/analysis">
@@ -698,16 +669,16 @@ function PostTestStep({ flow }: { flow: CurriculumFlow }) {
                 variant="secondary"
                 to={`/quizzes/${postTest.quizId}/result`}
               >
-                사후 평가 결과 보기
+                사후평가 결과 보기
               </Button>
             )}
           </>
         )}
       </div>
-      <p className="text-caption text-ink-muted">
-        사후 평가는 사전 테스트와 같은 개념·유형·문항 수·난이도로 새 문제를
+      <RuleNote>
+        사후평가는 사전평가와 같은 개념·유형·문항 수·난이도로 새 문제를
         만들어요. 점수는 채점이 끝난 답만 센 값이고 숙련도 점수가 아니에요.
-      </p>
+      </RuleNote>
     </StepSection>
   );
 }
@@ -811,19 +782,13 @@ function CourseCurriculum({ courseId }: { courseId: number }) {
       <EmptyState
         icon={<Route size={24} aria-hidden="true" />}
         title="공부할 개념이 없어요"
-        description="과목 키워드를 넣거나 자료에서 핵심 개념을 뽑으면 사전 테스트부터 사후 평가까지 순서대로 안내해 드려요."
+        description="과목 키워드를 넣거나 자료에서 핵심 개념을 뽑으면 사전평가부터 사후평가까지 순서대로 안내해 드려요."
         action={{ label: '과목 관리', to: '/courses' }}
       />
     );
   }
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-body text-ink-soft">
-        사전 테스트 → 핵심 개념 학습 → 개념별 확인 퀴즈 → 사후 평가 순서로
-        공부해요. 지금 단계는 제출·채점 기록으로 서버가 정한 것이고, 어느
-        단계로든 바로 갈 수 있어요.
-        {mockData && ' 지금은 예시 데이터예요.'}
-      </p>
       <FlowStepper flow={flow} />
       {flow.currentStep === 'done' && (
         <Card className="flex items-center gap-3 border-primary bg-primary-soft p-4">
@@ -886,7 +851,7 @@ function CurriculumContent() {
       <EmptyState
         icon={<Route size={24} aria-hidden="true" />}
         title="먼저 과목을 만들어 주세요"
-        description="과목을 만들고 자료를 올리면 사전 테스트부터 사후 평가까지 학습 순서를 안내해 드려요."
+        description="과목을 만들고 자료를 올리면 사전평가부터 사후평가까지 학습 순서를 안내해 드려요."
         action={{ label: '과목 만들기', to: '/courses' }}
       />
     );
@@ -918,7 +883,7 @@ function CurriculumPage() {
     <SubPage
       narrow="reading"
       title="맞춤 커리큘럼"
-      description="사전 테스트로 지금 수준을 확인하고, 부족한 개념부터 공부한 뒤 사후 평가로 얼마나 나아졌는지 확인해요"
+      description="사전평가로 지금 수준을 보고, 부족한 개념부터 공부한 뒤 사후평가로 얼마나 늘었는지 봐요"
     >
       <ConsentRequiredNotice kind="quiz" where="curriculum" />
       <AsyncBoundary>
