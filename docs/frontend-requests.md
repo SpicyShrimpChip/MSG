@@ -489,7 +489,7 @@ layout = {
   - 오류: 빈 검색어·50자 초과는 400
   - 프론트: `types/search.ts`, `api/search.api.ts`, `pages/search/SearchPage.tsx`. 목업 `mocks/search.ts`는 같은 규칙(`utils/search.ts`)
 - **커리큘럼 응답의 `flow`** (`GET /api/curriculum/courses/{id}`):
-  - 4단계: 사전 테스트 → 핵심 개념 학습 → 개념별 확인 퀴즈 → 사후 평가
+  - 4단계: 사전평가 → 개념 공부 → 확인 퀴즈 → 사후평가
   - 담는 값: `currentStep`, `stages[]`(done/current/upcoming + 코드가 센 요약), `preTest`·`postTest`(사전·사후 비교 재사용), `concepts[]`(사전 결과·확인 퀴즈 결과·사후 결과·공부할 자료·`priority`), `overallDelta`
   - 확인 퀴즈는 사전평가 제출 뒤에 푼 일반 퀴즈(평가 제외)만 센다
   - 화면: `pages/curriculum/CurriculumPage.tsx`. 개념별 순서·이유는 "개념별 복습 우선순위와 근거 보기"로 접어 둔다. `?courseId=`로 과목을 고른다

@@ -178,18 +178,18 @@ function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
       {
         key: 'pre_test',
         order: 1,
-        title: '사전 테스트',
+        title: '사전평가',
         status: status(0),
         summary: sample
-          ? `사전 테스트 7/12점. 기준(60%)보다 낮은 개념 ${weakNames.length}개.`
+          ? `7/12점(58%). 기준 60%보다 낮은 개념 ${weakNames.length}개.`
           : material
-            ? '아직 사전 테스트를 보지 않았어요. 공부하기 전에 지금 이해 수준을 먼저 확인해요.'
-            : '이 과목에 올린 자료가 없어요. 자료를 올리면 그 자료로 사전 테스트를 볼 수 있어요.',
+            ? '아직 사전평가를 보지 않았어요. 공부하기 전에 지금 이해 수준을 먼저 확인해요.'
+            : '이 과목에 올린 자료가 없어요. 자료를 올리면 그 자료로 사전평가를 볼 수 있어요.',
       },
       {
         key: 'concept_study',
         order: 2,
-        title: '핵심 개념 학습',
+        title: '개념 공부',
         status: status(1),
         summary:
           studyHead +
@@ -202,13 +202,13 @@ function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
           (progress.studiableConcepts === 0
             ? sample
               ? ' 개념마다 퀴즈로 확인해요. 퀴즈를 하나 풀면 다음 단계로 넘어가요.'
-              : ' 사전 테스트를 본 뒤 개념마다 퀴즈로 확인해요.'
+              : ' 사전평가를 본 뒤 개념마다 퀴즈로 확인해요.'
             : ''),
       },
       {
         key: 'concept_quiz',
         order: 3,
-        title: '개념별 확인 퀴즈',
+        title: '확인 퀴즈',
         status: status(2),
         summary:
           progress.studiableConcepts > 0
@@ -218,14 +218,14 @@ function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
       {
         key: 'post_test',
         order: 4,
-        title: '사후 평가',
+        title: '사후평가',
         status: status(3),
         summary: sample
-          ? '아직 사후 평가를 보지 않았어요. 사전 테스트와 같은 기준으로 만들어 비교해요.' +
+          ? '아직 사후평가를 보지 않았어요. 사전평가와 같은 기준으로 만들어 비교해요.' +
             (remaining > 0
-              ? ` 아직 학습하거나 확인하지 않은 개념이 ${remaining}개 있지만 사후 평가는 볼 수 있어요.`
+              ? ` 아직 학습하거나 확인하지 않은 개념이 ${remaining}개 있지만 사후평가는 볼 수 있어요.`
               : '')
-          : '사전 테스트를 본 뒤에 같은 개념·문항 수·난이도로 사후 평가를 봐요.',
+          : '사전평가를 본 뒤에 같은 개념·문항 수·난이도로 사후평가를 봐요.',
       },
     ],
     conceptSource: fromMaterials.length > 0 ? 'material' : 'course',
