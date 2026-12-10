@@ -14,6 +14,7 @@ import {
   PILL_TRAIL_SPRING,
 } from '@/constants/motion';
 import { cn } from '@/utils/cn';
+import MenuItemLabel from './MenuItemLabel';
 import { currentMenuPath, isActiveGroup } from './menuActive';
 
 interface Slot {
@@ -211,25 +212,32 @@ function Gnb() {
               {/* 유리 그림자·선(styles/glass.css). 흐림(backdrop-filter)은 걸지 않는다:
                   상단바 알약의 흐림 위에 겹쳐 걸면 크롬이 파란 네모를 그렸다(11/7). 대신 거의 불투명한 바탕을 깐다.
                   살짝 아래에서 올라오며 나타난다 */}
-              <ul
-                className={cn(
-                  'glass invisible absolute top-full left-0 z-10 mt-2 min-w-44 translate-y-1 rounded-2xl bg-surface-raised/95 p-1.5 opacity-0 backdrop-filter-none transition-[opacity,translate,visibility] motion-reduce:transition-none',
-                  // Esc로 닫았으면 마우스·포커스가 있어도 열지 않는다
-                  !closed &&
-                    'group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100',
-                )}
-              >
-                {group.children.map((child) => (
-                  <li key={child.path}>
-                    <Link
-                      to={child.path}
-                      className="block rounded-xl px-3 py-2 text-sm whitespace-nowrap text-heading hover:bg-primary-soft/80 hover:text-primary"
+              {group.children.length > 0 && (
+                <ul
+                  className={cn(
+                    'glass invisible absolute top-full left-0 z-10 mt-2 min-w-44 translate-y-1 rounded-2xl bg-surface-raised/95 p-1.5 opacity-0 backdrop-filter-none transition-[opacity,translate,visibility] motion-reduce:transition-none',
+                    // Esc로 닫았으면 마우스·포커스가 있어도 열지 않는다
+                    !closed &&
+                      'group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100',
+                  )}
+                >
+                  {group.children.map((child) => (
+                    <li
+                      key={child.path}
+                      className={cn(
+                        child.start && 'mb-1.5 border-b border-line pb-1.5',
+                      )}
                     >
-                      {child.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                      <Link
+                        to={child.path}
+                        className="block rounded-xl px-3 py-2 text-sm whitespace-nowrap text-heading hover:bg-primary-soft/80 hover:text-primary"
+                      >
+                        <MenuItemLabel item={child} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           );
         })}
