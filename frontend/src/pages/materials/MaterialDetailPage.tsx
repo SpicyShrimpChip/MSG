@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { FileCheck, ListChecks, TriangleAlert, Video } from 'lucide-react';
+import { FileCheck, ListChecks, TriangleAlert } from 'lucide-react';
 import { materialQuery } from '@/api';
 import {
   AiLegend,
@@ -178,19 +178,6 @@ function MaterialDetailContent({ materialId }: { materialId: number }) {
               <AsyncBoundary>
                 <QuizTab material={material} />
               </AsyncBoundary>
-            ),
-          },
-          {
-            id: 'video',
-            label: 'AI 요약 영상',
-            badge: '준비 중',
-            content: (
-              // TODO(미결): AI 요약 영상 기능의 우선순위 확정 전까지 자리만 둔다
-              <EmptyState
-                icon={<Video size={24} aria-hidden="true" />}
-                title="준비 중인 기능이에요"
-                description="자료 내용을 정리한 요약 영상을 제공할 예정이에요."
-              />
             ),
           },
         ]}
