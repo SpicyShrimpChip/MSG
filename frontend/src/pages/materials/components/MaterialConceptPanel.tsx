@@ -277,11 +277,14 @@ function MaterialConceptPanel({
   fileName,
   courseId = null,
   focusConceptId = null,
+  inAssessment = false,
 }: {
   materialId: number;
   fileName: string;
   courseId?: number | null;
   focusConceptId?: string | null;
+  // 사전·사후평가 화면 안에서 쓸 때. 그 화면은 제목("평가할 개념")이 평가와의 관계를 이미 말한다
+  inAssessment?: boolean;
 }) {
   const mockData = useMockData();
   const queryClient = useQueryClient();
@@ -318,7 +321,6 @@ function MaterialConceptPanel({
   const blockedReason =
     materialContentBlockedReason(ai, fileName) ??
     aiQuizBlockedReason(ai, me?.aiQuizConsent, '개념을 뽑거나 설명을 만들');
-  const withNotes = concepts.filter((concept) => concept.studyNote).length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -330,10 +332,10 @@ function MaterialConceptPanel({
       ) : (
         <>
           <p className="text-body text-ink-soft">
-            이 자료에서 뽑은 개념 {concepts.length}개예요(자세한 설명{' '}
-            {withNotes}개). 근거 문장이 자료 본문에 실제로 있는 개념만 남겼고,
-            사전·사후평가도 이 개념으로 만들어요. 개념을 눌러 자세히 공부해
-            보세요.
+            이 자료에서 뽑은 개념 {concepts.length}개예요. 자료에 근거가 있는
+            개념만 남겼어요.
+            {!inAssessment && ' 사전·사후평가도 이 개념으로 만들어요.'} 개념을
+            눌러 공부해 보세요.
           </p>
           <ul className="flex flex-col gap-3">
             {concepts.map((concept) => (
@@ -357,11 +359,10 @@ function MaterialConceptPanel({
         title={concepts.length === 0 ? '핵심 개념 뽑기' : '핵심 개념 다시 뽑기'}
         notice={
           <>
-            자료 본문 앞부분(최대 12,000자, PDF는 100쪽까지)을 외부 AI로 보내
-            개념 후보를 받아요. 이메일·전화번호 같은 개인정보로 보이는 부분은
-            가리고 보내요. 이름·주소·학번처럼 형식으로 찾을 수 없는 정보는
-            가리지 못하니 자료에서 직접 지워 주세요. 다시 뽑으면 지금 개념과
-            자세한 설명은 새 결과로 바뀌어요.
+            자료 본문 앞부분(최대 12,000자)을 외부 AI로 보내 개념을 뽑아요.
+            이메일·전화번호는 가려서 보내지만 이름·주소·학번은 가리지 못하니
+            자료에서 직접 지워 주세요. 다시 뽑으면 지금 개념과 설명이 새 결과로
+            바뀌어요.
           </>
         }
         blockedReason={blockedReason}

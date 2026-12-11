@@ -77,10 +77,13 @@ function MaterialAiSendCard({
       <Notice icon={Lock} size="caption" iconClassName="text-primary">
         {notice}
       </Notice>
+      {/* 체험 모드는 버튼 옆 안내(mockNote)가 막힌 이유를 대신한다(두 문장이 겹쳐 보이지 않게) */}
       {blockedReason ? (
-        <p className="text-body text-ink-soft">
-          <BlockedReason reason={blockedReason} />
-        </p>
+        !mockNote && (
+          <p className="text-body text-ink-soft">
+            <BlockedReason reason={blockedReason} />
+          </p>
+        )
       ) : (
         <Checkbox checked={confirmed} onChange={onConfirmedChange}>
           {confirmLabel}
