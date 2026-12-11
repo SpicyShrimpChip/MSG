@@ -85,6 +85,8 @@ echo "msgTestDbShards=4" >> ~/.gradle/gradle.properties      # 내 PC에만 저�
 
 프론트를 이 백엔드에 연결하려면 `frontend/.env.development.local`(커밋 안 됨)에 `VITE_USE_MOCK=false`를 넣어요. 끝나면 지워요.
 
+API 문서(Swagger)는 백엔드를 띄운 뒤 http://localhost:8080/swagger-ui/index.html 에서 봐요(운영에서는 꺼져 있어요).
+
 ## 매일 쓰는 명령
 
 컨테이너 이름은 `db-postgres-1`이에요(`docker ps`로 확인).
