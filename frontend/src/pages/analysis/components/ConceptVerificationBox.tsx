@@ -24,12 +24,12 @@ function ConceptVerificationBox({
   const misconceptions = concept.misconception?.flaggedCount ?? 0;
   return (
     <section
-      aria-label="판단 검증"
+      aria-label="AI 판단과 퀴즈 결과 비교"
       className="flex flex-col gap-3 rounded-xl border border-line p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-0 max-sm:pb-0 max-sm:first:border-t-0 max-sm:first:pt-0"
     >
       <div className="flex flex-wrap items-center gap-2">
         <ShieldCheck size={18} className="text-primary" aria-hidden="true" />
-        <h3 className="font-semibold text-heading">판단 검증</h3>
+        <h3 className="font-semibold text-heading">AI 판단과 퀴즈 결과 비교</h3>
         <VerificationBadge status={verification.status} />
       </div>
       <ul className="flex list-disc flex-col gap-1 pl-5 text-caption text-ink-soft">

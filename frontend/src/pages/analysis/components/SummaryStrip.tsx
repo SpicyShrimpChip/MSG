@@ -63,7 +63,7 @@ const OPINIONS: {
   icon: LucideIcon;
 }[] = [
   { key: 'unanimous', label: '모두 같음', icon: Equal },
-  { key: 'majority', label: '다수가 같음', icon: Users },
+  { key: 'majority', label: '대부분 같음', icon: Users },
   { key: 'disagreement', label: '의견이 갈림', icon: ArrowLeftRight },
 ];
 

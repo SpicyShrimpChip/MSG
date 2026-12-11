@@ -26,21 +26,21 @@ function LayoutSummary({
 
   return (
     <section
-      aria-label="AI 배치 요약"
+      aria-label="AI가 정한 화면 구성"
       className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl border border-ai-border bg-surface-raised px-4.5 py-3.5"
     >
       <span className="inline-flex items-center gap-1.5 rounded-full bg-ai-chip px-2.5 py-1 text-caption font-semibold text-ai">
         <Sparkles size={13} aria-hidden="true" />
-        AI 배치
+        AI가 정한 화면 구성
       </span>
       <p className="min-w-0 flex-[1_1_380px] text-body leading-relaxed text-heading">
         {usingDefault
-          ? '기본 배치로 보고 있어요. AI가 정한 배치로 돌아가려면 오른쪽을 눌러 주세요.'
+          ? '기본 구성으로 보고 있어요. AI가 정한 구성으로 돌아가려면 오른쪽을 눌러 주세요.'
           : aiSummary}
       </p>
       {!usingDefault && (
         <div className="flex flex-wrap items-center gap-1.5 text-caption text-ink-soft">
-          <span>배치할 때 본 숫자</span>
+          <span>구성을 정할 때 본 숫자</span>
           <ul className="flex flex-wrap gap-1.5">
             {numbers.map((item) => (
               <li
@@ -59,7 +59,7 @@ function LayoutSummary({
         onClick={onToggleDefault}
         className="-my-2 py-2 text-caption font-semibold text-ink-soft underline-offset-4 hover:text-heading hover:underline print:hidden"
       >
-        {usingDefault ? 'AI 배치로 보기' : '기본 배치로 보기'}
+        {usingDefault ? 'AI가 정한 구성으로 보기' : '기본 구성으로 보기'}
       </button>
     </section>
   );

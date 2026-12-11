@@ -82,7 +82,7 @@ function JudgmentCard({ judgment }: { judgment: ConceptJudgment }) {
                           'border border-dashed border-line-strong',
                       )}
                     >
-                      학습 행동: {BEHAVIOR_LABEL[item.behavior]}
+                      대화에서: {BEHAVIOR_LABEL[item.behavior]}
                       {behaviorSignal(item.behavior) === 'neutral' &&
                         ' (판단에 쓰지 않음)'}
                     </span>
