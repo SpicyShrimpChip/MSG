@@ -13,9 +13,9 @@ const today = new Date(2026, 11, 7, 10);
 
 const course = (over: Partial<Course> = {}): Course => ({
   id: 1,
-  name: '한국사',
+  name: '색채학 기초',
   semester: '2026-2',
-  keywords: ['균역법'],
+  keywords: ['색의 삼원색'],
   examDate: null,
   ...over,
 });
@@ -40,7 +40,7 @@ const curriculum = (
 ): Curriculum =>
   ({
     courseId: 1,
-    courseName: '한국사',
+    courseName: '색채학 기초',
     learningPurpose: '',
     recommendedMode: 'exam_prep',
     steps: over.steps ?? [],
@@ -66,7 +66,7 @@ const analyzed = {
   lastAttempt: null,
 } as unknown as LatestAnalysis;
 
-const material = [{ id: 7, title: '조선 후기 정리' }];
+const material = [{ id: 7, title: '빛과 색 필기' }];
 
 describe('courseJourney', () => {
   it('자료도 분석도 없으면 1단계, 두 갈래로 시작한다', () => {
@@ -118,7 +118,7 @@ describe('courseJourney', () => {
 
   it('대화 분석이 있으면 사전평가 없이도 3단계, 공부 순서 첫 개념의 퀴즈로 보낸다', () => {
     const step = {
-      concept: '균역법',
+      concept: '색의 삼원색',
       reasons: ['대화 분석상 보완이 필요해요'],
       actions: [
         { type: 'review_quiz', label: '복습 퀴즈 풀기', quizMode: 'exam_prep' },
@@ -133,7 +133,7 @@ describe('courseJourney', () => {
       today,
     );
     expect(j.step).toBe(3);
-    expect(j.todo.title).toBe('균역법부터 공부해요');
+    expect(j.todo.title).toBe('색의 삼원색부터 공부해요');
     expect(j.todo.detail).toBe('대화 분석상 보완이 필요해요');
     expect(j.todo.action).toMatchObject({ label: '복습 퀴즈 풀기' });
     expect((j.todo.action as { to: string }).to).toContain('/quizzes/new?');

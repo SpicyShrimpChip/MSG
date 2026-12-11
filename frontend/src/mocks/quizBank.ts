@@ -42,6 +42,314 @@ export interface BankSubject {
 // 예시 과목 id(mocks/courses.ts) → 개념별 문제. 개념마다 객관식 2, 주관식 1, 서술형 1
 export const QUIZ_BANK: Record<number, BankSubject> = {
   1: {
+    subject: '색채학 기초',
+    concepts: [
+      {
+        conceptId: 'light-primaries',
+        name: '빛의 삼원색',
+        questions: [
+          {
+            type: 'multiple_choice',
+            text: '화면에서 빨강 빛과 초록 빛만 켜서 한곳에 겹쳤어요. 겹친 곳은 무슨 색으로 보일까요?',
+            choices: ['갈색', '노랑', '보라', '검정'],
+            answerIndex: 1,
+            explanation:
+              '빛은 섞을수록 밝아져서 빨강과 초록 빛을 섞으면 노랑이 돼요. 섞을수록 어두워지는 건 물감이에요.',
+            bloomLevel: 'apply',
+          },
+          {
+            type: 'multiple_choice',
+            text: '텔레비전·휴대폰 화면이 색을 만들 때 섞는 빛의 삼원색은 무엇일까요?',
+            choices: [
+              '빨강·초록·파랑',
+              '청록·자홍·노랑',
+              '빨강·노랑·파랑',
+              '흰색·회색·검정',
+            ],
+            answerIndex: 0,
+            explanation:
+              '화면은 빨강·초록·파랑 빛을 섞어 색을 만들어요. 청록·자홍·노랑은 물감·인쇄 잉크의 색의 삼원색, 흰색·회색·검정은 무채색이에요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'short_answer',
+            text: '빨강·초록·파랑 빛을 모두 한곳에 섞으면 무슨 색이 될까요?',
+            acceptedAnswers: ['흰색', '하양', '하얀색', '흰빛'],
+            explanation:
+              '빛은 섞을수록 밝아져서 셋을 다 섞으면 흰색이 돼요. 섞을수록 어두워지는 물감과는 반대예요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'essay',
+            text: '빨강 빛과 초록 빛을 섞으면 왜 갈색이 아니라 노랑이 되는지 설명해 보세요.',
+            rubric: [
+              {
+                criterion: '빛은 섞을수록 밝아진다는 점',
+                points: 2,
+                groups: [['밝아', '밝게', '밝은']],
+              },
+              {
+                criterion: '노랑이 된다는 점과 물감을 섞을 때와의 차이',
+                points: 2,
+                groups: [
+                  ['노랑', '노란'],
+                  ['물감', '잉크'],
+                ],
+              },
+            ],
+            modelAnswer:
+              '빛은 섞을수록 밝아진다. 그래서 빨강 빛과 초록 빛을 섞으면 더 밝은 노랑이 된다. 갈색을 떠올린 것은 섞을수록 어두워지는 물감처럼 생각했기 때문이다.',
+            explanation:
+              '빛은 밝아지고 물감은 어두워진다는 차이를 먼저 쓰고, 그래서 노랑이 된다고 이으면 돼요.',
+            bloomLevel: 'understand',
+          },
+        ],
+      },
+      {
+        conceptId: 'color-primaries',
+        name: '색의 삼원색',
+        questions: [
+          {
+            type: 'multiple_choice',
+            text: '인쇄에 쓰는 잉크 세 가지(색의 삼원색)가 아닌 것은 무엇일까요?',
+            choices: ['청록', '자홍', '노랑', '초록'],
+            answerIndex: 3,
+            explanation:
+              '물감·인쇄 잉크의 기본 세 색은 청록(시안)·자홍(마젠타)·노랑이에요. 초록은 빛의 삼원색(빨강·초록·파랑)에 들어요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'multiple_choice',
+            text: '프린터에 청록·자홍·노랑 잉크 말고 검정 잉크가 따로 있는 이유는 무엇일까요?',
+            choices: [
+              '세 잉크를 섞어도 진한 검정이 잘 안 나와서',
+              '세 잉크를 섞으면 흰색이 돼서',
+              '잉크는 섞을수록 밝아져서',
+              '검정은 보색이 없어서',
+            ],
+            answerIndex: 0,
+            explanation:
+              '잉크는 섞을수록 어두워지지만, 세 가지를 섞어도 진한 검정이 잘 나오지 않아요. 그래서 인쇄에는 검정 잉크를 따로 써요. 섞어서 흰색이 되는 건 빛이에요.',
+            bloomLevel: 'understand',
+          },
+          {
+            type: 'short_answer',
+            text: '물감이나 인쇄 잉크처럼 섞을수록 어두워지는 색의 기본 세 색(청록·자홍·노랑)을 무엇이라고 할까요?',
+            acceptedAnswers: ['색의 삼원색', '물감의 삼원색'],
+            explanation:
+              '청록(시안)·자홍(마젠타)·노랑을 색의 삼원색이라고 해요. 빨강·초록·파랑은 빛의 삼원색이에요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'essay',
+            text: '빛의 삼원색과 색의 삼원색을 섞을 때 어떻게 다른지 비교해 설명해 보세요.',
+            rubric: [
+              {
+                criterion:
+                  '빛의 삼원색(빨강·초록·파랑)은 섞을수록 밝아진다는 점',
+                points: 2,
+                groups: [
+                  ['빨강', '초록', '파랑', '빛'],
+                  ['밝아', '밝게', '흰색'],
+                ],
+              },
+              {
+                criterion:
+                  '색의 삼원색(청록·자홍·노랑)은 섞을수록 어두워진다는 점',
+                points: 2,
+                groups: [
+                  ['청록', '자홍', '물감', '잉크'],
+                  ['어두워', '어둡게', '검정'],
+                ],
+              },
+            ],
+            modelAnswer:
+              '빛의 삼원색인 빨강·초록·파랑은 섞을수록 밝아져서 셋을 다 섞으면 흰색이 된다. 색의 삼원색인 청록·자홍·노랑은 물감·잉크의 기본 색으로, 섞을수록 어두워진다. 다만 세 잉크를 섞어도 진한 검정이 잘 안 나와 인쇄에서는 검정 잉크를 따로 쓴다.',
+            explanation:
+              '섞는 것(빛 / 물감·잉크), 기본 세 색, 섞을수록 밝아지는지 어두워지는지를 나란히 쓰면 돼요.',
+            bloomLevel: 'analyze',
+          },
+        ],
+      },
+      {
+        conceptId: 'complementary',
+        name: '보색',
+        questions: [
+          {
+            type: 'multiple_choice',
+            text: '보색에 대한 설명으로 알맞은 것은 무엇일까요?',
+            choices: [
+              '색 동그라미에서 마주 보는 두 색',
+              '섞을수록 밝아지는 세 가지 빛',
+              '색기가 없고 밝기만 다른 색',
+              '조명의 색을 숫자로 나타낸 것',
+            ],
+            answerIndex: 0,
+            explanation:
+              '보색은 색 동그라미에서 마주 보는 두 색이고, 나란히 두면 서로 더 또렷해 보여요. 섞을수록 밝아지는 세 빛은 빛의 삼원색, 색기가 없는 색은 무채색, 조명 색을 숫자로 나타낸 건 색온도예요.',
+            bloomLevel: 'understand',
+          },
+          {
+            type: 'multiple_choice',
+            text: '빛을 기준으로 색 동그라미에서 빨강과 마주 보는 색(보색)은 무엇일까요?',
+            choices: ['청록', '노랑', '자홍', '초록'],
+            answerIndex: 0,
+            explanation:
+              '빛에서 빨강의 보색은 청록이에요. 초록의 보색은 자홍, 파랑의 보색은 노랑이에요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'short_answer',
+            text: '색 동그라미에서 서로 마주 보는 두 색을 무엇이라고 할까요?',
+            acceptedAnswers: ['보색'],
+            explanation:
+              '마주 보는 두 색을 보색이라고 해요. 나란히 두면 서로 더 또렷해 보여요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'essay',
+            text: '빛을 기준으로 빨강·초록·파랑의 보색을 각각 쓰고, 보색끼리 나란히 두면 어떻게 보이는지 설명해 보세요.',
+            rubric: [
+              {
+                criterion:
+                  '빛에서 보색 짝(빨강↔청록, 초록↔자홍, 파랑↔노랑)을 바르게 쓴 점',
+                points: 2,
+                groups: [['청록'], ['자홍'], ['노랑']],
+              },
+              {
+                criterion: '보색끼리 나란히 두면 서로 더 또렷해 보인다는 점',
+                points: 2,
+                groups: [['또렷', '선명', '눈에 띄']],
+              },
+            ],
+            modelAnswer:
+              '빛을 기준으로 빨강의 보색은 청록, 초록의 보색은 자홍, 파랑의 보색은 노랑이다. 보색은 나머지 두 빛을 섞은 색이기도 하다(청록은 초록과 파랑 빛을 섞은 색). 보색끼리 나란히 두면 서로 더 또렷해 보인다.',
+            explanation:
+              '세 쌍을 먼저 쓰고, 나란히 두면 서로 더 또렷해 보인다는 점을 덧붙이면 돼요.',
+            bloomLevel: 'analyze',
+          },
+        ],
+      },
+      {
+        conceptId: 'color-temperature',
+        name: '색온도',
+        questions: [
+          {
+            type: 'multiple_choice',
+            text: '조명의 색온도는 무엇을 나타내는 숫자일까요?',
+            choices: [
+              '조명이 어떤 색빛을 띠는지',
+              '조명이 얼마나 뜨거운지',
+              '물감을 섞은 횟수',
+              '화면에 켜진 빛의 개수',
+            ],
+            answerIndex: 0,
+            explanation:
+              '색온도는 조명의 색을 숫자(K)로 나타낸 거예요. 숫자가 낮으면 주황빛, 높으면 푸른빛이에요. 따뜻한 색이라는 이름과 숫자는 반대로 가요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'multiple_choice',
+            text: '조명의 색온도 숫자가 클수록 빛은 어떻게 보일까요?',
+            choices: ['더 푸른빛', '더 주황빛', '더 어두운 빛', '색이 없는 빛'],
+            answerIndex: 0,
+            explanation:
+              '색온도 숫자(K)가 높을수록 푸른빛, 낮을수록 주황빛이에요. 따뜻한 색이라는 이름과 숫자는 반대로 가요.',
+            bloomLevel: 'understand',
+          },
+          {
+            type: 'short_answer',
+            text: '조명이 주황빛인지 푸른빛인지를 숫자(K)로 나타낸 것을 무엇이라고 할까요?',
+            acceptedAnswers: ['색온도'],
+            explanation:
+              '조명의 색을 숫자(K)로 나타낸 색온도예요. 숫자가 낮으면 주황빛, 높으면 푸른빛이에요. 따뜻한 색이라는 이름과 숫자는 반대로 가요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'essay',
+            text: '색온도 숫자가 낮은 조명과 높은 조명은 각각 어떤 빛으로 보이는지 설명해 보세요.',
+            rubric: [
+              {
+                criterion: '색온도가 조명의 색을 숫자로 나타낸 것임을 설명',
+                points: 2,
+                groups: [
+                  ['조명', '빛'],
+                  ['숫자', 'K', '켈빈'],
+                ],
+              },
+              {
+                criterion: '숫자가 낮으면 주황빛, 높으면 푸른빛이라는 점',
+                points: 2,
+                groups: [['주황'], ['푸른', '파란', '푸르']],
+              },
+            ],
+            modelAnswer:
+              '색온도는 조명의 색을 숫자(K)로 나타낸 것이다. 숫자가 낮은 조명은 주황빛으로 따뜻한 느낌이 들고, 숫자가 높은 조명은 푸른빛으로 보인다.',
+            explanation:
+              '색온도가 무엇인지 먼저 쓰고, 낮으면 주황빛·높으면 푸른빛으로 나눠 쓰면 돼요. 따뜻한 색이라는 이름과 숫자는 반대로 가요.',
+            bloomLevel: 'understand',
+          },
+        ],
+      },
+      {
+        conceptId: 'achromatic',
+        name: '무채색',
+        questions: [
+          {
+            type: 'multiple_choice',
+            text: '다음 중 무채색이 아닌 것은 무엇일까요?',
+            choices: ['흰색', '회색', '검정', '노랑'],
+            answerIndex: 3,
+            explanation:
+              '무채색은 흰색·회색·검정처럼 색기가 없고 밝기만 다른 색이에요. 노랑은 색기가 있는 색이에요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'multiple_choice',
+            text: '흰색·회색·검정을 서로 구별하게 해 주는 것은 무엇일까요?',
+            choices: ['밝기', '색기의 종류', '색온도 숫자', '보색 짝'],
+            answerIndex: 0,
+            explanation:
+              '흰색·회색·검정은 모두 색기가 없는 무채색이라 밝기만 달라요.',
+            bloomLevel: 'understand',
+          },
+          {
+            type: 'short_answer',
+            text: '흰색·회색·검정처럼 색기가 없고 밝기만 다른 색을 무엇이라고 할까요?',
+            acceptedAnswers: ['무채색'],
+            explanation:
+              '색기가 없는 색을 무채색이라고 해요. 흰색·회색·검정은 밝기만 달라요.',
+            bloomLevel: 'remember',
+          },
+          {
+            type: 'essay',
+            text: '무채색이 무엇인지 쓰고, 예를 들어 설명해 보세요.',
+            rubric: [
+              {
+                criterion: '색기가 없는 색이라는 점',
+                points: 2,
+                groups: [['색기', '색이 없']],
+              },
+              {
+                criterion: '흰색·회색·검정처럼 밝기만 다르다는 점과 예',
+                points: 2,
+                groups: [
+                  ['흰', '회색', '검정'],
+                  ['밝기', '밝고', '어둡'],
+                ],
+              },
+            ],
+            modelAnswer:
+              '무채색은 색기가 없는 색이다. 흰색·회색·검정이 무채색이고, 이 색들은 밝기만 다르다.',
+            explanation:
+              '색기가 없다는 뜻을 먼저 쓰고, 흰색·회색·검정이 밝기만 다르다는 예를 덧붙이면 돼요.',
+            bloomLevel: 'understand',
+          },
+        ],
+      },
+    ],
+  },
+  2: {
     subject: '한국사',
     concepts: [
       {
@@ -345,188 +653,6 @@ export const QUIZ_BANK: Record<number, BankSubject> = {
               '삼정의 문란은 19세기 세도 정치 때 전정·군정·환곡이 흐트러진 일이다. 관리들이 세금을 부풀리고 곡식을 억지로 빌려주는 등 수탈이 심해져 농민 부담이 커졌고, 이에 맞선 농민 봉기(예: 1862년 임술 농민 봉기)가 잇따랐다.',
             explanation:
               '삼정 세 가지를 먼저 쓰고, 수탈 → 부담 증가 → 봉기의 흐름으로 이어 쓰면 돼요.',
-            bloomLevel: 'understand',
-          },
-        ],
-      },
-    ],
-  },
-  2: {
-    subject: '영어 문법',
-    concepts: [
-      {
-        conceptId: 'present-perfect',
-        name: '현재완료',
-        questions: [
-          {
-            type: 'multiple_choice',
-            text: '다음 중 어법상 옳은 문장은 무엇일까요?',
-            choices: [
-              'I have seen him yesterday.',
-              'I saw him yesterday.',
-              'I have see him yesterday.',
-              'I seen him yesterday.',
-            ],
-            answerIndex: 1,
-            explanation:
-              'yesterday처럼 지나간 시점을 콕 집는 말이 있으면 현재완료가 아니라 과거형을 써요.',
-            bloomLevel: 'apply',
-          },
-          {
-            type: 'multiple_choice',
-            text: '"I have lived here for five years."의 현재완료는 어떤 쓰임일까요?',
-            choices: ['경험', '계속', '완료', '결과'],
-            answerIndex: 1,
-            explanation:
-              '5년 전부터 지금까지 계속 살고 있다는 뜻이라 계속 쓰임이에요. for·since와 자주 함께 써요.',
-            bloomLevel: 'understand',
-          },
-          {
-            type: 'short_answer',
-            text: '빈칸에 live를 현재완료로 바꿔 쓰세요. "She ___ in Seoul since 2020."',
-            acceptedAnswers: ['has lived'],
-            explanation:
-              '주어가 3인칭 단수(She)라 has + 과거분사(lived)예요. since 2020은 계속 쓰임의 신호예요.',
-            bloomLevel: 'apply',
-          },
-          {
-            type: 'essay',
-            text: '"I lost my key."와 "I have lost my key."의 뜻 차이를 설명해 보세요.',
-            rubric: [
-              {
-                criterion: '과거형은 과거에 일어난 일만 말한다는 점',
-                points: 2,
-                groups: [['과거', '그때', '예전']],
-              },
-              {
-                criterion: '현재완료는 지금도 열쇠가 없다는 결과를 담는다는 점',
-                points: 2,
-                groups: [
-                  ['지금', '현재'],
-                  ['없', '결과'],
-                ],
-              },
-            ],
-            modelAnswer:
-              '"I lost my key."는 과거에 열쇠를 잃어버렸다는 사실만 말하고, 지금 찾았는지는 알 수 없다. "I have lost my key."는 잃어버린 결과가 지금까지 이어져 현재도 열쇠가 없다는 뜻이다.',
-            explanation:
-              '현재완료는 과거의 일이 지금과 이어져 있을 때 써요(결과 쓰임).',
-            bloomLevel: 'analyze',
-          },
-        ],
-      },
-      {
-        conceptId: 'past-perfect',
-        name: '과거완료',
-        questions: [
-          {
-            type: 'multiple_choice',
-            text: '빈칸에 알맞은 것은 무엇일까요? "When I arrived at the station, the train ___."',
-            choices: ['has left', 'had left', 'leaves', 'was leave'],
-            answerIndex: 1,
-            explanation:
-              '내가 도착한 과거 시점보다 기차가 먼저 떠났으니 had + 과거분사(had left)를 써요.',
-            bloomLevel: 'apply',
-          },
-          {
-            type: 'multiple_choice',
-            text: '과거완료의 형태로 옳은 것은 무엇일까요?',
-            choices: [
-              'had + 과거분사',
-              'have + 과거분사',
-              'was + 현재분사',
-              'will have + 과거분사',
-            ],
-            answerIndex: 0,
-            explanation:
-              '과거완료는 주어와 상관없이 had + 과거분사예요. have + 과거분사는 현재완료예요.',
-            bloomLevel: 'remember',
-          },
-          {
-            type: 'short_answer',
-            text: '빈칸에 never see를 과거완료로 바꿔 쓰세요. "I ___ snow before I visited Canada."',
-            acceptedAnswers: ['had never seen'],
-            explanation:
-              '캐나다에 간 과거 시점 전까지의 경험이라 had never seen이에요.',
-            bloomLevel: 'apply',
-          },
-          {
-            type: 'essay',
-            text: '과거완료는 언제 쓰는지 예문을 하나 들어 설명해 보세요.',
-            rubric: [
-              {
-                criterion: '과거의 기준 시점보다 먼저 일어난 일에 쓴다는 점',
-                points: 2,
-                groups: [['먼저', '이전', '앞서', '전에', '전부터']],
-              },
-              {
-                criterion: 'had + 과거분사 형태의 예문',
-                points: 2,
-                groups: [['had']],
-              },
-            ],
-            modelAnswer:
-              '과거완료는 과거의 어느 시점보다 먼저 일어난 일을 말할 때 쓴다. 예를 들어 "The movie had started when we got there."는 우리가 도착한 과거 시점보다 영화가 먼저 시작했다는 뜻이다.',
-            explanation:
-              '기준이 되는 과거 시점과 그보다 앞선 일, 두 시점을 함께 보여 주면 돼요.',
-            bloomLevel: 'understand',
-          },
-        ],
-      },
-      {
-        conceptId: 'subjunctive-past',
-        name: '가정법 과거',
-        questions: [
-          {
-            type: 'multiple_choice',
-            text: '빈칸에 알맞은 것은 무엇일까요? "If I ___ rich, I would travel the world."',
-            choices: ['am', 'were', 'have been', 'will be'],
-            answerIndex: 1,
-            explanation:
-              '지금 사실과 반대를 상상하는 가정법 과거라 be동사는 주어와 상관없이 were를 주로 써요.',
-            bloomLevel: 'apply',
-          },
-          {
-            type: 'multiple_choice',
-            text: '가정법 과거가 나타내는 것은 무엇일까요?',
-            choices: [
-              '현재 사실과 반대되는 상상',
-              '과거에 실제로 일어난 일',
-              '미래의 확실한 계획',
-              '지금의 습관',
-            ],
-            answerIndex: 0,
-            explanation:
-              '형태는 과거형이지만 뜻은 지금 사실과 반대되는 상상이에요. 과거 사실의 반대는 가정법 과거완료예요.',
-            bloomLevel: 'understand',
-          },
-          {
-            type: 'short_answer',
-            text: '빈칸에 have를 알맞게 바꿔 쓰세요. "If I ___ a car, I would drive you home."',
-            acceptedAnswers: ['had'],
-            explanation:
-              '지금 차가 없다는 사실의 반대를 상상하니 If절에 과거형 had를 써요.',
-            bloomLevel: 'apply',
-          },
-          {
-            type: 'essay',
-            text: '"If I had time, I would help you."가 실제로 뜻하는 상황을 설명하고, 가정법 과거의 형태를 써 보세요.',
-            rubric: [
-              {
-                criterion: '지금 시간이 없다(현재 사실의 반대)는 뜻',
-                points: 2,
-                groups: [['없', '반대']],
-              },
-              {
-                criterion: 'If + 과거형, would + 동사원형 형태',
-                points: 2,
-                groups: [['과거'], ['would']],
-              },
-            ],
-            modelAnswer:
-              '실제로는 지금 시간이 없어서 도와줄 수 없다는 뜻이다. 가정법 과거는 "If + 주어 + 과거형, 주어 + would + 동사원형"으로 현재 사실과 반대되는 상상을 나타낸다.',
-            explanation:
-              '형태(과거형)와 뜻(현재 사실의 반대)이 어긋난다는 점이 핵심이에요.',
             bloomLevel: 'understand',
           },
         ],

@@ -16,8 +16,8 @@ function ThreeJudges() {
       </div>
       <div className="tri">
         <p className="tq">
-          <small>10월 2일 대화에서 · 대동법</small>
-          그럼 <mark>대동법이 군포를 반으로 줄여 준 거야?</mark>
+          <small>10월 2일 대화에서 · 빛의 삼원색</small>
+          그럼 <mark>빨강 빛이랑 초록 빛을 섞으면 갈색이야?</mark>
         </p>
         <ul className="tc">
           <li>
@@ -27,7 +27,7 @@ function ThreeJudges() {
                 이해 부족
               </StageTag>
             </b>
-            <p>대동법과 균역법이 줄인 세금을 바꿔 말했어요.</p>
+            <p>빛 섞기를 물감 섞기처럼 말했어요.</p>
           </li>
           <li>
             <small>Claude의 판단</small>{' '}
@@ -36,7 +36,7 @@ function ThreeJudges() {
                 이해 부족
               </StageTag>
             </b>
-            <p>설명을 들은 뒤에도 두 제도의 차이를 다시 물었어요.</p>
+            <p>설명을 들은 뒤에도 물감과 뭐가 다른지 다시 물었어요.</p>
           </li>
           <li>
             <small>Gemini의 판단</small>{' '}
@@ -45,7 +45,7 @@ function ThreeJudges() {
                 부분 이해
               </StageTag>
             </b>
-            <p>공납을 쌀로 낸다는 점은 알고 있었어요.</p>
+            <p>빨강·초록·파랑이 화면의 기본 색이라는 건 알고 있었어요.</p>
           </li>
         </ul>
       </div>

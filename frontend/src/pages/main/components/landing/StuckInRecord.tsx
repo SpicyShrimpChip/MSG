@@ -7,15 +7,15 @@ interface Message {
 }
 
 const BEFORE: Message[] = [
-  { role: 'me', text: '조선 후기에 세금 제도가 어떻게 바뀌었어?' },
+  { role: 'me', text: '화면 색은 어떻게 만들어져?' },
   {
     role: 'ai',
-    text: '전세는 영정법, 공납은 대동법, 군역은 균역법으로 바뀌었어요.',
+    text: '빨강·초록·파랑 빛을 섞어 만들어요. 셋을 다 켜면 흰색이에요.',
   },
 ];
 const AFTER: Message[] = [
-  { role: 'ai', text: '군포를 2필에서 1필로 줄인 건 균역법이에요.' },
-  { role: 'me', text: '균역법이랑 뭐가 달라?' },
+  { role: 'ai', text: '빛을 섞으면 노랑이 돼요. 빛은 섞을수록 밝아지거든요.' },
+  { role: 'me', text: '물감이랑 뭐가 달라?' },
 ];
 
 // 말풍선 하나. 앱의 대화 가져오기 화면(ConversationView)과 같은 모양: 내 말은 오른쪽 먹색,
@@ -44,7 +44,7 @@ function StuckInRecord() {
         <div>
           <div className="card talk">
             <div className="row">
-              <span>가져온 대화 · 한국사 조선 후기 복습</span>
+              <span>가져온 대화 · 빛과 색 복습</span>
               <span>10월 2일</span>
             </div>
             <ol className="msgs" aria-label="대화 내용">
@@ -54,11 +54,11 @@ function StuckInRecord() {
               <li className="me hit">
                 <span className="sr-only">나</span>
                 <p>
-                  그럼 <u>대동법이 군포를 반으로 줄여 준 거야?</u>
+                  그럼 <u>빨강 빛이랑 초록 빛을 섞으면 갈색이야?</u>
                 </p>
                 <div className="pop">
                   <small>헷갈린 곳</small>
-                  군포를 줄인 건 균역법이에요. 두 제도를 바꿔 말했어요.
+                  빛을 섞으면 밝아져요. 물감 섞는 것과 바꿔 생각했어요.
                 </div>
               </li>
               {AFTER.map((message) => (

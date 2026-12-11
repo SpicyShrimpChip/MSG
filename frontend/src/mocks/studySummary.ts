@@ -6,7 +6,7 @@ import type {
 import { ApiError } from '@/api/request';
 import { mockDelay } from './delay';
 
-// 체험 모드 예시 요약 (자료 1 "대동법과 균역법 정리 노트", 시험 대비). 직접 쓴 예시이고 실제 AI가 만든 결과가 아니다.
+// 체험 모드 예시 요약 (자료 1 "빛과 색 필기", 시험 대비). 직접 쓴 예시이고 실제 AI가 만든 결과가 아니다.
 // 서버 응답과 같은 모양으로 원문 근거 / AI 보충 / 확인 실패를 섞어 화면 표시를 확인할 수 있게 했다
 const SAMPLE: StudySummary = {
   materialId: 1,
@@ -26,58 +26,58 @@ const SAMPLE: StudySummary = {
     insufficient: 0,
     supplement: 2,
   },
-  sourceScope: ['문단 1', '문단 2', '문단 3'],
+  sourceScope: ['p. 3', 'p. 4', 'p. 5'],
   sourceTruncated: false,
   content: {
     overview: {
       name: null,
-      text: '대동법과 균역법, 삼정의 문란을 차례로 정리한 노트예요.',
+      text: '빛의 삼원색과 보색, 무채색을 차례로 정리하고 물감·잉크와 비교한 필기예요.',
       basis: 'material',
-      quote: '조선 후기에는 백성의 세금 부담을 줄이려는 개혁이 이어졌다',
-      location: '문단 1',
+      quote: '화면은 빨강·초록·파랑 빛을 섞어 색을 만든다',
+      location: 'p. 3',
       check: 'verified',
     },
     concepts: [
       {
-        name: '대동법',
-        text: '집집마다 바치던 특산물(공납)을 토지 기준으로 쌀·베·돈으로 내게 바꿨다.',
+        name: '빛의 삼원색',
+        text: '빨강·초록·파랑 빛은 섞을수록 밝아지고, 셋을 다 섞으면 흰색이 돼요.',
         basis: 'material',
-        quote: '토지 결수에 따라 쌀·베·돈으로 내게 바꿨다',
-        location: '문단 1',
+        quote: '빨강·초록·파랑. 섞을수록 밝아짐, 다 섞으면 흰색',
+        location: 'p. 3',
         check: 'verified',
       },
       {
-        name: '균역법',
-        text: '군역 대신 내던 군포를 2필에서 1필로 줄이고, 모자란 재정은 결작 등으로 채웠다.',
+        name: '보색',
+        text: '색 동그라미에서 마주 보는 두 색이에요. 나란히 두면 서로 더 또렷해 보여요.',
         basis: 'material',
-        quote: '군포를 1년에 2필에서 1필로 줄이고',
-        location: '문단 2',
+        quote: '색 동그라미에서 마주 보는 색',
+        location: 'p. 4',
         check: 'verified',
       },
       {
-        name: '삼정의 문란',
-        text: '19세기 세도 정치 때 전정·군정·환곡이 흐트러졌다.',
+        name: '무채색',
+        text: '흰색·회색·검정처럼 색기가 없고 밝기만 다른 색이에요.',
         basis: 'material',
-        quote: '전정·군정·환곡이 흐트러져',
-        location: '문단 3',
+        quote: '흰색·회색·검정처럼 색기가 없는 색',
+        location: 'p. 4',
         check: 'verified',
       },
     ],
     principles: [
       {
         name: null,
-        text: '두 개혁 모두 백성의 세금 부담을 줄이려 했지만, 고친 세금은 서로 다르다.',
+        text: '빛과 물감은 섞을 때 밝기가 바뀌는 방향이 서로 반대예요.',
         basis: 'material',
         // 일부 일치는 AI가 쓴 문장이라 서버가 인용을 돌려주지 않는다(위치만)
         quote: null,
-        location: '문단 2',
+        location: 'p. 5',
         check: 'partial',
       },
     ],
     relations: [
       {
         name: null,
-        text: '삼정의 전정·군정·환곡은 각각 토지 세금, 군포, 곡식을 빌려주는 제도를 가리켜 앞의 개혁들과 이어진다.',
+        text: '빛에서 보색은 빛의 삼원색 하나와, 나머지 두 빛을 섞은 색이 짝을 이뤄요(빨강↔청록, 초록↔자홍, 파랑↔노랑).',
         basis: 'supplement',
         quote: null,
         location: null,
@@ -87,7 +87,7 @@ const SAMPLE: StudySummary = {
     examples: [
       {
         name: null,
-        text: '꿀 한 통 대신 쌀 몇 말을 내는 것(대동법), 옷감 두 필을 한 필로 줄인 것(균역법)으로 떠올릴 수 있다.',
+        text: '빨강 손전등과 초록 손전등을 한곳에 비추면 노랗게 밝아지는 것(빛), 물감을 여러 색 섞으면 점점 어두워지는 것(물감)으로 떠올릴 수 있어요.',
         basis: 'supplement',
         quote: null,
         location: null,
@@ -97,15 +97,15 @@ const SAMPLE: StudySummary = {
     confusions: [
       {
         name: null,
-        text: '군포를 줄인 것은 대동법이 아니라 균역법이다.',
+        text: '물감과 잉크는 청록·자홍·노랑을 섞고, 섞을수록 어두워져요. 빨강 빛과 초록 빛을 섞으면 갈색이 아니라 노랑이에요.',
         basis: 'material',
-        quote: '균역법은 군역 대신 내던 군포를',
-        location: '문단 2',
+        quote: '청록·자홍·노랑. 섞을수록 어두워짐',
+        location: 'p. 5',
         check: 'verified',
       },
       {
         name: null,
-        text: '대동법은 영조 때 처음 시행되었다.',
+        text: '빛의 삼원색을 모두 섞으면 검정이 돼요.',
         basis: 'material',
         quote: null,
         location: null,
@@ -115,18 +115,18 @@ const SAMPLE: StudySummary = {
     keyPoints: [],
     selfCheck: [
       {
-        question: '대동법과 균역법은 각각 어떤 세금을 고친 제도인가요?',
-        hint: '하나는 특산물, 하나는 군대와 관련 있어요.',
+        question: '빛을 섞을 때와 물감을 섞을 때는 무엇이 다른가요?',
+        hint: '하나는 섞을수록 밝아지고, 하나는 섞을수록 어두워져요.',
       },
     ],
   },
   sources: [
-    { location: '문단 1', count: 3 },
-    { location: '문단 2', count: 2 },
-    { location: '문단 3', count: 1 },
+    { location: 'p. 3', count: 2 },
+    { location: 'p. 4', count: 2 },
+    { location: 'p. 5', count: 2 },
   ],
-  // 노트에 적힌 스터디장 연락처를 가리고 보낸 예
-  maskedPersonalInfo: [{ location: '문단 3', kind: '이메일', count: 1 }],
+  // 필기에 적힌 스터디장 연락처를 가리고 보낸 예
+  maskedPersonalInfo: [{ location: 'p. 5', kind: '이메일', count: 1 }],
 };
 
 const none = (materialId: number, purpose: StudySummaryPurpose) =>

@@ -12,10 +12,11 @@ import type {
 import { ApiError } from '@/api/request';
 import { mockDelay } from './delay';
 
-// 시연 과목(한국사)에 맞춘 샘플 분석 결과. 화면 확인용 예시이고 실제 모델이 판단한 값이 아니다.
+// 시연 과목(색채학 기초)에 맞춘 샘플 분석 결과. 화면 확인용 예시이고 실제 모델이 판단한 값이 아니다.
 // 교재 문장은 넣지 않는다. 핵심 차별점(세 모델이 따로 판단하고 비교)을 보여 주려고 세 모델 모두 판단한 상태로 둔다.
-// 개념 이름은 자료·커리큘럼·퀴즈 목업(대동법·균역법·삼정의 문란·영정법)과 같게 맞추고,
-// 공납과 방납은 자료 없이 대화에만 나온 개념이다 (대화만으로는 숙련도를 정하지 않는다는 예시)
+// 개념 이름은 자료·커리큘럼·퀴즈 목업(빛의 삼원색·보색·무채색·색의 삼원색)과 같게 맞추고,
+// 색온도는 자료 없이 대화에만 나온 개념이다 (대화만으로는 숙련도를 정하지 않는다는 예시).
+// 핵심 장면: 10월 2일 "빛과 색 복습" 대화에서 빛 섞기를 물감 섞기로 헷갈렸다
 const PROVIDERS: ProviderStatus[] = [
   { provider: 'gpt', model: null, configured: true },
   { provider: 'claude', model: null, configured: true },
@@ -25,7 +26,7 @@ const PROVIDERS: ProviderStatus[] = [
 const question = (
   messageId: number,
   excerpt: string,
-  conversationTitle = '한국사 조선 후기 복습',
+  conversationTitle = '빛과 색 복습',
 ): JudgmentEvidence => ({
   messageId,
   conversationId: 11,
@@ -39,7 +40,7 @@ const question = (
 const explanation = (
   messageId: number,
   excerpt: string,
-  conversationTitle = '한국사 세금 제도 정리',
+  conversationTitle = '물감과 빛 정리',
 ): JudgmentEvidence => ({
   messageId,
   conversationId: 12,
@@ -132,67 +133,67 @@ const RUN: AnalysisRun = {
   ],
   concepts: [
     {
-      // 세 모델 모두 이해 부족 + 퀴즈 6문제 중 2문제 → 보완 필요
-      concept: '대동법',
+      // 모델 3개 중 2개가 이해 부족(다수 의견) + 퀴즈 6문제 중 2문제 → 보완 필요
+      concept: '빛의 삼원색',
       comparison: {
-        outcome: 'unanimous',
+        outcome: 'majority',
         status: 'not_understood',
         judgedCount: 3,
-        agreeCount: 3,
+        agreeCount: 2,
         calledCount: 3,
       },
       judgments: [
         judgment(
           'gpt',
           'not_understood',
-          '대동법이 군포를 줄인 제도라고 스스로 설명했어요. 질문을 다시 한 것만으로 판단하지 않았고, 잘못된 자기 설명을 근거로 봤어요.',
+          '빛 섞기를 물감 섞기처럼 말했어요. 질문을 다시 한 것만으로 판단하지 않았고, 잘못된 자기 설명을 근거로 봤어요.',
           [
             {
               ...question(
                 101,
-                '그럼 대동법이 군포를 반으로 줄여 준 거야? 균역법이랑 뭐가 달라?',
+                '그럼 빨강 빛이랑 초록 빛을 섞으면 갈색이야? 물감이랑 뭐가 달라?',
               ),
               behavior: 'confusion_expressed',
             },
             {
               ...explanation(
                 104,
-                '대동법 덕분에 군포가 1필로 줄었으니까 농민 부담이 줄어든 거지.',
+                '빛도 물감처럼 섞을수록 어두워지니까 빨강이랑 초록 빛을 섞으면 갈색이 되는 거지.',
               ),
               behavior: 'incorrect_explanation',
             },
           ],
           {
             aiRecommendedActivity:
-              '대동법·영정법·균역법이 고친 세금을 표로 나눠 정리해 보기',
-            aiMisconception: '대동법과 균역법이 고친 세금(공납·군역)을 혼동',
+              '빛을 섞을 때와 물감을 섞을 때 나오는 색을 표로 나눠 정리해 보기',
+            aiMisconception: '빛을 섞으면 물감처럼 어두워진다고 혼동',
             aiNeedsCheck:
-              '대동법이 공납을 고친 제도인지 확인 퀴즈로 확인해 보세요.',
+              '빛은 섞을수록 밝아진다는 점을 확인 퀴즈로 확인해 보세요.',
           },
         ),
         judgment(
           'claude',
           'not_understood',
-          '대동법이 군포를 줄였다고 잘못 설명했어요.',
+          '설명을 들은 뒤에도 물감과 뭐가 다른지 다시 물었어요.',
           [
             {
-              ...explanation(
-                104,
-                '대동법 덕분에 군포가 1필로 줄었으니까 농민 부담이 줄어든 거지.',
+              ...question(
+                101,
+                '그럼 빨강 빛이랑 초록 빛을 섞으면 갈색이야? 물감이랑 뭐가 달라?',
               ),
-              behavior: 'incorrect_explanation',
+              behavior: 'confusion_expressed',
             },
           ],
         ),
         judgment(
           'gemini',
-          'not_understood',
-          '특산물 대신 쌀로 낸다는 설명을 들은 뒤에도 "균역법이랑 뭐가 달라?"라며 모르겠다고 했어요.',
+          'partial',
+          '빨강·초록·파랑이 화면의 기본 색이라는 건 알고 있었어요. 섞으면 어떻게 되는지는 물감과 헷갈렸어요.',
           [
             {
               ...question(
                 101,
-                '그럼 대동법이 군포를 반으로 줄여 준 거야? 균역법이랑 뭐가 달라?',
+                '그럼 빨강 빛이랑 초록 빛을 섞으면 갈색이야? 물감이랑 뭐가 달라?',
               ),
               behavior: 'confusion_expressed',
             },
@@ -220,7 +221,7 @@ const RUN: AnalysisRun = {
     },
     {
       // 세 모델 판단이 모두 달라 대화는 숙련도에 넣지 않음, 퀴즈 5문제 중 3문제 → 보통
-      concept: '영정법',
+      concept: '색의 삼원색',
       comparison: {
         outcome: 'disagreement',
         status: null,
@@ -232,34 +233,24 @@ const RUN: AnalysisRun = {
         judgment(
           'gpt',
           'partial',
-          '풍흉과 상관없이 고정했다는 점은 설명했지만, 농민 부담이 왜 줄지 않았는지는 묻기만 했어요.',
-          [
-            explanation(
-              201,
-              '영정법은 풍년이든 흉년이든 똑같이 걷는 거라고 이해했어',
-            ),
-          ],
+          '물감은 섞을수록 어두워진다는 점은 설명했지만, 프린터에 검정 잉크가 왜 따로 있는지는 묻기만 했어요.',
+          [explanation(201, '물감은 섞을수록 어두워지는 거라고 이해했어')],
           {
             aiRecommendedActivity:
-              '연분 9등법과 영정법의 차이를 예시로 설명해 보기',
+              '빛을 섞을 때와 잉크를 섞을 때를 예시로 비교해 설명해 보기',
           },
         ),
         judgment(
           'claude',
           'not_understood',
-          '영정법이 군포를 고정했다고 쓴 부분이 있어 개념이 섞여 있어요.',
-          [question(203, '영정법은 군포를 해마다 똑같이 내게 한 거 맞지?')],
+          '색의 삼원색을 빨강·초록·파랑이라고 쓴 부분이 있어 빛의 삼원색과 섞여 있어요.',
+          [question(203, '물감 삼원색도 빨강·초록·파랑 맞지?')],
         ),
         judgment(
           'gemini',
           'understood',
-          '풍흉과 상관없이 고정했다는 성질을 자기 말로 설명했고, 부가세가 붙은 이유도 물었어요.',
-          [
-            explanation(
-              201,
-              '영정법은 풍년이든 흉년이든 똑같이 걷는 거라고 이해했어',
-            ),
-          ],
+          '섞을수록 어두워진다는 성질을 자기 말로 설명했고, 검정 잉크를 따로 쓰는 이유도 물었어요.',
+          [explanation(201, '물감은 섞을수록 어두워지는 거라고 이해했어')],
         ),
       ],
       feedback: null,
@@ -283,7 +274,7 @@ const RUN: AnalysisRun = {
     },
     {
       // 대화에서는 세 모델 모두 이해로 봤지만 퀴즈 근거가 없어 근거 부족 (대화만으로 단정하지 않음)
-      concept: '공납과 방납',
+      concept: '색온도',
       comparison: {
         outcome: 'unanimous',
         status: 'understood',
@@ -295,28 +286,33 @@ const RUN: AnalysisRun = {
         judgment(
           'gpt',
           'understood',
-          '꿀을 바치는 예시로 방납이 왜 문제였는지 직접 설명했어요.',
+          '숫자가 낮으면 주황빛, 높으면 푸른빛이라는 걸 직접 설명했어요.',
           [
             explanation(
               401,
-              '특산물을 대신 내 주는 사람이 값을 몇 배로 받아서 농민이 더 힘들어진 거야',
+              '숫자가 낮은 조명은 주황빛이고, 숫자가 높으면 푸른빛이 도는 거야',
             ),
           ],
         ),
-        judgment('claude', 'understood', '방납의 폐단까지 스스로 짚었어요.', [
-          explanation(
-            401,
-            '특산물을 대신 내 주는 사람이 값을 몇 배로 받아서 농민이 더 힘들어진 거야',
-          ),
-        ]),
+        judgment(
+          'claude',
+          'understood',
+          '숫자와 조명 색의 관계를 스스로 짚었어요.',
+          [
+            explanation(
+              401,
+              '숫자가 낮은 조명은 주황빛이고, 숫자가 높으면 푸른빛이 도는 거야',
+            ),
+          ],
+        ),
         judgment(
           'gemini',
           'understood',
-          '마을에서 나지 않는 특산물까지 내야 했던 점을 방납과 스스로 연결했어요.',
+          '주황빛 조명이 따뜻한 느낌을 주는 것을 숫자가 낮은 것과 스스로 연결했어요.',
           [
             explanation(
               402,
-              '마을에 안 나는 특산물까지 내라고 하니까 방납이 생긴 거구나',
+              '주황빛 조명이 따뜻해 보이는 건 색온도 숫자가 낮아서구나',
             ),
           ],
         ),
@@ -341,7 +337,7 @@ const RUN: AnalysisRun = {
     },
     {
       // 세 모델 모두 판단 근거 부족이라 대화는 넣지 않음, 사전평가 3문제 중 2문제 → 보통
-      concept: '삼정의 문란',
+      concept: '무채색',
       comparison: {
         outcome: 'unanimous',
         status: 'insufficient_evidence',
@@ -353,7 +349,7 @@ const RUN: AnalysisRun = {
         judgment(
           'gpt',
           'insufficient_evidence',
-          '삼정의 문란을 다룬 메시지가 거의 없어요.',
+          '무채색을 다룬 메시지가 거의 없어요.',
           [],
         ),
         judgment(
@@ -370,7 +366,7 @@ const RUN: AnalysisRun = {
         judgment(
           'gemini',
           'insufficient_evidence',
-          '환곡이 무엇인지 한 번 물은 것 말고는 근거가 없어요.',
+          '회색도 무채색인지 한 번 물은 것 말고는 근거가 없어요.',
           [],
         ),
       ],
@@ -392,7 +388,7 @@ const RUN: AnalysisRun = {
     },
     {
       // 3개 중 2개가 부분 이해 + 사전평가 3문제 모두 정답 → 강점
-      concept: '균역법',
+      concept: '보색',
       comparison: {
         outcome: 'majority',
         status: 'partial',
@@ -404,20 +400,20 @@ const RUN: AnalysisRun = {
         judgment(
           'gpt',
           'partial',
-          '군포를 1필로 줄였다는 점은 설명했지만, 모자란 재정을 어떻게 채웠는지는 묻기만 했어요.',
-          [explanation(501, '균역법은 군포를 2필에서 1필로 줄여 준 거지')],
+          '빨강의 보색이 청록이라는 점은 설명했지만, 나머지 짝은 묻기만 했어요.',
+          [explanation(501, '빛에서 빨강이랑 마주 보는 색은 청록이지')],
         ),
         judgment(
           'claude',
           'partial',
-          '줄인 양은 맞게 썼지만 결작 같은 보충 방법까지는 설명하지 않았어요.',
-          [explanation(501, '균역법은 군포를 2필에서 1필로 줄여 준 거지')],
+          '한 쌍은 맞게 썼지만 나란히 두면 서로 더 또렷해 보인다는 점까지는 설명하지 않았어요.',
+          [explanation(501, '빛에서 빨강이랑 마주 보는 색은 청록이지')],
         ),
         judgment(
           'gemini',
           'understood',
-          '군포가 군대에 가는 대신 내는 세금이라는 점을 스스로 연결했어요.',
-          [explanation(501, '균역법은 군포를 2필에서 1필로 줄여 준 거지')],
+          '보색이 색 동그라미에서 마주 보는 색이라는 뜻을 스스로 연결했어요.',
+          [explanation(501, '빛에서 빨강이랑 마주 보는 색은 청록이지')],
         ),
       ],
       feedback: null,
@@ -482,12 +478,12 @@ const VERIFICATIONS: Record<
   string,
   Pick<ConceptResult, 'verification' | 'misconception'>
 > = {
-  대동법: {
+  '빛의 삼원색': {
     misconception: { flaggedCount: 1, judgedCount: 3 },
     verification: {
       status: 'verified',
       reasons: [
-        '판단한 모델 3개가 같은 의견이에요(의견 일치는 정확도가 아니에요).',
+        '판단한 모델 3개 중 2개가 같은 의견(다수 의견)이에요.',
         'AI 판단과 확인 퀴즈 결과(33%, 채점된 문제 6개)가 같은 방향이에요.',
       ],
       holdReason: null,
@@ -495,7 +491,7 @@ const VERIFICATIONS: Record<
       recommendCheckQuiz: false,
     },
   },
-  영정법: {
+  '색의 삼원색': {
     misconception: { flaggedCount: 0, judgedCount: 3 },
     verification: {
       status: 'needs_check',
@@ -508,7 +504,7 @@ const VERIFICATIONS: Record<
       recommendCheckQuiz: true,
     },
   },
-  '공납과 방납': {
+  색온도: {
     misconception: { flaggedCount: 0, judgedCount: 3 },
     verification: {
       status: 'partial',
@@ -521,7 +517,7 @@ const VERIFICATIONS: Record<
       recommendCheckQuiz: true,
     },
   },
-  '삼정의 문란': {
+  무채색: {
     misconception: { flaggedCount: 0, judgedCount: 3 },
     verification: {
       status: 'insufficient',
@@ -535,7 +531,7 @@ const VERIFICATIONS: Record<
       recommendCheckQuiz: true,
     },
   },
-  균역법: {
+  보색: {
     misconception: { flaggedCount: 0, judgedCount: 3 },
     verification: {
       status: 'partial',
@@ -644,9 +640,9 @@ export function mockDeleteConceptFeedback(id: number): Promise<void> {
 // 예시 분석 결과가 있는 과목 (RUN의 개념은 이 과목 키워드다)
 const EXAMPLE_COURSE_ID = RUN.courseId;
 export const NO_EXAMPLE_ANALYSIS_MESSAGE =
-  "체험에서는 '한국사' 과목만 예시 분석 결과가 있어요. 실제 서비스에서는 이 과목의 AI 대화를 가져온 뒤 분석해요.";
+  "체험에서는 '색채학 기초' 과목만 예시 분석 결과가 있어요. 실제 서비스에서는 이 과목의 AI 대화를 가져온 뒤 분석해요.";
 
-// 목업은 예시 과목만 다시 분석할 수 있다. 다른 과목에 한국사 개념을 보여 주지 않고,
+// 목업은 예시 과목만 다시 분석할 수 있다. 다른 과목에 색채학 기초 개념을 보여 주지 않고,
 // 실제 서버가 분석할 대화가 없을 때처럼 오류로 알린다
 export function mockStartAnalysis(courseId: number): Promise<AnalysisRunStart> {
   if (courseId !== EXAMPLE_COURSE_ID) {

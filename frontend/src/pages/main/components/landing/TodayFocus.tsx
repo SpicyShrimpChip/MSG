@@ -20,15 +20,13 @@ function TodayFocus() {
             <div className="row">
               <span className="chip">
                 <span className="dot" />
-                한국사
+                색채학 기초
               </span>
             </div>
-            <h3>대동법</h3>
+            <h3>빛의 삼원색</h3>
 
             <div className="quote">
-              <small>
-                10월 2일 · 가져온 대화 &quot;한국사 조선 후기 복습&quot;
-              </small>
+              <small>10월 2일 · 가져온 대화 &quot;빛과 색 복습&quot;</small>
             </div>
             <ul className="models">
               <li>
