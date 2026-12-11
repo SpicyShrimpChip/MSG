@@ -49,7 +49,7 @@ function ThreeJudges() {
           </li>
         </ul>
       </div>
-      <ExampleNote screen="학습 대시보드" />
+      <ExampleNote screen="학습분석" />
     </section>
   );
 }

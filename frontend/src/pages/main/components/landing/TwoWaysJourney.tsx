@@ -35,7 +35,7 @@ function TwoWaysJourney() {
         <ul className="jout">
           <li>
             <small>진단</small>
-            <b>학습 대시보드</b>
+            <b>학습분석</b>
           </li>
           <li>
             <small>순서</small>
@@ -46,7 +46,7 @@ function TwoWaysJourney() {
             <b>{SHOW_CHATBOT ? '요약·퀴즈·챗봇' : '요약·퀴즈'}</b>
           </li>
           <li>
-            <small>확인</small>
+            <small>마무리</small>
             <b>사전·사후평가</b>
           </li>
         </ul>
