@@ -589,7 +589,7 @@ function MyPage() {
           icon={<UserRound size={24} aria-hidden="true" />}
           title="체험에서는 보여 드리지 않아요"
           description="마이페이지는 가입한 계정의 정보와 동의 상태를 다루는 곳이라 예시 화면이 없어요."
-          action={{ label: '학습 대시보드로 가기', to: '/analysis' }}
+          action={{ label: '학습분석으로 가기', to: '/analysis' }}
         />
       )}
     </SubPage>

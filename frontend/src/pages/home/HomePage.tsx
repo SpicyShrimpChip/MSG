@@ -134,12 +134,8 @@ function FeaturedCourse({ journey }: { journey: CourseJourney }) {
       className="flex flex-col gap-4 p-6"
     >
       <div className="flex items-center gap-2">
+        {/* 지금 단계는 바로 아래 단계 표가 강조해 과목 이름 옆에는 쓰지 않는다 */}
         <span className="font-semibold text-heading">{course.name}</span>
-        {step !== 'done' && (
-          <span className="text-caption text-ink-muted">
-            · {step}단계 {stepTitle(step)}
-          </span>
-        )}
         <span className="ml-auto">
           <Dday daysLeft={daysLeft} strong />
         </span>

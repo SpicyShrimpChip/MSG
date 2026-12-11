@@ -30,7 +30,7 @@ const STEPS: {
     menu: '학습분석',
     title: '진단하기',
     description:
-      '학습 대시보드에서 세 AI의 판단과 개념별 숙련도, 그렇게 판단한 근거를 함께 봐요.',
+      '학습분석에서 세 AI의 판단과 개념별 숙련도, 그렇게 판단한 근거를 함께 봐요.',
     icon: <ChartColumn size={22} aria-hidden="true" />,
   },
   {

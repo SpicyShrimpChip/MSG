@@ -15,7 +15,8 @@ export const JOURNEY_STEPS: {
   { step: 1, title: '시작', hint: '대화나 자료 넣기' },
   { step: 2, title: '진단', hint: '강점·약점 보기' },
   { step: 3, title: '공부', hint: '부족한 개념부터' },
-  { step: 4, title: '확인', hint: '사후평가' },
+  // "확인"은 커리큘럼의 "확인 퀴즈"와 겹쳐 마지막 단계는 "마무리"로 부른다
+  { step: 4, title: '마무리', hint: '사후평가' },
 ];
 
 export interface JourneyTodo {

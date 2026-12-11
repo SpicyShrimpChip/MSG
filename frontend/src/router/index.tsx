@@ -97,7 +97,7 @@ export const router = createBrowserRouter([
           // 학습분석
           {
             path: 'analysis',
-            handle: { title: '학습 대시보드' } satisfies RouteHandle,
+            handle: { title: '학습분석' } satisfies RouteHandle,
             lazy: lazyPage(() => import('@/pages/analysis/DashboardPage')),
           },
           {

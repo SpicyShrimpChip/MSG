@@ -184,7 +184,7 @@ function MaterialAssessment({
         <SnapshotLine label="사후평가" snapshot={comparison.post} />
         <p className="text-caption text-ink-muted">
           사후평가는 최신 사전평가와 같은 개념·문제 유형·문항 수·난이도로
-          만들어요. 비교 그래프는 학습 대시보드 맨 위에 있어요.
+          만들어요. 비교 그래프는 학습분석 맨 위에 있어요.
         </p>
       </Card>
 

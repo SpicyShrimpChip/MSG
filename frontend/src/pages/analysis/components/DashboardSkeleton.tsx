@@ -5,7 +5,7 @@ interface DashboardSkeletonProps {
   withCourseRow?: boolean;
 }
 
-// 학습 대시보드를 불러오는 동안의 틀. 분석 결과 자리를 화면 높이만큼 잡아 두어,
+// 학습분석을 불러오는 동안의 틀. 분석 결과 자리를 화면 높이만큼 잡아 두어,
 // 결과가 들어올 때 먼저 그려진 사전·사후평가 구역과 바닥글이 아래로 밀리지 않게 한다(화면 밀림 방지)
 function DashboardSkeleton({ withCourseRow = false }: DashboardSkeletonProps) {
   return (
