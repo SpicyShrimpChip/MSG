@@ -1,6 +1,6 @@
 import { LegalDocument, SubPage, type LegalSection } from '@/components';
 
-// 개인정보 처리방침 초안. 항목·순서는 개인정보보호위원회 「2026 개인정보 처리방침 작성지침」(2026.4. 개정,
+// 개인정보 처리방침(2026-12-11 시행). 항목·순서는 개인정보보호위원회 「2026 개인정보 처리방침 작성지침」(2026.4. 개정,
 // 생성형 AI 부록 포함)의 필수·해당 시·권장 항목을 따르고, 내용은 지금 코드가 실제로 하는 처리
 // (docs/backend-design.md, docs/frontend-requests.md)에 맞춘다. 처리 방식이 바뀌면 이 파일도 같은 PR에서 고친다.
 // 문체(11/6): 본문은 법적 고지 문서라 합니다체와 처리방침에서 통용되는 용어(수집·전송·파기·마스킹)로 쓰고,
@@ -22,10 +22,6 @@ import { LegalDocument, SubPage, type LegalSection } from '@/components';
 // Google 로그인: 범위 openid·email·profile(고유 식별자 sub, 이메일과 확인 여부, 이름). Google도 정보를 주는 곳이라 7번 수탁자가 아니다.
 // 흐름은 카카오와 같고, 서버가 토큰을 저장하지 않아 탈퇴 때 Google 쪽 연결을 끊을 수 없다(가입을 거절할 때만 그때 받은 토큰을 폐기한다).
 // 그래서 탈퇴 뒤 Google 계정 설정에서 직접 해제하도록 안내한다
-// TODO(미결): 학습 자료 원본의 장기 보관 기간, 만 14세 미만 가입, 보호책임자, 시행일
-// → 정해지면 아래 PENDING 문구를 실제 값으로 바꾼다 (서비스 공개 전 필수, 팀·멘토 검토 필요)
-
-const PENDING = '(확정 후 기재 예정)';
 
 // 가운뎃점으로 이으면 한 단어로 취급돼 휴대폰 폭에서 줄이 안 바뀌고 화면 밖으로 넘친다(11/6). 쉼표와 띄어쓰기로 잇는다
 const AI_PROVIDERS = 'OpenAI(GPT), Anthropic(Claude), Google(Gemini)';
@@ -195,7 +191,7 @@ const SECTIONS: LegalSection[] = [
           ],
           [
             '학습 자료 원본 파일',
-            `해당 자료 또는 자료가 속한 과목을 삭제할 때까지. 장기 보관 기간 ${PENDING}`,
+            '해당 자료 또는 자료가 속한 과목을 삭제하거나 회원 탈퇴할 때까지. 서비스를 종료하면 지체 없이 파기',
           ],
           ['로그인 유지용 토큰', '14일 (로그아웃 시 즉시 파기)'],
           [
@@ -494,7 +490,7 @@ const SECTIONS: LegalSection[] = [
     blocks: [
       {
         type: 'p',
-        text: `개인정보 처리에 관한 문의, 불만 처리, 피해 구제는 개인정보 보호책임자에게 요청할 수 있습니다. 성명(또는 담당 부서)·연락처 ${PENDING}`,
+        text: '개인정보 처리에 관한 문의, 불만 처리, 피해 구제는 개인정보 보호책임자에게 요청할 수 있습니다. 개인정보 보호책임자: 팀 SSC(MSG 운영팀), 연락처: contact@mystudyguide.dev',
       },
     ],
   },
@@ -565,7 +561,7 @@ const SECTIONS: LegalSection[] = [
     blocks: [
       {
         type: 'p',
-        text: `서비스는 대학생을 주된 이용 대상으로 합니다. 만 14세 미만 아동의 가입 및 개인정보 처리 방법 ${PENDING}`,
+        text: '서비스는 대학생을 주된 이용 대상으로 하며, 만 14세 이상만 가입할 수 있습니다. 만 14세 미만 아동의 개인정보는 수집하지 않으며, 만 14세 미만으로 확인된 계정은 그 개인정보와 학습 기록을 지체 없이 파기합니다.',
       },
     ],
   },
@@ -596,7 +592,7 @@ const SECTIONS: LegalSection[] = [
         items: [
           '처리 목적, 항목 등 이용자의 권리에 중대한 영향을 미치는 사항이 변경되는 경우, 변경 전 또는 변경 즉시 이 화면 상단에 변경 내용과 시행일을 게시하여 이전 내용과 비교할 수 있도록 합니다.',
           '수탁자 목록 등 경미한 사항의 변경은 일정 기간 모아서 공개할 수 있습니다.',
-          `이 처리방침은 초안입니다. 시행일 및 이전 버전 ${PENDING}`,
+          '이 처리방침은 2026년 12월 11일부터 시행합니다.',
         ],
       },
     ],
@@ -605,8 +601,6 @@ const SECTIONS: LegalSection[] = [
 
 const INTRO =
   'MSG(My Study Guide, 이하 "서비스")는 「개인정보 보호법」 등 관계 법령을 준수하여 이용자의 개인정보를 적법하게 처리하고 안전하게 관리합니다. 서비스는 「개인정보 보호법」 제30조에 따라 이용자의 개인정보 처리 및 보호에 관한 절차와 기준을 안내하고, 관련 고충을 신속하게 처리하기 위하여 다음과 같이 개인정보 처리방침을 수립·공개합니다.';
-
-const DRAFT_NOTICE = `이 처리방침은 초안입니다. 확정되지 않은 사항은 ${PENDING}로 표시하였으며, 확정 후 개정하여 공지합니다.`;
 
 function PrivacyPage() {
   return (
@@ -617,7 +611,7 @@ function PrivacyPage() {
       <LegalDocument
         summary={SUMMARY}
         intro={INTRO}
-        draftNotice={DRAFT_NOTICE}
+        draftNotice=""
         sections={SECTIONS}
       />
     </SubPage>
