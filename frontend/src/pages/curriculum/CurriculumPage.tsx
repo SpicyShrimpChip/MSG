@@ -165,8 +165,8 @@ function StepSection({
       </div>
       <p className="text-body text-ink">{stage.summary}</p>
       {children}
-      {/* 다른 단계로는 맨 위 단계 표로 간다. 여기에는 다음 단계만 둔다 */}
-      {next && (
+      {/* 다른 단계로는 맨 위 단계 표로 간다. 다음 단계 링크는 지금 할 단계에만 둔다(끝난·다음 단계마다 있으면 줄만 늘어난다) */}
+      {next && stage.status === 'current' && (
         <div className="flex justify-end border-t border-line pt-3 text-caption">
           <a
             href={`#${anchor(next.key)}`}
@@ -319,8 +319,9 @@ function ConceptStudyStep({
                 key={concept.conceptId}
                 className={cn(
                   'flex flex-col gap-2 rounded-xl border p-3 sm:p-4',
+                  // 먼저 공부할 개념은 테두리와 배지로만 구분한다(카드 바탕까지 칠하면 화면이 붉게 무거워진다)
                   concept.priority || review
-                    ? 'border-weakness/40 bg-weakness-soft'
+                    ? 'border-weakness/50'
                     : 'border-line',
                 )}
               >
