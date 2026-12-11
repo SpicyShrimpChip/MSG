@@ -64,7 +64,7 @@ export interface Curriculum {
 export type FlowStepKey =
   'pre_test' | 'concept_study' | 'concept_quiz' | 'post_test';
 
-// 사전 테스트 → 핵심 개념 학습 → 개념별 확인 퀴즈 → 사후 평가. 단계 상태·지금 단계는 제출·채점 기록으로 서버가 정한다.
+// 사전평가 → 핵심 개념 학습 → 개념별 확인 퀴즈 → 사후평가. 단계 상태·지금 단계는 제출·채점 기록으로 서버가 정한다.
 // 개념 학습(설명 읽기)은 기록하지 않아서, 확인 퀴즈를 시작하면 개념 학습을 마친 것으로 본다
 export interface CurriculumFlow {
   // 지금 하면 좋은 단계 (모두 끝났으면 done). 사용자는 어느 단계로든 갈 수 있다
@@ -80,7 +80,7 @@ export interface CurriculumFlow {
   }[];
   // material: 자료에서 뽑은 개념 / course: 과목 키워드
   conceptSource: 'material' | 'course';
-  // 사전·사후 평가에 쓸 자료 (없으면 null → 자료부터 올린다)
+  // 사전·사후평가에 쓸 자료 (없으면 null → 자료부터 올린다)
   assessmentMaterial: { id: number; title: string } | null;
   preTest: FlowAssessment;
   concepts: FlowConcept[];
@@ -133,9 +133,9 @@ export interface FlowConcept {
   practiceStatus: 'not_started' | 'pending' | 'weak' | 'ok';
   postRate: number | null;
   delta: number | null;
-  // 사후 평가 뒤 비교 상태 (AssessmentComparison의 status와 같음). 사후 평가 전이면 null
+  // 사후평가 뒤 비교 상태 (AssessmentComparison의 status와 같음). 사후평가 전이면 null
   postStatus: string | null;
-  // 사전 테스트에서 부족했거나 채점 결과가 없어 먼저 공부하면 좋은 개념
+  // 사전평가에서 부족했거나 채점 결과가 없어 먼저 공부하면 좋은 개념
   priority: boolean;
   // 자료에서 뽑은 개념의 학습 상태. 과목 키워드뿐인 개념은 null
   study: ConceptStudy | null;

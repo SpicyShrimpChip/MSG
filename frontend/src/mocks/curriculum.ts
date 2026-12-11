@@ -12,7 +12,7 @@ import { mockDelay } from './delay';
 import { mockMaterialsSnapshot } from './materials';
 import { mockStudyOf } from './study';
 
-// 예시 사전 테스트 결과 (한국사 예시 자료의 개념, 개념마다 3점 → 합계 7/12점). 실제 값은 서버가 제출·채점 기록으로 센다
+// 예시 사전평가 결과 (한국사 예시 자료의 개념, 개념마다 3점 → 합계 7/12점). 실제 값은 서버가 제출·채점 기록으로 센다
 const SAMPLE_PRE: Record<string, number> = {
   daedong: 33,
   gyunyeok: 100,
@@ -32,7 +32,7 @@ const NO_TEST: FlowAssessment = {
 
 type Need = 'study' | 'quiz' | 'ok';
 
-// 서버 CurriculumFlowBuilder.need와 같은 규칙 (과목 키워드뿐인 개념은 사전 테스트 뒤 퀴즈로만 본다)
+// 서버 CurriculumFlowBuilder.need와 같은 규칙 (과목 키워드뿐인 개념은 사전평가 뒤 퀴즈로만 본다)
 function need(
   concept: FlowConcept,
   practiceStarted: boolean,
@@ -78,7 +78,7 @@ function progressOf(concepts: FlowConcept[]): StudyProgress {
 }
 
 // 서버 CurriculumFlowBuilder와 같은 규칙으로 예시 흐름을 만든다. 학습 기록은 체험 모드 기록(mocks/study.ts)을 쓴다.
-// 한국사(예시 과목 1)는 사전 테스트를 본 상태, 다른 과목은 처음 상태다
+// 한국사(예시 과목 1)는 사전평가를 본 상태, 다른 과목은 처음 상태다
 function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
   const materials = mockMaterialsSnapshot().filter(
     (material) => material.courseId === courseId,
@@ -153,7 +153,7 @@ function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
         : 'post_test';
   const order = ['pre_test', 'concept_study', 'concept_quiz', 'post_test'];
   const currentIndex = order.indexOf(currentStep);
-  // 단계마다 끝냈는지는 지금 단계와 따로 센다 (서버와 같은 규칙, 예시는 사후 평가 전)
+  // 단계마다 끝냈는지는 지금 단계와 따로 센다 (서버와 같은 규칙, 예시는 사후평가 전)
   const completed = [
     sample,
     targets.length > 0 && !needs.includes('study'),
@@ -259,7 +259,7 @@ export async function mockGetCurriculum(courseId: number): Promise<Curriculum> {
     courseName: course.name,
     learningPurpose: 'undecided',
     recommendedMode: 'self_development',
-    // 한국사 예시만 복습 우선순위가 있다 (사전 테스트 1/3점 + 확인 퀴즈 1/3점, 대화 분석은 세 모델 모두 이해 부족)
+    // 한국사 예시만 복습 우선순위가 있다 (사전평가 1/3점 + 확인 퀴즈 1/3점, 대화 분석은 세 모델 모두 이해 부족)
     steps:
       courseId !== 1
         ? []

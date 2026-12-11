@@ -93,7 +93,7 @@ describe('체험 모드 사전·사후평가 비교', () => {
   });
 
   it('커리큘럼 자료는 사후평가 전이고, 과목 비교는 다른 자료(영정법 연습문제 풀이)의 평가다', async () => {
-    // 커리큘럼 STEP 4 "아직 사후 평가를 보지 않았어요"와 대시보드 비교가 어긋나지 않게
+    // 커리큘럼 STEP 4 "아직 사후평가를 보지 않았어요"와 대시보드 비교가 어긋나지 않게
     const curriculumMaterial = await mockGetAssessmentComparison({
       materialId: 1,
     });

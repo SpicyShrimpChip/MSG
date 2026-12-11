@@ -25,7 +25,7 @@ function StudyProgressPanel({ courseId }: { courseId: number }) {
       keyword.total > 0 &&
       (data.flow.preTest.status !== 'submitted' || keyword.percent === null) ? (
         <p className="text-body text-ink-soft">
-          사전 테스트를 본 뒤부터 개념마다 퀴즈로 확인한 수를 세요.
+          사전평가를 본 뒤부터 개념마다 퀴즈로 확인한 수를 세요.
         </p>
       ) : progress.studiableConcepts === 0 && keyword.total > 0 ? (
         <div className="flex flex-col gap-1.5">

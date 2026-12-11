@@ -78,7 +78,7 @@ describe('courseJourney', () => {
     expect(j.todo.action).toBe('start');
   });
 
-  it('자료만 있고 진단 전이면 2단계, 사전 테스트를 만들게 한다', () => {
+  it('자료만 있고 진단 전이면 2단계, 사전평가를 만들게 한다', () => {
     const j = courseJourney(
       {
         course: course(),
@@ -92,7 +92,7 @@ describe('courseJourney', () => {
     );
     expect(j.step).toBe(2);
     expect(j.todo.action).toEqual({
-      label: '사전 테스트 만들기',
+      label: '사전평가 만들기',
       to: '/assessments?materialId=7',
     });
   });
@@ -116,7 +116,7 @@ describe('courseJourney', () => {
     });
   });
 
-  it('대화 분석이 있으면 사전 테스트 없이도 3단계, 공부 순서 첫 개념의 퀴즈로 보낸다', () => {
+  it('대화 분석이 있으면 사전평가 없이도 3단계, 공부 순서 첫 개념의 퀴즈로 보낸다', () => {
     const step = {
       concept: '균역법',
       reasons: ['대화 분석상 보완이 필요해요'],
@@ -139,7 +139,7 @@ describe('courseJourney', () => {
     expect((j.todo.action as { to: string }).to).toContain('/quizzes/new?');
   });
 
-  it('커리큘럼이 사후 평가 차례면 4단계, 만든 평가가 있으면 풀게 한다', () => {
+  it('커리큘럼이 사후평가 차례면 4단계, 만든 평가가 있으면 풀게 한다', () => {
     const j = courseJourney(
       {
         course: course(),
@@ -160,12 +160,12 @@ describe('courseJourney', () => {
     );
     expect(j.step).toBe(4);
     expect(j.todo.action).toEqual({
-      label: '사후 평가 풀기',
+      label: '사후평가 풀기',
       to: '/quizzes/42',
     });
   });
 
-  it('사후 평가까지 마치면 done, 향상 폭을 적는다', () => {
+  it('사후평가까지 마치면 done, 향상 폭을 적는다', () => {
     const j = courseJourney(
       {
         course: course(),
@@ -182,7 +182,7 @@ describe('courseJourney', () => {
       today,
     );
     expect(j.step).toBe('done');
-    expect(j.todo.detail).toBe('사전 테스트보다 12.5%p 올랐어요.');
+    expect(j.todo.detail).toBe('사전평가보다 12.5%p 올랐어요.');
   });
 
   it('남은 날과 최근 공부 시각을 센다', () => {

@@ -753,7 +753,7 @@ function PriorityDetails({ data }: { data: Curriculum }) {
       </summary>
       <div className="mt-4 flex flex-col gap-3">
         <p className="text-caption text-ink-soft">
-          퀴즈 결과(채점이 끝난 답만, 사전·사후 평가 포함), 대화 분석, 내
+          퀴즈 결과(채점이 끝난 답만, 사전·사후평가 포함), 대화 분석, 내
           피드백을 나란히 보고 서버가 정한 규칙으로 순서를 정했어요. 숙련도
           점수가 아니에요.
         </p>
