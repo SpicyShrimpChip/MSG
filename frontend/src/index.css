@@ -197,11 +197,6 @@
     body {
       @apply bg-surface-raised;
     }
-
-    /* 탭 단추는 인쇄에서 뺀다(지금 보고 있는 탭 내용만 찍힌다) */
-    [role='tablist'] {
-      display: none;
-    }
   }
 
   :focus-visible {

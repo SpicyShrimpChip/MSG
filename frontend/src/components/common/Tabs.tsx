@@ -45,7 +45,8 @@ function Tabs({ label, tabs, initialId }: TabsProps) {
       <div
         role="tablist"
         aria-label={label}
-        className="flex flex-wrap gap-1 border-b border-line max-sm:gap-0"
+        // 탭 단추는 인쇄에서 뺀다(지금 보고 있는 탭 내용만 찍힌다)
+        className="flex flex-wrap gap-1 border-b border-line max-sm:gap-0 print:hidden"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === selectedId;
