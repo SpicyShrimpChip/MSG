@@ -18,7 +18,7 @@ function Masked({ original, label }: { original: string; label: string }) {
 // 왼쪽(내 브라우저)은 카드 두 장, 오른쪽(서버)은 공부한 대화 한 장만 이름이 가려진 채 도착한다.
 // 넓은 화면에서는 스크롤을 따라 체크 → 잡담 흐려짐 → 이름 가림 → 서버 도착 순서로 진행되고,
 // 좁은 화면·동작 줄이기에서는 다 끝난 모습 그대로다. 예시 이름은 누가 봐도 가짜인 값만 쓴다
-const QUESTION = '인데요, 대동법이 뭐예요?';
+const QUESTION = '인데요, 빛의 삼원색이 뭐예요?';
 
 function PrivacyFlow() {
   return (
@@ -38,7 +38,7 @@ function PrivacyFlow() {
               <p className="imp-head">
                 <span className="imp-check" aria-hidden="true" />
                 <span className="sr-only">보냄:</span>
-                한국사 조선 후기 복습
+                빛과 색 복습
               </p>
               <p className="imp-line">
                 저 <Masked original="홍길동" label={EXAMPLE_MASKS.name} />
@@ -76,7 +76,7 @@ function PrivacyFlow() {
             role="group"
             aria-label="서버에 도착한 대화"
           >
-            <p className="imp-head">한국사 조선 후기 복습</p>
+            <p className="imp-head">빛과 색 복습</p>
             <p className="imp-line">
               저 <span className="msk-l">{EXAMPLE_MASKS.name}</span>
               {QUESTION}

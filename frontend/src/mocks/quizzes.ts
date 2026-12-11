@@ -86,82 +86,113 @@ const CONCEPT_NAMES = BANK_CONCEPT_NAMES;
 const QUIZZES: MockQuiz[] = [
   {
     id: 1,
-    title: '대동법과 균역법',
+    title: '빛의 삼원색과 보색',
     courseId: 1,
     materialId: 1,
-    materialScope: '문단 1, 문단 2, 문단 3',
+    materialScope: 'p. 3, p. 4',
     bloomTargets: ['remember', 'understand', 'apply'],
     questions: [
       {
         id: 11,
         bloomLevel: 'apply',
         objective:
-          '공납의 부담을 줄인 제도를 주어진 상황에 적용해 고를 수 있다',
+          '빛을 섞는 상황에 빛의 삼원색 규칙을 적용해 결과 색을 고를 수 있다',
         source: {
           check: 'verified',
-          quote: '토지 결수에 따라 쌀·베·돈으로 내게 바꿨다',
-          location: '문단 1',
+          quote: '섞을수록 밝아짐, 다 섞으면 흰색',
+          location: 'p. 3',
           note: null,
           answerInSource: false,
         },
-        text: '어느 마을 농민들이 집집마다 꿀을 바치느라 힘들어해요. 꿀 대신 가진 땅 넓이에 맞춰 쌀로 내게 한 제도는 무엇일까요?',
-        choices: ['영정법', '대동법', '균역법', '과전법'],
+        text: '화면에서 빨강 빛과 초록 빛만 켜서 한곳에 겹쳤어요. 겹친 곳은 무슨 색으로 보일까요?',
+        choices: ['갈색', '노랑', '보라', '검정'],
         answerIndex: 1,
-        conceptIds: ['daedong'],
+        conceptIds: ['light-primaries'],
         aiExplanation:
-          '특산물(공납)을 토지 기준으로 쌀·베·돈으로 내게 한 제도가 대동법이에요. 영정법은 토지 세금(전세), 균역법은 군포를 고쳤어요.',
+          '빛은 섞을수록 밝아져서 빨강과 초록 빛을 섞으면 노랑이 돼요. 섞을수록 어두워지는 건 물감이에요.',
       },
       {
         id: 12,
-        text: '균역법이 고친 세금은 무엇일까요?',
+        text: '보색에 대한 설명으로 알맞은 것은 무엇일까요?',
         choices: [
-          '군포(군역)',
-          '특산물(공납)',
-          '토지 세금(전세)',
-          '곡식 빌려주기(환곡)',
+          '색 동그라미에서 마주 보는 두 색',
+          '섞을수록 밝아지는 세 가지 빛',
+          '색기가 없고 밝기만 다른 색',
+          '조명의 색을 숫자로 나타낸 것',
         ],
         answerIndex: 0,
-        conceptIds: ['gyunyeok', 'daedong'],
+        conceptIds: ['complementary', 'light-primaries'],
         aiExplanation:
-          '균역법은 군대에 가는 대신 내던 군포를 2필에서 1필로 줄였어요. 특산물을 고친 대동법과 헷갈리기 쉬워요.',
+          '보색은 색 동그라미에서 마주 보는 두 색이고, 나란히 두면 서로 더 또렷해 보여요. 섞을수록 밝아지는 세 빛은 빛의 삼원색, 색기가 없는 색은 무채색, 조명 색을 숫자로 나타낸 건 색온도예요.',
         bloomLevel: 'understand',
-        objective: '대동법과 균역법이 고친 세금의 차이를 설명할 수 있다',
+        objective: '보색을 빛의 삼원색·무채색과 구분해 설명할 수 있다',
         source: {
           check: 'partial',
-          quote: '군포를 1년에 2필에서 1필로 줄이고',
-          location: '문단 2',
-          note: 'AI가 적은 위치(문단 4)가 실제 위치와 달라 실제 위치로 고쳤어요.',
+          quote: '색 동그라미에서 마주 보는 색',
+          location: 'p. 4',
+          note: 'AI가 적은 위치(p. 6)가 실제 위치와 달라 실제 위치로 고쳤어요.',
           answerInSource: true,
         },
       },
       {
         id: 13,
-        text: '19세기 세도 정치 때 흐트러진 세 가지 세금 행정(삼정)에 들지 않는 것은 무엇일까요?',
-        choices: ['전정', '군정', '환곡', '공인'],
+        text: '다음 중 무채색이 아닌 것은 무엇일까요?',
+        choices: ['흰색', '회색', '검정', '노랑'],
         answerIndex: 3,
-        conceptIds: ['samjeong'],
+        conceptIds: ['achromatic'],
         bloomLevel: 'remember',
-        objective: '삼정을 이루는 세 가지를 떠올릴 수 있다',
+        objective: '무채색에 드는 색을 떠올릴 수 있다',
         source: {
           check: 'verified',
-          quote: '전정·군정·환곡이 흐트러져',
-          location: '문단 3',
+          quote: '흰색·회색·검정처럼 색기가 없는 색',
+          location: 'p. 4',
           note: null,
           answerInSource: true,
         },
         aiExplanation:
-          '삼정은 전정(토지 세금)·군정(군포)·환곡(곡식 빌려주기)이에요. 공인은 대동법 뒤 관청에 물건을 대던 상인이에요.',
+          '무채색은 흰색·회색·검정처럼 색기가 없고 밝기만 다른 색이에요. 노랑은 색기가 있는 색이에요.',
       },
     ],
   },
   {
     id: 2,
-    title: '영정법과 조선 후기 세금',
+    title: '색의 삼원색과 인쇄 잉크',
     courseId: 1,
     materialId: 2,
     questions: [
       {
         id: 21,
+        text: '인쇄에 쓰는 잉크 세 가지(색의 삼원색)가 아닌 것은 무엇일까요?',
+        choices: ['청록', '자홍', '노랑', '초록'],
+        answerIndex: 3,
+        conceptIds: ['color-primaries'],
+        aiExplanation:
+          '물감·인쇄 잉크의 기본 세 색은 청록(시안)·자홍(마젠타)·노랑이에요. 초록은 빛의 삼원색(빨강·초록·파랑)에 들어요.',
+      },
+      {
+        id: 22,
+        text: '프린터에 청록·자홍·노랑 잉크 말고 검정 잉크가 따로 있는 이유는 무엇일까요?',
+        choices: [
+          '세 잉크를 섞어도 진한 검정이 잘 안 나와서',
+          '세 잉크를 섞으면 흰색이 돼서',
+          '잉크는 섞을수록 밝아져서',
+          '검정은 보색이 없어서',
+        ],
+        answerIndex: 0,
+        conceptIds: ['color-primaries'],
+        aiExplanation:
+          '잉크는 섞을수록 어두워지지만, 세 가지를 섞어도 진한 검정이 잘 나오지 않아요. 그래서 인쇄에는 검정 잉크를 따로 써요. 섞어서 흰색이 되는 건 빛이에요.',
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: '영정법과 조선 후기 세금',
+    courseId: 2,
+    materialId: 3,
+    questions: [
+      {
+        id: 31,
         text: '영정법에 대한 설명으로 옳은 것은 무엇일까요?',
         choices: [
           '풍년이면 세금을 더 걷었다',
@@ -175,7 +206,7 @@ const QUIZZES: MockQuiz[] = [
           '영정법은 풍년·흉년과 상관없이 토지 세금(전세)을 고정했어요. 특산물은 대동법, 군포는 균역법이에요.',
       },
       {
-        id: 22,
+        id: 32,
         text: '영정법으로 세율이 낮아졌는데도 농민 부담이 크게 줄지 않은 이유는 무엇일까요?',
         choices: [
           '같은 세금을 두 번 걷어서',
@@ -187,37 +218,6 @@ const QUIZZES: MockQuiz[] = [
         conceptIds: ['yeongjeong'],
         aiExplanation:
           '운반비·수수료 같은 부가세가 함께 붙어 실제로 내는 양은 별로 줄지 않았어요.',
-      },
-    ],
-  },
-  {
-    id: 3,
-    title: '현재완료 기초',
-    courseId: 2,
-    materialId: 3,
-    questions: [
-      {
-        id: 31,
-        text: '다음 중 어법상 옳은 문장은 무엇일까요?',
-        choices: [
-          'I have seen him yesterday.',
-          'I saw him yesterday.',
-          'I have see him yesterday.',
-          'I seen him yesterday.',
-        ],
-        answerIndex: 1,
-        conceptIds: ['present-perfect'],
-        aiExplanation:
-          'yesterday처럼 지나간 시점을 콕 집는 말이 있으면 현재완료가 아니라 과거형을 써요.',
-      },
-      {
-        id: 32,
-        text: '"I have lived here for five years."의 현재완료는 어떤 쓰임일까요?',
-        choices: ['경험', '계속', '완료', '결과'],
-        answerIndex: 1,
-        conceptIds: ['present-perfect'],
-        aiExplanation:
-          '5년 전부터 지금까지 계속 살고 있다는 뜻이라 계속 쓰임이에요. for·since와 자주 함께 써요.',
       },
     ],
   },
@@ -610,7 +610,7 @@ export function mockGetLatestQuizResult(
 }
 
 export const NO_EXAMPLE_QUIZ_MESSAGE =
-  "체험에서는 '한국사'와 '영어 문법' 과목만 예시 문제가 있어요. 실제 서비스에서는 이 과목의 개념으로 AI가 문제를 만들어요.";
+  "체험에서는 '색채학 기초'와 '한국사' 과목만 예시 문제가 있어요. 실제 서비스에서는 이 과목의 개념으로 AI가 문제를 만들어요.";
 
 // 고른 개념에서 유형을 번갈아 가며 count개를 고른다. 같은 유형 안에서는 개념을 돌아가며 고르고,
 // offset(퀴즈 id)만큼 시작점을 옮겨 연달아 만든 퀴즈가 같은 문제로 시작하지 않게 한다.
@@ -712,7 +712,7 @@ function questionsFromBank(quizId: number, spec: BankQuizSpec) {
   };
 }
 
-// 고른 개념이 있으면 "대동법·균역법 외 1개", 없으면 과목 이름
+// 고른 개념이 있으면 "빛의 삼원색·색의 삼원색 외 1개", 없으면 과목 이름
 function conceptLabel(subject: string, concepts: BankConcept[]) {
   if (concepts.length === 0) return subject;
   const names = concepts.map((concept) => concept.name);
@@ -981,7 +981,7 @@ function demoComparison(target: {
   const exampleMaterialId =
     target.materialId ??
     (target.courseId === EXAMPLE_ASSESSMENT_COURSE_ID
-      ? YEONGJEONG_MATERIAL_ID
+      ? COLOR_PRIMARIES_MATERIAL_ID
       : undefined);
   const example =
     exampleMaterialId === undefined
@@ -1078,7 +1078,7 @@ export function mockGetAssessmentComparison(target: {
   // 체험 중 만든 사전평가가 있으면 그 결과로 비교한다
   const demo = demoComparison(target);
   if (demo) return mockDelay(demo);
-  // 예시 비교는 한국사 과목의 것이라 다른 과목·자료에는 "아직 사전평가가 없어요"로 보여 준다
+  // 예시 비교는 색채학 기초 과목의 것이라 다른 과목·자료에는 "아직 사전평가가 없어요"로 보여 준다
   const courseId =
     target.courseId ??
     mockMaterialsSnapshot().find(
@@ -1095,25 +1095,25 @@ export function mockGetAssessmentComparison(target: {
       comparability: null,
     });
   }
-  // 대동법과 균역법 정리 노트(자료 1)는 사전평가만 본 상태다 (커리큘럼 STEP 1 "7/12점", STEP 4 "사후평가 아직"과 같다)
+  // 빛과 색 필기(자료 1)는 사전평가만 본 상태다 (커리큘럼 STEP 1 "7/12점", STEP 4 "사후평가 아직"과 같다)
   if (target.materialId === CURRICULUM_MATERIAL_ID) {
     return mockDelay(CURRICULUM_PRE_ONLY);
   }
-  // 과목 전체(대시보드)는 가장 최근 사전평가인 영정법 연습문제 풀이(자료 2)의 사전·사후 비교를 보여 준다
-  return mockDelay(YEONGJEONG_COMPARISON);
+  // 과목 전체(대시보드)는 가장 최근 사전평가인 색의 삼원색 연습문제 풀이(자료 2)의 사전·사후 비교를 보여 준다
+  return mockDelay(COLOR_PRIMARIES_COMPARISON);
 }
 
 // 커리큘럼이 기준으로 삼는 자료 (mocks/curriculum.ts의 첫 자료, 사전평가 11/1)
 const CURRICULUM_MATERIAL_ID = 1;
-// 과목 비교의 기준이 되는 예시 자료 (영정법 연습문제 풀이, 사전 11/2 → 사후 11/3)
-const YEONGJEONG_MATERIAL_ID = 2;
+// 과목 비교의 기준이 되는 예시 자료 (색의 삼원색 연습문제 풀이, 사전 11/2 → 사후 11/3)
+const COLOR_PRIMARIES_MATERIAL_ID = 2;
 
 const CURRICULUM_PRE_ONLY: AssessmentComparison = {
   basis: '최신 사전평가와 그 사후평가를 비교해요.',
-  material: { id: 1, title: '대동법과 균역법 정리 노트' },
+  material: { id: 1, title: '빛과 색 필기' },
   pre: {
     quizId: 1,
-    title: '대동법과 균역법 정리 노트 · 사전평가',
+    title: '빛과 색 필기 · 사전평가',
     submissionId: 1,
     submittedAt: '2026-11-01T10:00:00',
     questionCount: 6,
@@ -1134,10 +1134,10 @@ const CURRICULUM_PRE_ONLY: AssessmentComparison = {
   },
   // 개념마다 3점, 기준 60% (mocks/curriculum.ts SAMPLE_PRE와 같다)
   concepts: [
-    preOnly('daedong', '대동법', 1),
-    preOnly('gyunyeok', '균역법', 3),
-    preOnly('samjeong', '삼정의 문란', 2),
-    preOnly('yeongjeong', '영정법', 1),
+    preOnly('light-primaries', '빛의 삼원색', 1),
+    preOnly('complementary', '보색', 3),
+    preOnly('achromatic', '무채색', 2),
+    preOnly('color-primaries', '색의 삼원색', 1),
   ],
 };
 
@@ -1154,13 +1154,13 @@ function preOnly(conceptId: string, name: string, score: number) {
   };
 }
 
-// 영정법 연습문제 풀이(자료 2): 11/2 사전평가 → 11/3 사후평가. 커리큘럼(자료 1)보다 뒤에 본 평가라 과목 비교의 기준이 된다
-const YEONGJEONG_COMPARISON: AssessmentComparison = {
+// 색의 삼원색 연습문제 풀이(자료 2): 11/2 사전평가 → 11/3 사후평가. 커리큘럼(자료 1)보다 뒤에 본 평가라 과목 비교의 기준이 된다
+const COLOR_PRIMARIES_COMPARISON: AssessmentComparison = {
   basis: '최신 사전평가와 그 사후평가를 비교해요.',
-  material: { id: 2, title: '영정법 연습문제 풀이' },
+  material: { id: 2, title: '색의 삼원색 연습문제 풀이' },
   pre: {
     quizId: 1,
-    title: '영정법 연습문제 풀이 · 사전평가',
+    title: '색의 삼원색 연습문제 풀이 · 사전평가',
     submissionId: 2,
     submittedAt: '2026-11-02T10:00:00',
     questionCount: 6,
@@ -1172,7 +1172,7 @@ const YEONGJEONG_COMPARISON: AssessmentComparison = {
   },
   post: {
     quizId: 2,
-    title: '영정법 연습문제 풀이 · 사후평가',
+    title: '색의 삼원색 연습문제 풀이 · 사후평가',
     submissionId: 3,
     submittedAt: '2026-11-03T10:00:00',
     questionCount: 6,
@@ -1194,8 +1194,8 @@ const YEONGJEONG_COMPARISON: AssessmentComparison = {
   },
   concepts: [
     {
-      conceptId: 'yeongjeong',
-      name: '영정법',
+      conceptId: 'color-primaries',
+      name: '색의 삼원색',
       preScore: 3,
       preMaxScore: 6,
       postScore: 5,
@@ -1209,7 +1209,7 @@ const YEONGJEONG_COMPARISON: AssessmentComparison = {
 // 예시 사전평가가 있는 자료 → 예시 비교
 const EXAMPLE_BY_MATERIAL: Record<number, AssessmentComparison> = {
   [CURRICULUM_MATERIAL_ID]: CURRICULUM_PRE_ONLY,
-  [YEONGJEONG_MATERIAL_ID]: YEONGJEONG_COMPARISON,
+  [COLOR_PRIMARIES_MATERIAL_ID]: COLOR_PRIMARIES_COMPARISON,
 };
 
 export function mockGetQuizAiStatus() {
