@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>MSG {{LABEL}} 인증 코드</title>
+</head>
+<body style="margin:0;padding:0;background-color:#e2e2e0;">
+<!-- 받은편지함 미리 보기 글 (본문에는 안 보임) -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{MINUTES}}분 동안 한 번만 쓸 수 있어요</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e2e2e0;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+        <!-- 로고 -->
+        <tr>
+          <td align="center" style="padding:0 4px 20px;">
+            <img src="{{LOGO_URL}}" width="96" height="41" alt="MSG" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;width:96px;height:auto;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:24px;font-weight:600;color:#25221d;">
+          </td>
+        </tr>
+        <!-- 카드 -->
+        <tr>
+          <td style="background-color:#f6f6f4;border:1px solid #cfcfcd;border-radius:12px;padding:32px 28px;text-align:center;word-break:keep-all;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1e1f20;">
+            <p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#4f5052;">MSG(My Study Guide)</p>
+            <h1 style="margin:0 0 24px;font-size:22px;line-height:1.4;font-weight:600;color:#1e1f20;">{{LABEL}} 인증 코드예요</h1>
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="background-color:#e2e2e0;border-radius:8px;padding:20px 12px;">
+                  <span style="font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;font-size:34px;line-height:1.2;font-weight:600;letter-spacing:8px;color:#1e1f20;">{{CODE}}</span>
+                </td>
+              </tr>
+            </table>
+
+            <p style="margin:20px 0 0;font-size:15px;line-height:1.7;color:#1e1f20;">화면에 이 코드를 입력해 주세요.<br><b style="font-weight:600;">{{MINUTES}}분 동안 한 번만</b> 쓸 수 있어요.</p>
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;border-top:1px solid #cfcfcd;">
+              <tr>
+                <td width="14" valign="top" style="padding:16px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">&bull;</td>
+                <td valign="top" style="padding:16px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">직접 요청하지 않았다면 이 메일은 무시해 주세요.</td>
+              </tr>
+              <tr>
+                <td width="14" valign="top" style="padding:2px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">&bull;</td>
+                <td valign="top" style="padding:2px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">누군가 이메일 주소를 잘못 입력했을 수 있어요.</td>
+              </tr>
+              <tr>
+                <td width="14" valign="top" style="padding:2px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">&bull;</td>
+                <td valign="top" style="padding:2px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">MSG는 메일이나 전화로 인증 코드를 묻지 않아요.</td>
+              </tr>
+              <tr>
+                <td width="14" valign="top" style="padding:2px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">&bull;</td>
+                <td valign="top" style="padding:2px 0 0;font-size:13px;line-height:1.7;color:#4f5052;text-align:left;">코드를 다른 사람에게 알려 주지 마세요.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <!-- 바닥글 -->
+        <tr>
+          <td align="center" style="padding:20px 4px 0;text-align:center;word-break:keep-all;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:12px;line-height:1.7;color:#5a5b5e;">
+            이 메일은 보내기 전용이라 답장을 받지 않아요.<br>
+            <a href="{{BASE_URL}}" style="color:#303236;text-decoration:underline;">{{BASE_HOST}}</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

@@ -54,7 +54,15 @@ class EmailCodeMailerTest {
 		String code = emailSender.lastCodeTo(EMAIL);
 		assertThat(message.subject()).isEqualTo("[MSG] 비밀번호 재설정 인증 코드 " + code);
 		assertThat(message.text()).contains("비밀번호 재설정 인증 코드예요", "10분 동안 한 번만", "직접 요청하지 않았다면");
+		assertThat(message.html()).contains("비밀번호 재설정 인증 코드예요", code, "10분 동안 한 번만", "/email/msg-logo.png", "alt=\"MSG\"")
+				.doesNotContain("{{");
 		assertThat(codeService.verify(EMAIL, EmailCodePurpose.PASSWORD_RESET, code)).isEqualTo(EmailCodeCheck.VALID);
+	}
+
+	@Test
+	void HTML에_넣는_값은_이스케이프한다() {
+		assertThat(mailer.html("<b>가입</b>", "12&34", 10)).contains("&lt;b&gt;가입&lt;/b&gt;", "12&amp;34")
+				.doesNotContain("<b>가입</b>");
 	}
 
 	@Test
