@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250" role="img" aria-labelledby="title desc">
 <title id="title">AI는 이렇게 씁니다</title>
-<desc id="desc">내 컴퓨터에서 대화 파일을 읽고 개인정보를 가린 뒤, 고른 대화만 서버로 보낸다. GPT·Claude·Gemini가 따로 판단하고, 코드가 판단을 비교해 근거와 함께 대시보드에 보여 준다. 사용자는 판단에 의견을 남길 수 있다.</desc>
+<desc id="desc">내 컴퓨터에서 대화 파일을 읽고 개인정보를 가린 뒤, 고른 대화만 서버로 보낸다. GPT·Claude·Gemini가 따로 판단하고, 코드가 판단을 비교해 근거와 함께 학습분석에 보여 준다. 사용자는 판단에 의견을 남길 수 있다.</desc>
 <defs><style>
 .t { font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; }
 .in { opacity: 0; animation: up .6s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -32,6 +32,6 @@
 <line x1="712" y1="129.0" x2="734" y2="129.0" stroke="#c9d3e3" stroke-width="2" class="flow" marker-end="url(#ar)"/>
 <g class="in" style="animation-delay:0.75s"><rect x="738" y="46" width="204" height="166" rx="14" fill="#ffffff" stroke="#e3e9f3"/><circle cx="768" cy="78" r="14" fill="#23407a"/><text x="768" y="83" text-anchor="middle" class="t" font-size="14" font-weight="800" fill="#ffffff">4</text><text x="924" y="83" text-anchor="end" class="t" font-size="11.5" font-weight="700" fill="#23407a">코드</text><text x="758" y="124" class="t" font-size="16" font-weight="800" fill="#0f1b33">코드가 비교·정리</text><text x="758" y="152" class="t" font-size="13" fill="#45526b">같은 판단 수 세기</text><text x="758" y="174" class="t" font-size="13" fill="#45526b">근거 메시지 확인</text></g>
 <line x1="946" y1="129.0" x2="968" y2="129.0" stroke="#c9d3e3" stroke-width="2" class="flow" marker-end="url(#ar)"/>
-<g class="in" style="animation-delay:1.00s"><rect x="972" y="46" width="204" height="166" rx="14" fill="#ffffff" stroke="#e3e9f3"/><circle cx="1002" cy="78" r="14" fill="#23407a"/><text x="1002" y="83" text-anchor="middle" class="t" font-size="14" font-weight="800" fill="#ffffff">5</text><text x="1158" y="83" text-anchor="end" class="t" font-size="11.5" font-weight="700" fill="#23407a">코드</text><text x="992" y="124" class="t" font-size="16" font-weight="800" fill="#0f1b33">대시보드와 내 의견</text><text x="992" y="152" class="t" font-size="13" fill="#45526b">개념별 판단과 근거</text><text x="992" y="174" class="t" font-size="13" fill="#45526b">"이미 알아요" 남기기</text></g>
+<g class="in" style="animation-delay:1.00s"><rect x="972" y="46" width="204" height="166" rx="14" fill="#ffffff" stroke="#e3e9f3"/><circle cx="1002" cy="78" r="14" fill="#23407a"/><text x="1002" y="83" text-anchor="middle" class="t" font-size="14" font-weight="800" fill="#ffffff">5</text><text x="1158" y="83" text-anchor="end" class="t" font-size="11.5" font-weight="700" fill="#23407a">코드</text><text x="992" y="124" class="t" font-size="16" font-weight="800" fill="#0f1b33">학습분석와 내 의견</text><text x="992" y="152" class="t" font-size="13" fill="#45526b">개념별 판단과 근거</text><text x="992" y="174" class="t" font-size="13" fill="#45526b">"이미 알아요" 남기기</text></g>
 <text x="600.0" y="234" text-anchor="middle" class="t in" style="animation-delay:1.40s" font-size="12.5" fill="#5f6b80">회색은 내 브라우저, 파랑은 코드가 계산하는 단계, 보라는 AI가 맡는 단계입니다</text>
 </svg>
