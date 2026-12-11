@@ -23,7 +23,7 @@ function ReCheck() {
             </div>
             <div className="ln">
               <div>
-                <b>대동법</b>
+                <b>빛의 삼원색</b>
                 <small>두 단계 올랐어요</small>
               </div>
               <div>
@@ -37,7 +37,7 @@ function ReCheck() {
             </div>
             <div className="ln">
               <div>
-                <b>균역법</b>
+                <b>색의 삼원색</b>
                 <small>한 단계 올랐어요 · 복습 퀴즈로 이어서</small>
               </div>
               <div>

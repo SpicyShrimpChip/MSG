@@ -17,14 +17,14 @@ interface MockRecord {
 const recordKey = (materialId: number, conceptId: string) =>
   `${materialId}:${conceptId}`;
 
-// 예시 기록: 대동법은 공부하고 확인 퀴즈를 틀려 복습이 필요한 상태, 영정법은 이해 확인까지 끝난 상태
+// 예시 기록: 빛의 삼원색은 공부하고 확인 퀴즈를 틀려 복습이 필요한 상태, 색의 삼원색은 이해 확인까지 끝난 상태
 const SAMPLE_RECORDS: Record<string, MockRecord> = {
-  [recordKey(1, 'daedong')]: {
+  [recordKey(1, 'light-primaries')]: {
     firstCompletedAt: '2026-11-01T20:00:00',
     lastStudiedAt: '2026-11-01T20:00:00',
     studyCount: 1,
   },
-  [recordKey(2, 'yeongjeong')]: {
+  [recordKey(2, 'color-primaries')]: {
     firstCompletedAt: '2026-11-01T21:00:00',
     lastStudiedAt: '2026-11-01T21:00:00',
     studyCount: 1,
@@ -50,8 +50,10 @@ const sampleAttempt = (
 
 // 예시 확인 퀴즈 결과. 체험 중 푼 확인 퀴즈 결과는 아래 checkStore에 따로 쌓아 함께 보여 준다
 const SAMPLE_CHECKS: Record<string, CheckAttempt[]> = {
-  [recordKey(1, 'daedong')]: [sampleAttempt(1, '2026-11-02T09:00:00', 3, 1, 3)],
-  [recordKey(2, 'yeongjeong')]: [
+  [recordKey(1, 'light-primaries')]: [
+    sampleAttempt(1, '2026-11-02T09:00:00', 3, 1, 3),
+  ],
+  [recordKey(2, 'color-primaries')]: [
     sampleAttempt(2, '2026-11-02T10:00:00', 2, 2, 2),
   ],
 };
