@@ -39,7 +39,8 @@ function MasteryTrend({ history }: { history: MasteryRecord[] }) {
 
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-4">
-      <div className="flex flex-col gap-1">
+      {/* 인쇄에서 제목이 쪽 맨 아래에 혼자 남지 않게 그래프 높이만큼 자리를 같이 잡는다(ConceptList와 같은 방법) */}
+      <div className="flex break-inside-avoid flex-col gap-1 print:-mb-56 print:pb-56">
         <h3 className="font-semibold text-heading">이 개념의 변화</h3>
         <p className="text-caption text-ink-muted">
           단계나 근거가 바뀔 때마다 그때 단계를 남겨요.
@@ -50,7 +51,7 @@ function MasteryTrend({ history }: { history: MasteryRecord[] }) {
         <div
           role="img"
           aria-label={`숙련도 변화: ${summary}`}
-          className="grid overflow-hidden rounded-xl border border-line"
+          className="grid break-inside-avoid overflow-hidden rounded-xl border border-line"
           style={{
             gridTemplateColumns: `5.5rem repeat(${shown.length}, minmax(0, 1fr))`,
           }}
@@ -104,7 +105,7 @@ function MasteryTrend({ history }: { history: MasteryRecord[] }) {
         {changes.map((item, index) => (
           <li
             key={`${history.length - index}`}
-            className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 rounded-lg bg-surface-muted px-3 py-2.5"
+            className="grid break-inside-avoid grid-cols-[3rem_minmax(0,1fr)] gap-3 rounded-lg bg-surface-muted px-3 py-2.5"
           >
             <span className="text-caption font-semibold text-ink-soft">
               {item.date}
@@ -126,7 +127,7 @@ function MasteryTrend({ history }: { history: MasteryRecord[] }) {
         ))}
       </ol>
 
-      <p className="rounded-lg border border-dashed border-line-strong px-3 py-2.5 text-caption leading-relaxed text-ink-soft">
+      <p className="break-inside-avoid rounded-lg border border-dashed border-line-strong px-3 py-2.5 text-caption leading-relaxed text-ink-soft">
         단계는 퀴즈와 대화 기록으로 계산해요. 계산 방식이 바뀌면 그 앞뒤 기록은
         바로 비교하기 어려워요.
       </p>

@@ -390,7 +390,11 @@ function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="flex flex-col gap-1.5 text-caption font-semibold text-ink-soft">
+        {/* 종이에는 고르는 칸 대신 과목 이름만 찍는다 */}
+        <p className="hidden text-lg font-semibold text-heading print:block">
+          과목: {course.name}
+        </p>
+        <label className="flex flex-col gap-1.5 text-caption font-semibold text-ink-soft print:hidden">
           과목
           <SelectInput
             value={course.id}

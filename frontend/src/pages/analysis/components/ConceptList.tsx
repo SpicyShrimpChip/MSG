@@ -55,16 +55,20 @@ function ConceptRow({
     <li
       id={rowId}
       className={cn(
-        'rounded-2xl border bg-surface-raised transition-colors max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent',
+        // 인쇄에서는 휴대폰처럼 윗줄만 남긴다(영역 카드·모델 카드와 테두리가 세 겹으로 겹치지 않게).
+        // 개념 하나가 한 쪽보다 길어 통째로 넘기지 않고, 안의 작은 상자마다 잘리지 않게 한다
+        'rounded-2xl border bg-surface-raised transition-colors max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent print:rounded-none print:border-x-0 print:border-b-0 print:bg-transparent',
         open ? 'border-primary' : 'border-line',
       )}
     >
+      {/* 인쇄에서 개념 이름이 쪽 맨 아래에 혼자 남지 않게, 아래 여백(16rem)을 함께 들어갈 자리로 잡고
+          같은 만큼 음수 여백으로 되돌린다. 자리가 모자라면 이름째 다음 쪽으로 넘어간다 */}
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2.5 px-0 py-4 text-left sm:px-4 lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_auto_1.25rem] lg:gap-x-6 lg:px-5"
+        className="grid w-full break-inside-avoid grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2.5 px-0 py-4 text-left sm:px-4 lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_auto_1.25rem] lg:gap-x-6 lg:px-5 print:-mb-64 print:px-0 print:pb-64"
       >
         <span
           className="flex size-7 items-center justify-center rounded-full bg-primary text-caption font-semibold text-on-primary"
@@ -90,7 +94,7 @@ function ConceptRow({
           size={20}
           aria-hidden="true"
           className={cn(
-            'col-start-3 row-start-1 text-ink-soft transition-transform lg:col-start-5',
+            'col-start-3 row-start-1 text-ink-soft transition-transform lg:col-start-5 print:hidden',
             open && 'rotate-180',
           )}
         />
@@ -122,44 +126,49 @@ function ConceptRow({
         </span>
       </button>
 
-      {open && (
-        <div
-          id={bodyId}
-          className="grid gap-5 border-t border-line px-0 py-4 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-2 lg:px-5"
-        >
-          {/* 왼쪽: 코드가 계산한 값(숙련도 근거·변화) */}
-          <div className="flex min-w-0 flex-col gap-4">
-            <ConceptVerificationBox courseId={courseId} concept={concept} />
-            {concept.mastery ? (
-              <MasteryEvidence
-                courseId={courseId}
-                concept={concept.concept}
-                mastery={concept.mastery}
-              />
-            ) : (
-              <p className="text-body text-ink-soft">
-                아직 이 개념의 숙련도를 계산하지 않았어요. 퀴즈를 풀거나 대화를
-                분석하면 단계가 나와요.
-              </p>
-            )}
+      {/* 근거는 늘 그려 두고 접힌 동안 숨긴다. 인쇄(PDF로 받기)에서는 접혀 있어도 펼쳐 판단 근거가 빠지지 않게 한다 */}
+      <div
+        id={bodyId}
+        className={cn(
+          'grid gap-5 border-t border-line px-0 py-4 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-2 lg:px-5 print:grid-cols-2 print:border-t-0 print:px-0',
+          !open && 'hidden print:grid',
+        )}
+      >
+        {/* 왼쪽: 코드가 계산한 값(숙련도 근거·변화) */}
+        <div className="flex min-w-0 flex-col gap-4">
+          <ConceptVerificationBox courseId={courseId} concept={concept} />
+          {concept.mastery ? (
+            <MasteryEvidence
+              courseId={courseId}
+              concept={concept.concept}
+              mastery={concept.mastery}
+            />
+          ) : (
+            <p className="text-body text-ink-soft">
+              아직 이 개념의 숙련도를 계산하지 않았어요. 퀴즈를 풀거나 대화를
+              분석하면 단계가 나와요.
+            </p>
+          )}
+          {/* 내 의견 남기기는 누르는 칸이라 종이에는 찍지 않는다 */}
+          <div className="print:hidden">
             <ConceptFeedbackBox
               courseId={courseId}
               runId={runId}
               concept={concept}
             />
           </div>
-          {/* 오른쪽: 모델들의 판단과 이유(AI) */}
-          <div className="flex min-w-0 flex-col gap-4">
-            {activity && (
-              <p className="flex flex-wrap items-center gap-1.5 rounded-xl border border-ai-border bg-ai-soft px-4 py-3 text-body text-ai">
-                <AiBadge />
-                이렇게 공부해 보세요: {activity}
-              </p>
-            )}
-            <ConceptJudgments concept={concept} models={models} />
-          </div>
         </div>
-      )}
+        {/* 오른쪽: 모델들의 판단과 이유(AI) */}
+        <div className="flex min-w-0 flex-col gap-4">
+          {activity && (
+            <p className="flex flex-wrap items-center gap-1.5 rounded-xl border border-ai-border bg-ai-soft px-4 py-3 text-body text-ai">
+              <AiBadge />
+              이렇게 공부해 보세요: {activity}
+            </p>
+          )}
+          <ConceptJudgments concept={concept} models={models} />
+        </div>
+      </div>
     </li>
   );
 }
@@ -191,6 +200,7 @@ function ConceptList({
       title="공부할 순서대로 본 개념"
       description="줄을 누르면 그렇게 판단한 근거가 펼쳐져요."
       layoutReason={layoutReason}
+      splitInPrint
     >
       <Disclosure label="순서는 어떻게 정하나요?" printOpen className="mb-4">
         <p className="text-caption leading-relaxed text-ink-soft">

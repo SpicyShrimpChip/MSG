@@ -77,7 +77,7 @@ function StudyProgressPanel({ courseId }: { courseId: number }) {
           )}
         </div>
       )}
-      <div>
+      <div className="print:hidden">
         <Button variant="secondary" to={`/curriculum?courseId=${courseId}`}>
           맞춤 커리큘럼에서 이어 공부하기
         </Button>

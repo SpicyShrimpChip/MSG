@@ -94,7 +94,7 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
       <Card
         as="section"
         aria-labelledby="assessment-title"
-        className="flex flex-col gap-3 p-6"
+        className="flex flex-col gap-3 p-6 print:break-inside-avoid"
       >
         <h2
           id="assessment-title"
@@ -137,7 +137,7 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
     <Card
       as="section"
       aria-labelledby="assessment-title"
-      className="flex flex-col gap-5 p-6"
+      className="flex flex-col gap-5 p-6 print:break-inside-avoid"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
@@ -248,7 +248,10 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
       ) : (
         <div className="flex flex-col gap-1">
           {/* 마우스를 올리거나 누르거나(포커스) 키보드로 고른 줄의 값을 한 줄로 */}
-          <p className="min-h-5 text-caption text-ink-soft" aria-live="polite">
+          <p
+            className="min-h-5 text-caption text-ink-soft print:hidden"
+            aria-live="polite"
+          >
             {focus
               ? `${focus.label}: 사전 ${focus.pre === null ? focus.preText : `${focus.pre}% (${focus.preText})`} → 사후 ${focus.post === null ? focus.postText : `${focus.post}% (${focus.postText})`}${focus.delta === null ? '' : ` · ${deltaText(focus.delta)}`}`
               : '줄을 누르면 점수를 자세히 보여 줘요'}
@@ -395,7 +398,7 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
           onClick={() => setAsTable((value) => !value)}
           className={cn(
             TEXT_LINK_CLASS,
-            '-my-2 flex items-center gap-1 py-2 text-caption',
+            '-my-2 flex items-center gap-1 py-2 text-caption print:hidden',
           )}
         >
           <Table2 size={14} aria-hidden="true" />
