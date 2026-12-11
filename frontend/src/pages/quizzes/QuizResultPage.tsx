@@ -80,16 +80,16 @@ function LearningDesign({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
   return (
     <Card
       as="section"
-      aria-label="출제 설계와 자료 근거"
+      aria-label="이 퀴즈를 만든 방법"
       className="flex flex-col gap-3 p-5"
     >
       <h2 className="flex items-center gap-2 text-body font-semibold text-heading">
-        <BookText size={18} className="text-primary" aria-hidden="true" />
-        출제 설계와 자료 근거
+        <BookText size={18} className="text-primary" aria-hidden="true" />이
+        퀴즈를 만든 방법
       </h2>
       {design.bloomTargets.length > 0 && (
         <p className="flex flex-wrap items-center gap-1.5 text-caption text-ink-soft">
-          평가하려고 고른 인지 수준
+          묻고 싶었던 생각의 수준
           {design.bloomTargets.map((level) => (
             <Chip key={level} tone="primary">
               {BLOOM_LABEL[level]}
@@ -100,8 +100,8 @@ function LearningDesign({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
       {design.materialContentUsed ? (
         <div className="flex flex-col gap-1 text-caption text-ink-soft">
           <p>
-            <span className="font-semibold text-heading">자료 기반 생성</span> ·
-            AI에 보낸 자료 위치: {design.materialScope ?? '위치 표시 없음'}
+            <span className="font-semibold text-heading">자료로 만듦</span> ·
+            AI에 보낸 부분: {design.materialScope ?? '위치 표시 없음'}
           </p>
           {grounding && <p>{grounding}</p>}
           {design.missingConcepts.length > 0 && (
@@ -152,8 +152,8 @@ function Assessment({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
         ))}
       </ul>
       <p className="text-caption text-ink-muted">
-        채점 결과를 정해진 규칙으로 판단했어요. 숙련도 점수가 아니고, 문항이
-        적거나 채점이 끝나지 않으면 단정하지 않아요.
+        채점 결과를 정해진 규칙으로 판단했어요. 문제가 적거나 채점이 덜 끝났으면
+        "추가 확인이 필요해요"라고 알려 줘요.
       </p>
 
       {weak.length > 0 && (

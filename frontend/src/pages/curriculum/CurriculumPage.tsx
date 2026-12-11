@@ -54,7 +54,7 @@ import { percentOf } from '@/utils/assessment';
 const STAGE_LABEL: Record<CurriculumStage, string> = {
   priority_study: '더 공부할래요',
   review: '복습 필요',
-  analysis_weak: '대화 분석상 보완',
+  analysis_weak: '대화에서 헷갈려 함',
   needs_check: '추가 확인 필요',
   not_assessed: '아직 근거 없음',
   ready: '다음 단계 준비',
@@ -432,7 +432,7 @@ function StudiedConceptRow({
               최근 확인 퀴즈 {latest.score}/{latest.maxScore}점
               {latest.rate !== null && ` (${latest.rate}%)`}
               {latest.waitingCount > 0 && ` · 대기 ${latest.waitingCount}`} ·
-              응시 {study.checkHistory.length}번
+              {study.checkHistory.length}번 풂
             </p>
           </div>
         ) : (
@@ -570,9 +570,9 @@ function ConceptQuizStep({
         </ul>
       )}
       <RuleNote>
-        확인 퀴즈는 그 개념 문제만 나와요. 채점이 끝난 답만 점수에 넣고, 채점을
-        기다리거나 AI 판단이 엇갈리거나 확신하지 못한 답은 틀린 답으로 세지 않아
-        "추가 확인 필요"로 보여 줘요. 기준은 정답률 60%예요.
+        확인 퀴즈는 그 개념 문제만 나와요. 채점이 끝난 답만 점수에 넣어요. 아직
+        채점 중이거나 AI 채점이 엇갈린 답은 틀린 답으로 세지 않고 "추가 확인
+        필요"로 보여 줘요. 기준은 정답률 60%예요.
       </RuleNote>
     </StepSection>
   );
@@ -677,7 +677,7 @@ function PostTestStep({ flow }: { flow: CurriculumFlow }) {
       </div>
       <RuleNote>
         사후평가는 사전평가와 같은 개념·유형·문항 수·난이도로 새 문제를
-        만들어요. 점수는 채점이 끝난 답만 센 값이고 숙련도 점수가 아니에요.
+        만들어요. 점수는 채점이 끝난 답만 세요.
       </RuleNote>
     </StepSection>
   );
@@ -753,9 +753,8 @@ function PriorityDetails({ data }: { data: Curriculum }) {
       </summary>
       <div className="mt-4 flex flex-col gap-3">
         <p className="text-caption text-ink-soft">
-          퀴즈 결과(채점이 끝난 답만, 사전·사후평가 포함), 대화 분석, 내
-          피드백을 나란히 보고 서버가 정한 규칙으로 순서를 정했어요. 숙련도
-          점수가 아니에요.
+          퀴즈 결과(사전·사후평가 포함), 대화 분석, 내가 누른 선택을 함께 보고
+          정해진 규칙으로 순서를 정했어요.
         </p>
         <ol className="flex flex-col gap-3">
           {data.steps.map((step) => (
@@ -782,7 +781,7 @@ function CourseCurriculum({ courseId }: { courseId: number }) {
       <EmptyState
         icon={<Route size={24} aria-hidden="true" />}
         title="공부할 개념이 없어요"
-        description="과목 키워드를 넣거나 자료에서 핵심 개념을 뽑으면 사전평가부터 사후평가까지 순서대로 안내해 드려요."
+        description="과목 키워드를 넣거나 자료에서 핵심 개념을 뽑으면 사전평가부터 사후평가까지 순서대로 안내해요."
         action={{ label: '과목 관리', to: '/courses' }}
       />
     );
@@ -851,7 +850,7 @@ function CurriculumContent() {
       <EmptyState
         icon={<Route size={24} aria-hidden="true" />}
         title="먼저 과목을 만들어 주세요"
-        description="과목을 만들고 자료를 올리면 사전평가부터 사후평가까지 학습 순서를 안내해 드려요."
+        description="과목을 만들고 자료를 올리면 사전평가부터 사후평가까지 공부 순서를 안내해요."
         action={{ label: '과목 만들기', to: '/courses' }}
       />
     );

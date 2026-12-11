@@ -73,21 +73,21 @@ export function ModelVerdictMark({
 }) {
   const Icon = status ? STATUS_STYLE[status].icon : Minus;
   return (
-    <span className="flex w-full flex-col items-center gap-1 sm:w-[4.5rem]">
-      <span className="text-[11px] leading-none whitespace-nowrap text-ink-muted">
+    <span className="flex w-full flex-col items-center gap-1.5 sm:w-[5.5rem]">
+      <span className="text-caption leading-none whitespace-nowrap text-ink-muted">
         {provider} 판단
       </span>
       <span
         className={cn(
-          'flex h-6 w-full items-center justify-center rounded-md',
+          'flex h-8 w-full items-center justify-center rounded-md',
           status
             ? MARK_STYLE[status]
             : 'border border-dashed border-line-strong text-ink-muted',
         )}
       >
-        <Icon size={14} aria-hidden="true" />
+        <Icon size={17} aria-hidden="true" />
       </span>
-      <span className="text-caption leading-none whitespace-nowrap text-ink-soft">
+      <span className="text-body leading-none whitespace-nowrap text-ink-soft">
         {label}
       </span>
     </span>

@@ -104,7 +104,8 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
         </h2>
         <Notice icon={ClipboardCheck} iconClassName="text-primary">
           아직 이 과목의 사전평가가 없어요. 학습자료로 사전평가를 보면 어떤
-          개념이 부족한지 먼저 알 수 있고, 공부한 뒤 사후평가와 비교해 드려요.
+          개념이 부족한지 먼저 알 수 있고, 공부한 뒤 사후평가 결과와 나란히 볼
+          수 있어요.
         </Notice>
         <Button to="/assessments" className="self-start">
           사전평가 보러 가기
@@ -198,8 +199,8 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
       {submitted(data.pre) && !submitted(data.post) && (
         <Notice icon={ClipboardCheck} size="caption">
           {data.post
-            ? '사후평가를 만들었지만 아직 풀지 않았어요. 풀면 여기에서 비교해 드려요.'
-            : '아직 사후평가를 보지 않았어요. 공부한 뒤 같은 개념으로 사후평가를 보면 향상 정도를 비교해 드려요.'}{' '}
+            ? '사후평가를 만들었지만 아직 풀지 않았어요. 풀면 여기에서 결과를 비교해요.'
+            : '아직 사후평가를 보지 않았어요. 공부한 뒤 같은 개념으로 사후평가를 보면 얼마나 올랐는지 여기에 나와요.'}{' '}
           <Link
             to={data.post ? `/quizzes/${data.post.quizId}` : '/assessments'}
             className={TEXT_LINK_CLASS}
@@ -363,8 +364,8 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
             {/* 목록이 비면 "기준 미만인 개념이 없어요"만 두고, 목록을 설명하는 문장은 뺀다 */}
             {groups.needsReview.length > 0 && (
               <p className="text-caption text-ink-muted">
-                정답률이 기준보다 낮은 개념이에요(서버 규칙). 복습한 뒤
-                사후평가를 다시 보면 비교가 새로 바뀌어요.
+                정답률이 기준보다 낮은 개념이에요. 복습하고 사후평가를 다시 보면
+                결과도 새로 바뀌어요.
               </p>
             )}
           </div>
@@ -384,8 +385,8 @@ function AssessmentComparisonPanel({ courseId }: { courseId: number }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-caption text-ink-muted">
-          채점이 끝난 답만 점수에 넣어요(채점 대기는 틀린 답으로 세지 않아요).
-          숙련도 점수가 아니에요.
+          채점이 끝난 답만 점수에 넣고, 채점을 기다리는 답은 틀린 답으로 세지
+          않아요.
           {unsettled > 0 &&
             ` 채점 대기·확인 필요 답 ${unsettled}개는 빠져 있어요.`}
         </p>

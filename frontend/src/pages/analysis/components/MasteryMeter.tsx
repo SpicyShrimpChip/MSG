@@ -65,7 +65,9 @@ function MasteryMeter({
       className={cn(
         'inline-flex',
         large ? 'items-center gap-3' : 'flex-col gap-1.5',
-        fill && 'max-sm:flex max-sm:w-full',
+        // 큰 크기는 막대·글자를 옆으로 놓는데, 휴대폰에서 막대를 카드 폭으로 늘리려면 위아래로 쌓아야 한다(옆이면 막대 폭이 0이 된다)
+        fill &&
+          'max-sm:flex max-sm:w-full max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5',
       )}
     >
       <span

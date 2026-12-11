@@ -85,7 +85,7 @@ const earnedText = (row: RubricRow) =>
   `${row.earned === null ? '-' : row.earned}/${row.points}`;
 const opinionText = (row: RubricRow) =>
   row.judgedCount === 1
-    ? 'AI 1개 판단'
+    ? 'AI 하나가 판단'
     : row.judgedCount > 0
       ? `${row.judgedCount}개 중 ${row.agreeCount}개 같음`
       : '-';
@@ -110,8 +110,8 @@ function QuestionResultCard({
     item.gradingMethod !== 'ai'
       ? '판단'
       : item.aiJudgedCount === 1
-        ? '판단 (AI 1개)'
-        : '판단 (다수 의견)';
+        ? '판단 (AI 하나)'
+        : '판단 (여러 AI 중 많은 쪽)';
   return (
     <Card as="li" className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -176,7 +176,7 @@ function QuestionResultCard({
           {item.gradingMethod === 'ai' &&
             item.aiCalledCount > 0 &&
             (item.aiJudgedCount === 1
-              ? ' · AI 1개만 판단 (다수결 아님)'
+              ? ' · AI 하나만 채점했어요'
               : ` · 모델 ${item.aiCalledCount}개 중 ${item.aiJudgedCount}개가 판단`)}
         </dd>
       </dl>

@@ -96,7 +96,7 @@ function MasteryTrend({ history }: { history: MasteryRecord[] }) {
         </div>
       ) : (
         <p className="text-body text-ink-muted">
-          아직 기록이 하나라 변화는 다음 기록부터 보여 드려요.
+          아직 기록이 하나라 변화는 다음 기록부터 보여요.
         </p>
       )}
 
@@ -127,8 +127,8 @@ function MasteryTrend({ history }: { history: MasteryRecord[] }) {
       </ol>
 
       <p className="rounded-lg border border-dashed border-line-strong px-3 py-2.5 text-caption leading-relaxed text-ink-soft">
-        단계는 공부했다는 기록이 아니라 퀴즈·대화 근거로 계산한 값이에요. 산식
-        버전이 바뀌면 그 앞뒤 기록은 바로 비교하기 어려워요.
+        단계는 퀴즈와 대화 기록으로 계산해요. 계산 방식이 바뀌면 그 앞뒤 기록은
+        바로 비교하기 어려워요.
       </p>
     </div>
   );

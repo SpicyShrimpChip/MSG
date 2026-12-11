@@ -79,11 +79,11 @@ export function describeMasteryChange(
     const previousMajor = formulaMajor(previous.formulaVersion);
     reasons.push(
       previousMajor === currentMajor
-        ? `산식 v${currentMajor}, 기준값 조정 (앞 기록과 바로 비교하기 어려워요)`
-        : `산식 v${previousMajor} → v${currentMajor} (앞 기록과 바로 비교하기 어려워요)`,
+        ? `계산 방식 v${currentMajor}, 기준값 조정 (앞 기록과 바로 비교하기 어려워요)`
+        : `계산 방식 v${previousMajor} → v${currentMajor} (앞 기록과 바로 비교하기 어려워요)`,
     );
   } else {
-    reasons.push(`산식 v${currentMajor}`);
+    reasons.push(`계산 방식 v${currentMajor}`);
   }
 
   return {
