@@ -34,9 +34,9 @@ function bankQuestion(text: string) {
 }
 
 describe('체험 모드 예시 문제 은행', () => {
-  it('개념마다 객관식 2·주관식 1·서술형 1이 있고 한국사 5개·영어 문법 3개 개념이다', () => {
+  it('개념마다 객관식 2·주관식 1·서술형 1이 있고 색채학 기초 5개·한국사 5개 개념이다', () => {
     expect(bankIds(1)).toHaveLength(5);
-    expect(bankIds(2)).toHaveLength(3);
+    expect(bankIds(2)).toHaveLength(5);
     for (const subject of Object.values(QUIZ_BANK)) {
       for (const concept of subject.concepts) {
         const count = (type: string) =>
@@ -99,7 +99,7 @@ describe('체험 모드 퀴즈 만들기', () => {
         courseId: 2,
         questionTypes: ['multiple_choice', 'short_answer'],
         questionCount: 4,
-        concepts: ['과거완료'],
+        concepts: ['균역법'],
       }),
     );
     expect(quiz.questions.map((question) => question.type)).toEqual([
@@ -112,7 +112,7 @@ describe('체험 모드 퀴즈 만들기', () => {
       new Set(
         result.results.flatMap((item) => item.concepts.map((c) => c.name)),
       ),
-    ).toEqual(new Set(['과거완료']));
+    ).toEqual(new Set(['균역법']));
   });
 
   it('예시 문제가 없는 과목은 이유를 알리고 만들지 않는다', async () => {
@@ -129,7 +129,7 @@ describe('체험 모드 채점', () => {
         courseId: 1,
         questionTypes: ['short_answer', 'essay'],
         questionCount: 4,
-        concepts: ['대동법', '균역법'],
+        concepts: ['빛의 삼원색', '색의 삼원색'],
       }),
     );
     const answers = quiz.questions.map((question, index) => {
@@ -170,8 +170,8 @@ describe('체험 모드 채점', () => {
 
     // 결과의 개념별·유형별 요약도 채운다
     expect(result.assessment.byConcept.map((c) => c.name).sort()).toEqual([
-      '균역법',
-      '대동법',
+      '빛의 삼원색',
+      '색의 삼원색',
     ]);
     expect(result.assessment.byType.map((t) => t.type)).toEqual([
       'short_answer',
@@ -183,20 +183,22 @@ describe('체험 모드 채점', () => {
 describe('체험 모드 확인 퀴즈', () => {
   it('만든 확인 퀴즈는 이어서 풀 수 있고, 제출하면 그 개념의 학습 상태에 반영된다', async () => {
     const studyOf = async () =>
-      (await mockGetConceptStudies(1)).find((s) => s.conceptId === 'samjeong')!;
+      (await mockGetConceptStudies(1)).find(
+        (s) => s.conceptId === 'achromatic',
+      )!;
     expect((await studyOf()).latestCheck).toBeNull();
 
     const quiz = await mockCreateQuiz(
       input({
         courseId: 1,
         materialId: 1,
-        checkConceptId: 'samjeong',
+        checkConceptId: 'achromatic',
         questionTypes: ['multiple_choice'],
         questionCount: 2,
       }),
     );
-    expect(quiz.title).toBe('삼정의 문란 확인 퀴즈 (체험 예시)');
-    expect(quiz.checkTopic?.topicId).toBe('samjeong');
+    expect(quiz.title).toBe('무채색 확인 퀴즈 (체험 예시)');
+    expect(quiz.checkTopic?.topicId).toBe('achromatic');
     expect((await studyOf()).openCheckQuizId).toBe(quiz.id);
 
     // 모두 맞히면 이해 확인
@@ -250,7 +252,9 @@ describe('체험 모드 사전·사후평가', () => {
     expect(comparison.post?.score).toBe(comparison.post?.maxScore);
     expect(comparison.overallDelta).toBe(42);
     expect(
-      comparison.concepts.find((concept) => concept.conceptId === 'daedong'),
+      comparison.concepts.find(
+        (concept) => concept.conceptId === 'light-primaries',
+      ),
     ).toMatchObject({ preScore: 1, status: 'improved' });
     // 과목 비교는 더 최근 사전평가(자료 2) 기준 그대로다
     expect(await mockGetAssessmentComparison({ courseId: 1 })).toEqual(course);
@@ -270,7 +274,7 @@ describe('체험 모드 사전·사후평가', () => {
     });
     expect(pre.assessmentKind).toBe('pre');
     expect(pre.courseId).toBe(2);
-    expect(pre.title).toBe('현재완료 정리 노트 · 사전평가 (체험 예시)');
+    expect(pre.title).toBe('영정법 연습문제 풀이 · 사전평가 (체험 예시)');
     await mockSubmitQuiz(pre.id, []);
 
     const post = await mockCreateAssessment({
@@ -289,11 +293,14 @@ describe('체험 모드 사전·사후평가', () => {
     );
 
     const comparison = await mockGetAssessmentComparison({ courseId: 2 });
-    expect(comparison.material).toEqual({ id: 3, title: '현재완료 정리 노트' });
+    expect(comparison.material).toEqual({
+      id: 3,
+      title: '영정법 연습문제 풀이',
+    });
     expect(comparison.overallDelta).toBe(100);
     expect(comparison.concepts).toEqual([
       expect.objectContaining({
-        conceptId: 'present-perfect',
+        conceptId: 'yeongjeong',
         delta: 100,
         status: 'improved',
       }),

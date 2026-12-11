@@ -15,16 +15,16 @@ const STORAGE_KEY = 'msg-mock-courses';
 const SAMPLE: Course[] = [
   {
     id: 1,
-    name: '한국사',
+    name: '색채학 기초',
     semester: '2026-2',
-    keywords: ['공납과 방납', '대동법', '영정법', '균역법', '삼정의 문란'],
+    keywords: ['빛의 삼원색', '색의 삼원색', '보색', '색온도', '무채색'],
     examDate: daysFromToday(4),
   },
   {
     id: 2,
-    name: '영어 문법',
+    name: '한국사',
     semester: '2026-2',
-    keywords: ['현재완료', '과거완료', '가정법 과거'],
+    keywords: ['공납과 방납', '대동법', '영정법', '균역법', '삼정의 문란'],
     examDate: null,
   },
 ];

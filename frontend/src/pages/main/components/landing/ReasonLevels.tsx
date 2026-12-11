@@ -12,25 +12,25 @@ interface ConceptExample {
 // 숫자 점수 없이 단계 이름과 근거만 보여 준다. 단계 이름은 앱 숙련도와 같다
 const CONCEPTS: ConceptExample[] = [
   {
-    name: '대동법',
+    name: '빛의 삼원색',
     stage: '보완 필요',
     tone: 'weak',
     note: '다시 물었고, 퀴즈 3문제 중 1문제를 맞혔어요.',
   },
   {
-    name: '균역법',
+    name: '색의 삼원색',
     stage: '보완 필요',
     tone: 'weak',
     note: '설명했다가 다시 물었고, 퀴즈 2문제를 모두 틀렸어요.',
   },
   {
-    name: '삼정의 문란',
+    name: '색온도',
     stage: '근거 부족',
     tone: 'none',
     note: '대화 1개뿐이라 아직 판단하지 않았어요.',
   },
   {
-    name: '공납과 방납',
+    name: '보색',
     stage: '강점',
     tone: 'strong',
     note: '스스로 설명했고, 퀴즈 2문제를 모두 맞혔어요.',

@@ -43,25 +43,26 @@ function SummaryPanel() {
   return (
     <>
       <div className="sum">
-        <h4>대동법과 균역법은 무엇을 바꿨나</h4>
+        <h4>빛을 섞을 때와 물감을 섞을 때</h4>
         <p>
-          대동법은 집집마다 특산물로 내던 공납을 쌀·베·동전으로 내게 했어요.
+          빛은 빨강·초록·파랑을 섞을수록 밝아지고, 셋을 다 섞으면 흰색이 돼요.
           <sup>1</sup>
         </p>
         <p>
-          균역법은 군포를 2필에서 1필로 줄였어요.<sup>2</sup>
+          물감과 잉크는 섞을수록 어두워져요. 인쇄에는 청록·자홍·노랑을 써요.
+          <sup>2</sup>
         </p>
       </div>
       <p className="src">1 내 필기 3쪽 · 2 내 필기 5쪽</p>
       <div className="cite">
         <small>1 · 내 필기 3쪽에서</small>
-        <p>대동법 — 공납(특산물)을 쌀·베·동전으로. 땅 넓이 기준으로 걷음</p>
+        <p>빛의 삼원색 — 빨강·초록·파랑. 섞을수록 밝아짐, 다 섞으면 흰색</p>
       </div>
       <div className="cite two2">
         <small>2 · 내 필기 5쪽에서</small>
         <p>
-          균역법 — <mark>군포 2필 → 1필.</mark> 모자란 건 결작, 어염세,
-          선무군관포로 채움
+          색의 삼원색 — <mark>청록·자홍·노랑.</mark> 섞을수록 어두워짐. 검정
+          잉크는 따로 씀
         </p>
       </div>
     </>
@@ -71,14 +72,14 @@ function SummaryPanel() {
 function QuizPanel() {
   return (
     <>
-      <p className="tq2">군포를 2필에서 1필로 줄인 제도는?</p>
+      <p className="tq2">빨강 빛과 초록 빛을 섞으면 무슨 색이 될까?</p>
       <div className="qz">
-        <span>대동법</span>
-        <span className="sel">균역법</span>
-        <span>영정법</span>
+        <span>갈색</span>
+        <span className="sel">노랑</span>
+        <span>보라</span>
       </div>
       <p className="qfb">
-        <b>맞았어요.</b> 대동법은 공납을 쌀로 걷게 한 제도예요.
+        <b>맞았어요.</b> 갈색처럼 어두워지는 건 물감을 섞을 때예요.
       </p>
     </>
   );
@@ -87,14 +88,15 @@ function QuizPanel() {
 function BotPanel() {
   return (
     <div className="ch">
-      <span className="me">그럼 대동법은 땅이 많으면 더 냈어?</span>
+      <span className="me">셋을 다 섞으면 왜 흰색이야?</span>
       <span className="ai">
-        네. 땅 넓이에 따라 쌀을 걷어서 땅이 많은 사람이 더 냈어요. 내 필기
-        3쪽에도 &quot;땅 넓이 기준으로 걷음&quot;이라고 적혀 있어요.
+        세 빛이 한꺼번에 눈에 들어오면 흰색으로 보여요. 내 필기 3쪽에도 &quot;다
+        섞으면 흰색&quot;이라고 적혀 있어요.
       </span>
-      <span className="me">균역법으로 줄어든 군포는 어떻게 채웠어?</span>
+      <span className="me">프린터에는 왜 검정 잉크가 따로 있어?</span>
       <span className="ai">
-        결작, 어염세, 선무군관포로 채웠어요. 내 필기 5쪽에 정리돼 있어요.
+        세 잉크를 섞어도 진한 검정이 잘 안 나와서 검정을 따로 써요. 내 필기
+        5쪽에 적혀 있어요.
       </span>
     </div>
   );

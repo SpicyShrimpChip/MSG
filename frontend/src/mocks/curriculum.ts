@@ -12,12 +12,12 @@ import { mockDelay } from './delay';
 import { mockMaterialsSnapshot } from './materials';
 import { mockStudyOf } from './study';
 
-// 예시 사전평가 결과 (한국사 예시 자료의 개념, 개념마다 3점 → 합계 7/12점). 실제 값은 서버가 제출·채점 기록으로 센다
+// 예시 사전평가 결과 (색채학 기초 예시 자료의 개념, 개념마다 3점 → 합계 7/12점). 실제 값은 서버가 제출·채점 기록으로 센다
 const SAMPLE_PRE: Record<string, number> = {
-  daedong: 33,
-  gyunyeok: 100,
-  samjeong: 67,
-  yeongjeong: 33,
+  'light-primaries': 33,
+  complementary: 100,
+  achromatic: 67,
+  'color-primaries': 33,
 };
 
 const NO_TEST: FlowAssessment = {
@@ -78,7 +78,7 @@ function progressOf(concepts: FlowConcept[]): StudyProgress {
 }
 
 // 서버 CurriculumFlowBuilder와 같은 규칙으로 예시 흐름을 만든다. 학습 기록은 체험 모드 기록(mocks/study.ts)을 쓴다.
-// 한국사(예시 과목 1)는 사전평가를 본 상태, 다른 과목은 처음 상태다
+// 색채학 기초(예시 과목 1)는 사전평가를 본 상태, 다른 과목은 처음 상태다
 function buildFlow(courseId: number, keywords: string[]): CurriculumFlow {
   const materials = mockMaterialsSnapshot().filter(
     (material) => material.courseId === courseId,
@@ -259,20 +259,20 @@ export async function mockGetCurriculum(courseId: number): Promise<Curriculum> {
     courseName: course.name,
     learningPurpose: 'undecided',
     recommendedMode: 'self_development',
-    // 한국사 예시만 복습 우선순위가 있다 (사전평가 1/3점 + 확인 퀴즈 1/3점, 대화 분석은 세 모델 모두 이해 부족)
+    // 색채학 기초 예시만 복습 우선순위가 있다 (사전평가 1/3점 + 확인 퀴즈 1/3점, 대화 분석은 모델 3개 중 2개가 이해 부족)
     steps:
       courseId !== 1
         ? []
         : [
             {
               order: 1,
-              conceptId: 'daedong',
-              concept: '대동법',
+              conceptId: 'light-primaries',
+              concept: '빛의 삼원색',
               stage: 'review',
               reasons: [
                 '퀴즈 6문제에서 6점 중 2점을 받았어요.',
                 '득점률이 보완 기준(60%)보다 낮아요.',
-                '대화 분석에서 세 모델 모두 이해 부족으로 봤어요.',
+                '대화 분석에서 모델 3개 중 2개가 이해 부족으로 봤어요.',
               ],
               evidence: {
                 questionCount: 6,
@@ -283,7 +283,7 @@ export async function mockGetCurriculum(courseId: number): Promise<Curriculum> {
                 pendingCount: 0,
                 reviewCount: 0,
                 analysisStatus: 'not_understood',
-                analysisOutcome: 'unanimous',
+                analysisOutcome: 'majority',
                 feedback: null,
                 confirmation: null,
               },
