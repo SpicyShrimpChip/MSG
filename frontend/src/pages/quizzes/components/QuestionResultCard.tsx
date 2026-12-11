@@ -10,6 +10,7 @@ import {
   AiNote,
   Card,
   Chip,
+  Disclosure,
   Notice,
   SourceQuote,
   VerificationBadge,
@@ -309,47 +310,58 @@ function QuestionResultCard({
       )}
       {item.aiExplanation && <AiNote title="해설">{item.aiExplanation}</AiNote>}
 
-      {item.bloomLevel && (
-        <p className="text-caption text-ink-soft">
-          <span className="font-semibold text-heading">평가 수준 </span>
-          {BLOOM_LABEL[item.bloomLevel]}{' '}
-          <span className="text-ink-muted">(AI가 정한 수준)</span>
-        </p>
-      )}
-      {item.aiObjective && (
-        <AiNote title="출제 목표">{item.aiObjective}</AiNote>
-      )}
+      {/* 내 답·정답·해설은 늘 보이고, 출제 목표·자료 근거는 접어 둔다(PDF 인쇄에서는 펼침) */}
+      {(item.bloomLevel || item.aiObjective || item.source) && (
+        <Disclosure label="출제 목표와 자료 근거 보기" printOpen>
+          <div className="flex flex-col gap-3">
+            {item.bloomLevel && (
+              <p className="text-caption text-ink-soft">
+                <span className="font-semibold text-heading">평가 수준 </span>
+                {BLOOM_LABEL[item.bloomLevel]}{' '}
+                <span className="text-ink-muted">(AI가 정한 수준)</span>
+              </p>
+            )}
+            {item.aiObjective && (
+              <AiNote title="출제 목표">{item.aiObjective}</AiNote>
+            )}
 
-      {item.source && (
-        <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-caption font-semibold text-heading">자료 근거</p>
-            <VerificationBadge
-              status={item.source.check}
-              label={SOURCE_CHECK_LABEL[item.source.check]}
-            />
-            {item.source.answerInSource !== null && (
-              <Chip>
-                {item.source.answerInSource
-                  ? '정답 표현이 근거 부분에 있음'
-                  : '정답 표현이 근거 부분에 없음'}
-              </Chip>
+            {item.source && (
+              <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-caption font-semibold text-heading">
+                    자료 근거
+                  </p>
+                  <VerificationBadge
+                    status={item.source.check}
+                    label={SOURCE_CHECK_LABEL[item.source.check]}
+                  />
+                  {item.source.answerInSource !== null && (
+                    <Chip>
+                      {item.source.answerInSource
+                        ? '정답 표현이 근거 부분에 있음'
+                        : '정답 표현이 근거 부분에 없음'}
+                    </Chip>
+                  )}
+                </div>
+                {item.source.quote && (
+                  <SourceQuote
+                    quote={item.source.quote}
+                    location={item.source.location}
+                  />
+                )}
+                {item.source.note && (
+                  <p className="text-caption text-ink-soft">
+                    {item.source.note}
+                  </p>
+                )}
+                <p className="text-caption text-ink-muted">
+                  근거 문장이 자료 원문에 있는지만 자동으로 확인했어요.
+                  정답·해설이 자료와 맞는지는 원문과 함께 직접 확인해 주세요.
+                </p>
+              </div>
             )}
           </div>
-          {item.source.quote && (
-            <SourceQuote
-              quote={item.source.quote}
-              location={item.source.location}
-            />
-          )}
-          {item.source.note && (
-            <p className="text-caption text-ink-soft">{item.source.note}</p>
-          )}
-          <p className="text-caption text-ink-muted">
-            근거 문장이 자료 원문에 있는지만 자동으로 확인했어요. 정답·해설이
-            자료와 맞는지는 원문과 함께 직접 확인해 주세요.
-          </p>
-        </div>
+        </Disclosure>
       )}
     </Card>
   );

@@ -413,7 +413,6 @@ function QuizResultContent({ quizId }: { quizId: number }) {
           <CheckTopicResult quiz={quiz} />
         </AsyncBoundary>
       )}
-      <LearningDesign quiz={quiz} result={result} />
       <Assessment quiz={quiz} result={result} />
       <Breakdown result={result} />
 
@@ -443,6 +442,9 @@ function QuizResultContent({ quizId }: { quizId: number }) {
           );
         })}
       </ol>
+
+      {/* 만든 방법은 결과를 본 뒤 궁금할 때 보는 정보라 문제별 결과 아래에 둔다 */}
+      <LearningDesign quiz={quiz} result={result} />
 
       <div className="flex flex-wrap gap-2">
         <Button to={`/quizzes/${quizId}`}>다시 풀기</Button>
