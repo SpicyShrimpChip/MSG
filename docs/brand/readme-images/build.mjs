@@ -92,16 +92,12 @@ const semi = () => font(600);
 const measure = (t, size) => semi().getAdvanceWidth(t, size);
 
 // 색은 화면 규칙과 같다: 회색 = 내 브라우저, 파랑 = 코드, 보라 = AI. 색만으로 구분하지 않게 카드마다 꼬리표 글자를 단다
+// 사이트 밝은 화면 색(frontend/src/index.css)에 맞춘다. 화면 캡처가 밝은 화면이라 그림도 밝은 것 하나만 쓴다
 const LIGHT =
-  '--bg:#ffffff;--frame:#e3e9f3;--ink:#0f1b33;--body:#45526b;--arrow:#9aa8c0;--loopbg:#ffffff;' +
-  '--b-fill:#f4f7fd;--b-line:#cfd8e6;--b-acc:#45526b;--b-tag:#e3e9f3;' +
-  '--c-fill:#eef2fa;--c-line:#b9c7e2;--c-acc:#23407a;--c-tag:#dbe4f5;' +
-  '--a-fill:#f8f5ff;--a-line:#ddd2fb;--a-acc:#6d28d9;--a-tag:#ece4ff';
-const DARK =
-  '--bg:#0f141e;--frame:#2b3448;--ink:#f1f4f9;--body:#b4bdcc;--arrow:#5d6a82;--loopbg:#0f141e;' +
-  '--b-fill:#1a212e;--b-line:#354159;--b-acc:#c3ccdb;--b-tag:#2a3343;' +
-  '--c-fill:#152038;--c-line:#2f4a7d;--c-acc:#a9bfee;--c-tag:#22335a;' +
-  '--a-fill:#1f1934;--a-line:#4c3a85;--a-acc:#c4b5fd;--a-tag:#33285a';
+  '--bg:#eeeeec;--frame:#cfcfcd;--ink:#1e1f20;--body:#4f5052;--arrow:#8a8b8e;--loopbg:#eeeeec;' +
+  '--b-fill:#f6f6f4;--b-line:#cfcfcd;--b-acc:#4f5052;--b-tag:#e2e2e0;' +
+  '--c-fill:#e2e2e0;--c-line:#bdbdbb;--c-acc:#303236;--c-tag:#d7d7d5;' +
+  '--a-fill:#e6e2f0;--a-line:#cdc3e6;--a-acc:#5b3bb0;--a-tag:#ddd6ee';
 
 function card({ x, y, w, h, kind, tag, title, lines, body = 16 }) {
   const k = { browser: 'b', code: 'c', ai: 'a' }[kind];
@@ -256,15 +252,9 @@ const write = (name, svg) => {
   fs.writeFileSync(path.join(out, name), outline(svg));
   console.log('docs/images/' + name);
 };
-for (const v of ['light', 'dark'])
-  write(
-    `banner-${v}.svg`,
-    fs.readFileSync(path.join(here, `banner-${v}.src.svg`), 'utf8'),
-  );
-write('study-flow-light.svg', study(LIGHT));
-write('study-flow-dark.svg', study(DARK));
-write('architecture-light.svg', arch(LIGHT));
-write('architecture-dark.svg', arch(DARK));
+write('banner.svg', fs.readFileSync(path.join(here, 'banner.src.svg'), 'utf8'));
+write('study-flow.svg', study(LIGHT));
+write('architecture.svg', arch(LIGHT));
 
 if (process.argv.includes('--og')) {
   // 카톡 공유 사진은 PNG라 외곽선 없이 Pretendard 웹 글꼴로 찍는다
