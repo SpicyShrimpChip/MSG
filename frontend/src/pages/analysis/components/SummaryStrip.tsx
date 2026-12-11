@@ -160,7 +160,7 @@ function ProgressTile({ courseId }: { courseId: number }) {
     if (data?.flow.preTest.status !== 'submitted' || keyword.percent === null) {
       return (
         <Tile label="학습 진도">
-          <p className="text-body text-ink-soft">사전 테스트 뒤부터 세요</p>
+          <p className="text-body text-ink-soft">사전평가 뒤부터 세요</p>
         </Tile>
       );
     }

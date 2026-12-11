@@ -273,7 +273,7 @@ function CheckTopicResult({ quiz }: { quiz: Quiz }) {
   return (
     <Card
       as="section"
-      aria-label="개념 학습 상태"
+      aria-label="개념 공부 상태"
       className="flex flex-col gap-3 p-5"
     >
       <div className="flex flex-wrap items-center gap-2">

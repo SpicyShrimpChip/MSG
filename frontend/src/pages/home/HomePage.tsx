@@ -248,7 +248,7 @@ function Journeys({ courses }: { courses: Course[] }) {
       )}
 
       {active.length > 0 && finished.length > 0 && (
-        <Disclosure label={`사후 평가까지 마친 과목 ${finished.length}개`}>
+        <Disclosure label={`사후평가까지 마친 과목 ${finished.length}개`}>
           <Card as="div" className="overflow-hidden">
             <ul className="divide-y divide-line">
               {finished.map((journey) => (

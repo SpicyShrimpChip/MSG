@@ -92,7 +92,7 @@ const record = (
 
 // 숙련도 예시. 값은 서버 MasteryCalculator 규칙(퀴즈 1문제 1.0이고 값은 문제마다 점수 ÷ 그 문제 만점, 대화 1건 0.5, 점수 = (Σw·s + 1) ÷ (Σw + 2),
 // 근거 무게 3.0 미만이면 근거 부족, 0.4 미만 보완 필요, 0.7 이상 강점)으로 직접 계산한 값이다.
-// 퀴즈 근거는 커리큘럼 목업의 사전 테스트(SAMPLE_PRE)와 확인 퀴즈(mocks/study.ts SAMPLE_CHECKS)를 더한 것
+// 퀴즈 근거는 커리큘럼 목업의 사전평가(SAMPLE_PRE)와 확인 퀴즈(mocks/study.ts SAMPLE_CHECKS)를 더한 것
 const PRE_TEST = '2026-11-01T10:30:00';
 const ANALYZED = '2026-11-02T16:20:00';
 
@@ -340,7 +340,7 @@ const RUN: AnalysisRun = {
       },
     },
     {
-      // 세 모델 모두 판단 근거 부족이라 대화는 넣지 않음, 사전 테스트 3문제 중 2문제 → 보통
+      // 세 모델 모두 판단 근거 부족이라 대화는 넣지 않음, 사전평가 3문제 중 2문제 → 보통
       concept: '삼정의 문란',
       comparison: {
         outcome: 'unanimous',
@@ -391,7 +391,7 @@ const RUN: AnalysisRun = {
       },
     },
     {
-      // 3개 중 2개가 부분 이해 + 사전 테스트 3문제 모두 정답 → 강점
+      // 3개 중 2개가 부분 이해 + 사전평가 3문제 모두 정답 → 강점
       concept: '균역법',
       comparison: {
         outcome: 'majority',
