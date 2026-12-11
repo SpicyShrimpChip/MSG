@@ -82,7 +82,7 @@ function ConceptRow({
               <Chip>{FEEDBACK_LABEL[concept.feedback.feedback]}</Chip>
             )}
           </span>
-          <span className="text-caption text-ink-soft">
+          <span className="text-body text-ink-soft">
             {describeComparison(concept.comparison)}
           </span>
         </span>
@@ -97,7 +97,7 @@ function ConceptRow({
         {/* 좁은 화면에서는 둘째 줄로 내려간다. 휴대폰에서는 번호 칸까지 써서 카드 폭 전체로 */}
         <span className="col-span-3 col-start-1 sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
           {concept.mastery ? (
-            <MasteryMeter level={concept.mastery.level} fill />
+            <MasteryMeter level={concept.mastery.level} size="lg" fill />
           ) : (
             <span className="text-caption text-ink-muted">숙련도 계산 전</span>
           )}

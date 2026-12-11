@@ -79,7 +79,8 @@ function LayoutReasonPopover({ title, reason }: LayoutReasonPopoverProps) {
             transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
             className="absolute top-full right-0 z-20 w-72 max-w-[calc(100vw-3rem)] pt-2"
           >
-            <div className="rounded-xl shadow-md">
+            {/* AiNote는 바탕이 없어 말풍선에서는 바탕·테두리를 따로 깐다(없으면 아래 내용이 비친다) */}
+            <div className="rounded-xl border border-line bg-surface-raised p-3 shadow-md">
               <AiNote title="AI가 이 자리에 둔 이유">{reason}</AiNote>
             </div>
           </m.div>
