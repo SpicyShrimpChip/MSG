@@ -1,6 +1,6 @@
 // 홈 "오늘 할 일": 과목마다 지금 단계(시작 → 진단 → 공부 → 확인)와 할 일 하나를 정하고, 시험이 가까운 순으로 늘어놓는다.
 // 단계는 서버가 준 사실(올린 자료, 분석 결과, 커리큘럼 흐름)로만 정한다. AI 판단을 쓰지 않는다.
-// 진단·공부·확인은 맞춤 커리큘럼의 4단계(사전 테스트 → 개념 학습 → 확인 퀴즈 → 사후 평가)를 크게 묶은 것이다
+// 진단·공부·확인은 맞춤 커리큘럼의 4단계(사전평가 → 개념 학습 → 확인 퀴즈 → 사후평가)를 크게 묶은 것이다
 import type { Course, Curriculum, LatestAnalysis } from '@/types';
 import { conceptQuizLink } from './conceptStudy';
 import { daysUntil } from './examDate';
@@ -15,7 +15,7 @@ export const JOURNEY_STEPS: {
   { step: 1, title: '시작', hint: '대화나 자료 넣기' },
   { step: 2, title: '진단', hint: '강점·약점 보기' },
   { step: 3, title: '공부', hint: '부족한 개념부터' },
-  { step: 4, title: '확인', hint: '사후 평가' },
+  { step: 4, title: '확인', hint: '사후평가' },
 ];
 
 export interface JourneyTodo {
@@ -27,7 +27,7 @@ export interface JourneyTodo {
 
 export interface CourseJourney {
   course: Course;
-  // done: 사후 평가까지 마침(접어서 보여 준다)
+  // done: 사후평가까지 마침(접어서 보여 준다)
   step: JourneyStep | 'done';
   todo: JourneyTodo;
   // 시험까지 남은 날. 날짜가 없으면 null, 지났으면 음수
@@ -71,7 +71,7 @@ export function courseJourney(
     };
   }
 
-  // 2. 진단: 대화 분석도 사전 테스트도 아직이다
+  // 2. 진단: 대화 분석도 사전평가도 아직이다
   if (!analyzed && flow.preTest.status !== 'submitted') {
     if (analyzing) {
       return {
@@ -90,10 +90,10 @@ export function courseJourney(
         ...base,
         step: 2,
         todo: {
-          title: '사전 테스트를 풀어요',
+          title: '사전평가를 풀어요',
           detail: '지금 아는 만큼만 풀면 돼요. 결과로 공부 순서를 정해요.',
           action: {
-            label: '사전 테스트 풀기',
+            label: '사전평가 풀기',
             to: `/quizzes/${flow.preTest.quizId}`,
           },
         },
@@ -104,10 +104,10 @@ export function courseJourney(
         ...base,
         step: 2,
         todo: {
-          title: '사전 테스트로 지금 수준을 봐요',
+          title: '사전평가로 지금 수준을 봐요',
           detail: `'${flow.assessmentMaterial.title}'에서 문제를 만들어요. 가져온 대화가 있으면 학습 분석으로도 진단할 수 있어요.`,
           action: {
-            label: '사전 테스트 만들기',
+            label: '사전평가 만들기',
             to: `/assessments?materialId=${flow.assessmentMaterial.id}`,
           },
         },
@@ -124,32 +124,32 @@ export function courseJourney(
     };
   }
 
-  // 사후 평가까지 마쳤다
+  // 사후평가까지 마쳤다
   if (flow.currentStep === 'done') {
     const delta = flow.overallDelta;
     return {
       ...base,
       step: 'done',
       todo: {
-        title: '사후 평가까지 마쳤어요',
+        title: '사후평가까지 마쳤어요',
         detail:
           delta === null
-            ? '사전·사후 평가 결과를 비교해 볼 수 있어요.'
-            : `사전 테스트보다 ${delta >= 0 ? `${delta}%p 올랐어요` : `${-delta}%p 내려갔어요`}.`,
+            ? '사전·사후평가 결과를 비교해 볼 수 있어요.'
+            : `사전평가보다 ${delta >= 0 ? `${delta}%p 올랐어요` : `${-delta}%p 내려갔어요`}.`,
         action: { label: '결과 보기', to: curriculumLink },
       },
     };
   }
 
-  // 4. 확인: 커리큘럼이 사후 평가 차례라고 한다
+  // 4. 확인: 커리큘럼이 사후평가 차례라고 한다
   if (flow.currentStep === 'post_test') {
     const { postTest } = flow;
     const action =
       postTest.status === 'not_submitted' && postTest.quizId
-        ? { label: '사후 평가 풀기', to: `/quizzes/${postTest.quizId}` }
+        ? { label: '사후평가 풀기', to: `/quizzes/${postTest.quizId}` }
         : flow.assessmentMaterial
           ? {
-              label: '사후 평가 만들기',
+              label: '사후평가 만들기',
               to: `/assessments?materialId=${flow.assessmentMaterial.id}`,
             }
           : { label: '커리큘럼 보기', to: curriculumLink };
@@ -157,7 +157,7 @@ export function courseJourney(
       ...base,
       step: 4,
       todo: {
-        title: '사후 평가로 확인해요',
+        title: '사후평가로 확인해요',
         detail: '공부한 개념을 다시 풀어 얼마나 나아졌는지 봐요.',
         action,
       },
@@ -211,7 +211,7 @@ function lastActivity(
 }
 
 // 홈에 늘어놓는 순서: 남은 과목은 시험이 가까운 순(오늘 포함), 그다음 날짜가 없거나 지난 과목은 최근에 공부한 순,
-// 사후 평가까지 마친 과목은 맨 아래. 맨 앞 과목을 크게 보여 준다
+// 사후평가까지 마친 과목은 맨 아래. 맨 앞 과목을 크게 보여 준다
 export function sortJourneys(journeys: CourseJourney[]): CourseJourney[] {
   const rank = (j: CourseJourney) =>
     j.step === 'done' ? 2 : j.daysLeft !== null && j.daysLeft >= 0 ? 0 : 1;

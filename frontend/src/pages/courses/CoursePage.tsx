@@ -70,9 +70,9 @@ function CourseManager() {
           </p>
           <ol className="mt-2 flex list-inside list-decimal flex-col gap-1 text-base text-ink">
             <li>시작: 과목을 만들고 AI 대화를 가져오거나 자료 올리기</li>
-            <li>진단: 대화 분석이나 사전 테스트로 강점·약점 보기</li>
+            <li>진단: 대화 분석이나 사전평가로 강점·약점 보기</li>
             <li>공부: 부족한 개념부터 요약·퀴즈</li>
-            <li>확인: 사후 평가로 다시 풀어 보기</li>
+            <li>확인: 사후평가로 다시 풀어 보기</li>
           </ol>
           {courses.length > 0 && (
             <Button to="/" variant="secondary" className="mt-3 self-start">
