@@ -18,6 +18,7 @@ import {
   Card,
   Chip,
   EmptyState,
+  Disclosure,
   ErrorText,
   ScoreBar,
   StudyStatusBadge,
@@ -78,15 +79,11 @@ function LearningDesign({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
   if (!design) return null;
   const grounding = describeGrounding(design);
   return (
-    <Card
-      as="section"
-      aria-label="이 퀴즈를 만든 방법"
-      className="flex flex-col gap-3 p-5"
-    >
-      <h2 className="flex items-center gap-2 text-body font-semibold text-heading">
+    <div className="flex flex-col gap-3">
+      <p className="flex items-center gap-2 text-body font-semibold text-heading">
         <BookText size={18} className="text-primary" aria-hidden="true" />이
         퀴즈를 만든 방법
-      </h2>
+      </p>
       {design.bloomTargets.length > 0 && (
         <p className="flex flex-wrap items-center gap-1.5 text-caption text-ink-soft">
           묻고 싶었던 생각의 수준
@@ -122,11 +119,30 @@ function LearningDesign({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
             : '자료 없이 과목 개념으로 만든 퀴즈예요.'}
         </p>
       )}
-    </Card>
+    </div>
   );
 }
 
-function Assessment({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
+// 판단 이유(서버 코드 규칙). 위의 판정 문장과 다시 풀 개념 버튼이 결론이라, 이유는 접힌 "채점 기준" 안에 둔다
+function AssessmentReasons({ result }: { result: QuizResult }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-body font-semibold text-heading">이렇게 판단했어요</p>
+      <ul className="flex list-inside list-disc flex-col gap-1 text-body text-ink">
+        {result.assessment.reasons.map((reason) => (
+          <li key={reason}>{reason}</li>
+        ))}
+      </ul>
+      <p className="text-caption text-ink-muted">
+        AI가 아니라 정해진 규칙으로 판단해요. 문제가 적거나 채점이 덜 끝났으면
+        "추가 확인이 필요해요"라고 알려 줘요.
+      </p>
+    </div>
+  );
+}
+
+// 다음에 할 일: 다시 풀 개념과 AI가 제안한 다음 개념
+function NextSteps({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
   const { assessment } = result;
   const weak = assessment.byConcept.filter((concept) => concept.weak);
   // 준비됐으면 다음 단계·연관 분야를, 아니면 선수 지식을 먼저 보여 준다
@@ -137,29 +153,20 @@ function Assessment({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
   const suggestions = [...result.suggestions].sort(
     (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
   );
+  if (weak.length === 0 && suggestions.length === 0) return null;
   return (
     <Card
       as="section"
-      aria-labelledby="quiz-assessment"
+      aria-labelledby="quiz-next"
       className="flex flex-col gap-4 p-6"
     >
-      <h2 id="quiz-assessment" className="text-lg font-semibold text-heading">
-        {STATUS_TITLE[quiz.mode ?? 'none'][assessment.status]}
+      <h2 id="quiz-next" className="text-lg font-semibold text-heading">
+        다음에 할 일
       </h2>
-      <ul className="flex list-inside list-disc flex-col gap-1 text-body text-ink">
-        {assessment.reasons.map((reason) => (
-          <li key={reason}>{reason}</li>
-        ))}
-      </ul>
-      <p className="text-caption text-ink-muted">
-        채점 결과를 정해진 규칙으로 판단했어요. 문제가 적거나 채점이 덜 끝났으면
-        "추가 확인이 필요해요"라고 알려 줘요.
-      </p>
-
       {weak.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="font-semibold text-heading">
-            {quiz.mode === 'exam_prep' ? '틀린 개념 복습하기' : '보완할 개념'}
+          <p className="text-body text-ink">
+            틀린 개념을 한 번 더 풀어 보세요.
           </p>
           <div className="flex flex-wrap gap-2">
             {weak.map((concept) => (
@@ -192,8 +199,7 @@ function Assessment({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
             ))}
           </ul>
           <p className="mt-2 text-caption text-ink-soft">
-            AI가 문제를 만들 때 함께 제안한 개념이에요. 실제 학습 결과는 위의
-            판단을 보세요.
+            AI가 문제를 만들 때 함께 제안한 개념이에요.
           </p>
         </AiNote>
       )}
@@ -204,14 +210,8 @@ function Assessment({ quiz, result }: { quiz: Quiz; result: QuizResult }) {
 function Breakdown({ result }: { result: QuizResult }) {
   const { byType, byConcept } = result.assessment;
   return (
-    <Card
-      as="section"
-      aria-labelledby="quiz-breakdown"
-      className="flex flex-col gap-5 p-6"
-    >
-      <h2 id="quiz-breakdown" className="text-lg font-semibold text-heading">
-        유형별·개념별 결과
-      </h2>
+    <div className="flex flex-col gap-5">
+      <p className="text-body font-semibold text-heading">유형별·개념별 점수</p>
       {byType.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-3">
           {byType.map((type) => (
@@ -261,7 +261,7 @@ function Breakdown({ result }: { result: QuizResult }) {
           ))}
         </ul>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -347,26 +347,32 @@ function QuizResultContent({ quizId }: { quizId: number }) {
       {/* 체험 모드 채점은 실제 AI 판단처럼 보이지 않게 알린다 (대시보드와 같은 판단 근거 투명성) */}
       {mockData && (
         <InfoBox>
-          체험 모드에서는 AI가 채점하지 않아요. 미리 정해 둔 정답과 핵심 낱말로
-          자동 채점한 예시 결과예요.
+          체험 모드 예시예요. 문제·해설은 미리 써 두었고, AI 대신 정해 둔 정답과
+          핵심 낱말로 채점했어요.
         </InfoBox>
       )}
+      {/* 맨 위에는 결론(판정 한 줄 + 맞힌 문제 수)만 둔다. 점수 계산·판단 이유는 아래 "채점 기준"에 접어 둔다 */}
       <Card as="section" aria-label="점수" className="flex flex-col gap-3 p-6">
-        <h2 className="text-lg font-semibold text-heading">
+        <p className="text-caption text-ink-muted">
           {quiz.title}
-          {modeLabel && (
-            <span className="ml-2 text-body font-medium text-ink-muted">
-              {modeLabel}
-            </span>
-          )}
+          {modeLabel && ` · ${modeLabel}`}
+          {date && ` · ${date}`}
+        </p>
+        <h2 className="text-xl font-semibold text-heading">
+          {STATUS_TITLE[quiz.mode ?? 'none'][result.assessment.status]}
         </h2>
         <p className="text-body text-ink">
-          채점이 끝난 문제 점수{' '}
+          {result.totalCount}문제 중{' '}
           <strong className="text-2xl font-semibold text-primary">
-            {result.score}/{result.maxScore}점
+            {result.correctCount}문제
           </strong>{' '}
-          ({percent}%) · {result.totalCount}문제 중 {result.correctCount}문제
-          만점
+          맞혔어요
+          {/* 문제마다 1점이 아니면(서술형 부분 점수) 점수도 함께 */}
+          {result.maxScore !== result.totalCount && (
+            <span className="ml-2 text-caption text-ink-muted">
+              점수 {result.score}/{result.maxScore}점
+            </span>
+          )}
         </p>
         <ScoreBar value={percent} />
         {(result.pendingCount > 0 || result.reviewCount > 0) && (
@@ -403,9 +409,6 @@ function QuizResultContent({ quizId }: { quizId: number }) {
         >
           AI가 대기 중인 답을 다시 채점하는 중이에요.
         </AiWaitingStatus>
-        {date && (
-          <p className="text-caption text-ink-muted">{date}에 푼 결과</p>
-        )}
       </Card>
 
       {quiz.checkTopic && (
@@ -413,19 +416,18 @@ function QuizResultContent({ quizId }: { quizId: number }) {
           <CheckTopicResult quiz={quiz} />
         </AsyncBoundary>
       )}
-      <LearningDesign quiz={quiz} result={result} />
-      <Assessment quiz={quiz} result={result} />
-      <Breakdown result={result} />
+      <NextSteps quiz={quiz} result={result} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-heading">문제별 결과</h2>
         <AiLegend />
       </div>
-      <p className="-mt-2 text-body text-ink-soft">
-        {mockData
-          ? '체험 모드의 문제·정답·해설·모범 답안은 미리 써 둔 예시예요. 실제 서비스에서는 이 자리를 AI가 만들어요.'
-          : '문제와 정답·해설은 AI가 만들어서 틀릴 수 있어요. 이상한 문제는 자료와 함께 확인해 주세요.'}
-      </p>
+      {!mockData && (
+        <p className="-mt-2 text-body text-ink-soft">
+          문제와 해설은 AI가 만들어서 틀릴 수 있어요. 이상한 문제는 자료와 함께
+          확인해 주세요.
+        </p>
+      )}
 
       <ol className="flex flex-col gap-4">
         {quiz.questions.map((question, index) => {
@@ -443,6 +445,17 @@ function QuizResultContent({ quizId }: { quizId: number }) {
           );
         })}
       </ol>
+
+      {/* 판단 이유·점수 표·만든 방법은 근거라 지우지 않고 한곳에 접어 둔다(PDF 인쇄에서는 펼침) */}
+      <Card className="p-5">
+        <Disclosure label="채점 기준과 출제 방식 보기" printOpen>
+          <div className="flex flex-col gap-6 pt-2">
+            <AssessmentReasons result={result} />
+            <Breakdown result={result} />
+            <LearningDesign quiz={quiz} result={result} />
+          </div>
+        </Disclosure>
+      </Card>
 
       <div className="flex flex-wrap gap-2">
         <Button to={`/quizzes/${quizId}`}>다시 풀기</Button>
