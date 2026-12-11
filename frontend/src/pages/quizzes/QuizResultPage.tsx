@@ -460,7 +460,7 @@ function QuizResultContent({ quizId }: { quizId: number }) {
       <div className="flex flex-wrap gap-2">
         <Button to={`/quizzes/${quizId}`}>다시 풀기</Button>
         <Button to="/analysis" variant="secondary">
-          학습 대시보드 보기
+          학습분석 보기
         </Button>
         <Button to="/quizzes" variant="secondary">
           퀴즈 목록

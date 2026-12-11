@@ -431,7 +431,7 @@ function Dashboard() {
 function DashboardPage() {
   return (
     <SubPage
-      title="학습 대시보드"
+      title="학습분석"
       description="가져온 대화를 여러 AI가 따로 읽고, 개념마다 판단과 근거를 나란히 보여 줘요"
     >
       <ConsentRequiredNotice kind="analysis" where="dashboard" />

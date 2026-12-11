@@ -65,7 +65,7 @@ function ReasonLevels() {
           </ul>
         </div>
       </div>
-      <ExampleNote screen="학습 대시보드" />
+      <ExampleNote screen="학습분석" />
     </section>
   );
 }

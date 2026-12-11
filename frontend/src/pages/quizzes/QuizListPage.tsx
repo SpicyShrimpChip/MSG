@@ -45,7 +45,7 @@ function QuizList() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-body text-ink-soft">
-          퀴즈 {quizzes.length}개 · 개념별 결과는 학습 대시보드에서 대화 분석과
+          퀴즈 {quizzes.length}개 · 개념별 결과는 학습분석에서 대화 분석과
           나란히 볼 수 있어요
         </p>
         <Button to="/quizzes/new">퀴즈 만들기</Button>
