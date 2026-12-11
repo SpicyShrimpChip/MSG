@@ -62,7 +62,7 @@ function LayoutReasonPopover({ title, reason }: LayoutReasonPopoverProps) {
           setDismissed(false);
         }}
         onBlur={() => setFocused(false)}
-        className="inline-flex items-center gap-1 rounded-full bg-ai-chip px-2.5 py-1 text-caption font-medium text-ai hover:bg-ai-chip-hover"
+        className="inline-flex items-center gap-1 rounded-full bg-ai-chip px-2.5 py-1 text-caption font-medium text-ai hover:bg-ai-chip-hover print:hidden"
       >
         <Sparkles size={14} aria-hidden="true" />이 자리인 이유
         {/* 접근 이름이 보이는 글로 시작해야 음성 제어("이 자리인 이유 클릭")가 먹는다 */}

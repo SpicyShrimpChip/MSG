@@ -25,7 +25,7 @@ const EVIDENCE_KIND_LABEL: Record<JudgmentEvidence['kind'], string> = {
 function JudgmentCard({ judgment }: { judgment: ConceptJudgment }) {
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-line p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-0 max-sm:pb-0">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex break-inside-avoid items-center justify-between gap-2 print:-mb-24 print:pb-24">
         <p className="font-semibold text-heading">
           {PROVIDER_LABEL[judgment.provider]}의 판단
           {judgment.model && (
@@ -39,7 +39,7 @@ function JudgmentCard({ judgment }: { judgment: ConceptJudgment }) {
 
       {/* 서버가 근거를 확인하고 판단을 바꾼 경우: 코드가 정한 값이라 AI 상자가 아닌 회색 안내로 */}
       {judgment.adjustedReason && (
-        <p className="rounded-lg bg-surface-muted px-3 py-2 text-caption text-ink-soft">
+        <p className="break-inside-avoid rounded-lg bg-surface-muted px-3 py-2 text-caption text-ink-soft">
           모델은 '{UNDERSTANDING_LABEL[judgment.reportedStatus]}'로 냈지만,{' '}
           {judgment.adjustedReason}
         </p>
@@ -59,14 +59,14 @@ function JudgmentCard({ judgment }: { judgment: ConceptJudgment }) {
 
       {judgment.evidence.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-caption font-semibold text-ink-soft">
+          <p className="break-inside-avoid text-caption font-semibold text-ink-soft print:-mb-16 print:pb-16">
             근거 메시지 {judgment.evidence.length}개
           </p>
           <ul className="flex flex-col gap-1.5">
             {judgment.evidence.map((item) => (
               <li
                 key={item.messageId}
-                className="flex flex-col gap-1 rounded-lg bg-surface-muted px-3 py-2.5"
+                className="flex break-inside-avoid flex-col gap-1 rounded-lg bg-surface-muted px-3 py-2.5"
               >
                 <span className="flex flex-wrap items-center gap-1.5 text-caption font-semibold text-ink-soft">
                   {EVIDENCE_KIND_LABEL[item.kind]} · {item.conversationTitle}
@@ -117,7 +117,7 @@ function ConceptJudgments({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
+      <div className="flex break-inside-avoid flex-col gap-1 print:-mb-24 print:pb-24">
         <h3 className="font-semibold text-heading">모델별 판단</h3>
         <p className="text-caption text-ink-muted">
           {describeComparison(concept.comparison)}

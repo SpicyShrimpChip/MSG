@@ -27,7 +27,7 @@ function MasteryEvidence({ courseId, concept, mastery }: MasteryEvidenceProps) {
 
   return (
     <div className="flex flex-col gap-3 border-b border-line pb-5">
-      <div className="flex flex-col gap-1">
+      <div className="flex break-inside-avoid flex-col gap-1 print:-mb-24 print:pb-24">
         <h3 className="font-semibold text-heading">숙련도</h3>
         <p className="text-caption text-ink-muted">
           AI가 아니라 정해진 규칙으로 계산했어요.
@@ -44,13 +44,13 @@ function MasteryEvidence({ courseId, concept, mastery }: MasteryEvidenceProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-caption font-semibold text-ink-soft">
+        <p className="break-inside-avoid text-caption font-semibold text-ink-soft print:-mb-16 print:pb-16">
           이 단계를 계산한 기록
         </p>
         {hasQuiz || hasConversation ? (
           <ul className="flex flex-col gap-1.5">
             {hasQuiz && (
-              <li className="flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-lg bg-surface-muted px-3 py-2.5 text-body">
+              <li className="flex break-inside-avoid flex-wrap justify-between gap-x-3 gap-y-1 rounded-lg bg-surface-muted px-3 py-2.5 text-body">
                 <span className="font-semibold text-heading">
                   퀴즈 채점 {mastery.quizGradedCount}문제
                 </span>
@@ -62,7 +62,7 @@ function MasteryEvidence({ courseId, concept, mastery }: MasteryEvidenceProps) {
               </li>
             )}
             {hasConversation && mastery.conversationStatus && (
-              <li className="flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-lg bg-surface-muted px-3 py-2.5 text-body">
+              <li className="flex break-inside-avoid flex-wrap justify-between gap-x-3 gap-y-1 rounded-lg bg-surface-muted px-3 py-2.5 text-body">
                 <span className="font-semibold text-heading">
                   AI 대화 {mastery.conversationCount}개
                 </span>

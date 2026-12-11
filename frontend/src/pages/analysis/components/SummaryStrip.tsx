@@ -88,7 +88,8 @@ function Tile({
   );
 }
 
-const MORE_LINK = 'text-caption font-semibold text-primary hover:underline';
+const MORE_LINK =
+  'text-caption font-semibold text-primary hover:underline print:hidden';
 
 // 사전→사후평가 (과목 단위, 아래 자세한 비교 영역과 같은 조회라 다시 부르지 않는다)
 function AssessmentTile({ courseId }: { courseId: number }) {
