@@ -21,11 +21,27 @@ export const MENU: MenuGroup[] = [
     label: '학습자료',
     path: '/materials',
     children: [
-      { label: '내 과목', path: '/courses' },
-      { label: '내 학습자료', path: '/materials' },
-      { label: '자료 올리기', path: '/materials/upload' },
+      {
+        label: '내 과목',
+        path: '/courses',
+        description: '과목·시험 날짜·키워드',
+      },
+      {
+        label: '내 학습자료',
+        path: '/materials',
+        description: '올린 자료와 요약',
+      },
+      {
+        label: '자료 올리기',
+        path: '/materials/upload',
+        description: 'PDF·PPTX·TXT 파일',
+      },
       // 주소는 /analysis 아래지만 기록을 모으는 단계라 여기 둔다 (현재 위치 표시는 menuActive.currentMenuPath)
-      { label: 'AI 대화 가져오기', path: '/analysis/import' },
+      {
+        label: 'AI 대화 가져오기',
+        path: '/analysis/import',
+        description: 'ChatGPT·Claude·Gemini 기록',
+      },
     ],
   },
   // 화면이 대시보드 하나라 펼치지 않는다
