@@ -16,6 +16,7 @@ import {
   AiWaiting,
   AsyncBoundary,
   Button,
+  Disclosure,
   EmptyState,
   Notice,
   ResultBeam,
@@ -78,9 +79,9 @@ function AnalysisResult({
     () => sortByStudyOrder(run.concepts),
     [run.concepts],
   );
-  // 펼친 개념. 처음엔 공부 순서 첫 개념만 펼친다. 피드백으로 순서가 바뀌어도 펼친 개념은 그대로 둔다
+  // 펼친 개념. 처음엔 모두 접어 개념 목록과 아래 요약이 한 화면에 보이게 한다. 피드백으로 순서가 바뀌어도 펼친 개념은 그대로 둔다
   const [openConcepts, setOpenConcepts] = useState<ReadonlySet<string>>(
-    () => new Set(concepts[0] ? [concepts[0].concept] : []),
+    () => new Set<string>(),
   );
   const toggleConcept = (concept: string) =>
     setOpenConcepts((current) => {
@@ -111,11 +112,14 @@ function AnalysisResult({
           />
         );
       case 'models':
+        // 시연·공부 중에는 잘 보지 않는 정보라 접어 둔다. PDF로 받을 때는 펼쳐 찍는다
         return (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ModelStatusPanel models={run.models} layoutReason={reason} />
-            <AnalysisSummaryPanel run={run} />
-          </div>
+          <Disclosure label="AI 연결 상태와 분석 정보 보기" printOpen>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <ModelStatusPanel models={run.models} layoutReason={reason} />
+              <AnalysisSummaryPanel run={run} />
+            </div>
+          </Disclosure>
         );
     }
   };
@@ -164,7 +168,7 @@ function FailedAttemptNotice({
     <Notice icon={CircleAlert}>
       <p className="text-heading">
         {hasPreviousRun
-          ? `가장 최근 분석(${at})은 결과를 받지 못해 이전 분석 결과를 그대로 보여 드려요.`
+          ? `가장 최근 분석(${at})은 결과를 받지 못해 이전 분석 결과를 그대로 보여요.`
           : `분석(${at})을 시도했지만 결과를 받지 못했어요.`}
       </p>
       {attempt.message && <p>{attempt.message}</p>}
@@ -268,7 +272,7 @@ function CourseAnalysis({ course }: { course: Course }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
         <p className="text-body text-ink-soft">
-          모델 {providers.length}개 중 {configured}개 설정됨
+          AI {providers.length}개 중 {configured}개 연결됨
           {judged !== null && judged < configured && (
             <> · 지난 분석에서는 {judged}개만 판단했어요</>
           )}
@@ -320,7 +324,7 @@ function CourseAnalysis({ course }: { course: Course }) {
             }
           >
             {mockData
-              ? '체험 모드에서는 실제로 분석하지 않아요. 잠시 뒤 미리 만든 예시 결과를 보여 드려요.'
+              ? '체험 모드에서는 실제로 분석하지 않아요. 잠시 뒤 미리 만든 예시 결과가 나와요.'
               : '모델마다 대화를 따로 읽고 있어요. 다른 화면에 다녀와도 분석은 계속되고, 끝나면 이 화면에 결과가 나타나요.'}
           </AiWaiting>
         )}
@@ -354,7 +358,7 @@ function CourseAnalysis({ course }: { course: Course }) {
           <EmptyState
             icon={<ChartColumn size={24} aria-hidden="true" />}
             title="아직 이 과목을 분석하지 않았어요"
-            description="공부한 대화를 가져온 뒤 분석하기를 누르면, 여러 AI 모델이 따로 읽고 개념마다 판단을 비교해 보여 드려요. 대화 내보내기 파일은 PC 브라우저에서 받는 게 쉬워요."
+            description="공부한 대화를 가져온 뒤 분석하기를 누르면, 여러 AI가 따로 읽고 개념마다 판단을 나란히 보여 줘요. 대화 내보내기 파일은 PC 브라우저에서 받는 게 쉬워요."
             action={{ label: '대화 가져오기', to: '/analysis/import' }}
           />
         )
@@ -428,7 +432,7 @@ function DashboardPage() {
   return (
     <SubPage
       title="학습 대시보드"
-      description="가져온 대화를 여러 AI 모델이 따로 읽고, 개념마다 판단과 근거를 비교해 보여 드려요"
+      description="가져온 대화를 여러 AI가 따로 읽고, 개념마다 판단과 근거를 나란히 보여 줘요"
     >
       <ConsentRequiredNotice kind="analysis" where="dashboard" />
       <AsyncBoundary fallback={<DashboardSkeleton withCourseRow />}>

@@ -188,7 +188,7 @@ function VerificationSummary({ summary }: { summary: StudySummary }) {
             {summary.generatedBy?.provider.toUpperCase()} ·{' '}
             {summary.promptVersion} ·{' '}
             {summary.createdAt ? formatDate(summary.createdAt) : ''}
-            {summary.reused && ' · 저장한 요약을 다시 보여 드려요'}
+            {summary.reused && ' · 전에 만든 요약을 다시 보여 줘요'}
           </p>
         </div>
       </Disclosure>
@@ -400,7 +400,7 @@ function StudySummaryPanel({
       ) : summary.status === 'running' ? null : (
         <Notice icon={Sparkles} iconClassName="text-primary">
           아직 이 목적으로 만든 요약이 없어요. 아래에서 만들면 항목마다 자료
-          원문 근거를 확인해 보여 드려요.
+          원문에서 근거를 찾아 함께 보여 줘요.
         </Notice>
       )}
 
@@ -411,11 +411,11 @@ function StudySummaryPanel({
           notice={
             <>
               자료가 짧으면 전체를, 길면 핵심 개념이 나오는 부분만 골라 최대
-              12,000자를 외부 생성형 AI로 보내요. 이메일·전화번호 같은
-              개인정보로 보이는 부분은 가리고 보내고, 어디를 가렸는지 요약 위에
-              알려 드려요. 이름·주소·학번처럼 형식으로 찾을 수 없는 정보는
-              가리지 못하니 자료에서 직접 지워 주세요. 같은 파일·같은 목적의
-              요약은 저장해 두고 다시 써요.
+              12,000자를 외부 AI로 보내요. 이메일·전화번호 같은 개인정보로
+              보이는 부분은 가리고 보내고, 어디를 가렸는지 요약 위에 알려 줘요.
+              이름·주소·학번처럼 형식으로 찾을 수 없는 정보는 가리지 못하니
+              자료에서 직접 지워 주세요. 같은 파일·같은 목적의 요약은 저장해
+              두고 다시 써요.
             </>
           }
           blockedReason={blockedReason}
@@ -423,8 +423,8 @@ function StudySummaryPanel({
           onConfirmedChange={setConfirmed}
           confirmLabel={
             <>
-              이 자료의 본문을 외부 생성형 AI로 보내는 것을 확인했어요. 본인이
-              이용 권한이 있는 자료예요.
+              이 자료의 본문을 외부 AI로 보내는 것을 확인했어요. 본인이 이용
+              권한이 있는 자료예요.
             </>
           }
           error={mutation.error}

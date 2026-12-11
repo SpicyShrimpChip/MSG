@@ -454,9 +454,9 @@ function QuizCreateForm({ me }: { me: User | null }) {
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-body font-semibold text-heading">
-            평가할 인지 수준{' '}
+            어떤 생각을 묻는 문제로 낼까요{' '}
             <span className="font-medium text-ink-muted">
-              (개정 블룸 분류, 난이도와 별개)
+              (난이도와 따로예요)
             </span>
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -495,16 +495,14 @@ function QuizCreateForm({ me }: { me: User | null }) {
             })}
           </div>
           <p className="text-caption text-ink-muted">
-            학습 모드마다 평가하려는 능력이 달라 기본 수준이 달라요(시험 대비:
-            기억~분석, 자기개발: 이해~평가, 업무 활용: 적용~창조). 문제마다 AI가
-            수준을 정하고, 고른 수준 안인지·창조는 서술형인지 같은 형식만
-            자동으로 확인해요. 실제로 그 수준의 생각을 요구하는지까지는 판정하지
-            않아요.
+            공부 목적에 맞춰 기본값을 골라 뒀어요. AI가 문제마다 수준을 정하고,
+            고른 수준 안에서 냈는지만 자동으로 확인해요. 문제가 정말 그 수준의
+            생각을 묻는지는 확인하지 못해요.
           </p>
           {bloomLevels.length === 0 && (
             <p role="alert" className="text-caption text-danger">
-              인지 수준을 하나 이상 골라 주세요. 창조 수준은 서술형이 있을 때만
-              평가할 수 있어요.
+              하나 이상 골라 주세요. 창조는 서술형 문제가 있을 때만 고를 수
+              있어요.
             </p>
           )}
         </fieldset>
@@ -572,8 +570,8 @@ function QuizCreateForm({ me }: { me: User | null }) {
                     checked={contentConsent}
                     onChange={setContentConsent}
                   >
-                    이 자료의 본문 일부를 외부 생성형 AI로 보내는 것을
-                    확인했어요. 본인이 이용 권한이 있는 자료예요.
+                    이 자료의 본문 일부를 외부 AI로 보내는 것을 확인했어요.
+                    본인이 이용 권한이 있는 자료예요.
                   </Checkbox>
                 )}
               </>
@@ -680,8 +678,8 @@ function QuizCreateForm({ me }: { me: User | null }) {
       {mockData && (
         <p className="text-body text-ink-soft">
           체험 모드에서는 AI가 문제를 만들지 않아요. 고른 과목·개념에 맞춰 미리
-          만든 예시 문제에서 골라 드려요. 예시 문제가 모자라면 고른 개수보다
-          적게 나와요.
+          만든 예시 문제에서 골라요. 예시 문제가 모자라면 고른 개수보다 적게
+          나와요.
         </p>
       )}
 
@@ -708,11 +706,11 @@ function QuizCreateForm({ me }: { me: User | null }) {
         </Button>
         {ai.available && ai.generation && (
           <span className="flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
-            문제를 만드는 모델
+            문제를 만드는 AI
             <Chip>{ai.generation.provider.toUpperCase()}</Chip>
             {ai.grading.length > 0 && (
               <>
-                <span className="ml-2">AI 채점 모델</span>
+                <span className="ml-2">채점하는 AI</span>
                 {ai.grading.map((item) => (
                   <Chip key={item.provider}>{item.provider.toUpperCase()}</Chip>
                 ))}

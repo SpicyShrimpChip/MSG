@@ -44,7 +44,9 @@ function MasteryEvidence({ courseId, concept, mastery }: MasteryEvidenceProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-caption font-semibold text-ink-soft">반영한 근거</p>
+        <p className="text-caption font-semibold text-ink-soft">
+          이 단계를 계산한 기록
+        </p>
         {hasQuiz || hasConversation ? (
           <ul className="flex flex-col gap-1.5">
             {hasQuiz && (
@@ -95,9 +97,8 @@ function MasteryEvidence({ courseId, concept, mastery }: MasteryEvidenceProps) {
       )}
 
       <p className="text-caption text-ink-muted">
-        퀴즈 결과를 대화보다 무겁게 반영해요. 반영 비율과 기준은 초기값이라
-        사용자 테스트 뒤 조정해요. (산식 버전{' '}
-        {formulaMajor(mastery.formulaVersion)})
+        퀴즈 결과를 대화보다 무겁게 쳐요. 기준은 처음 정한 값이라 바뀔 수
+        있어요. (계산 방식 v{formulaMajor(mastery.formulaVersion)})
       </p>
 
       <MasteryTrend history={mastery.history} />

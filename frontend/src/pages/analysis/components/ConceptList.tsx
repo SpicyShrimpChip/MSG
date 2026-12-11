@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { AiBadge, Chip } from '@/components';
+import { AiBadge, Chip, Disclosure } from '@/components';
 import type { ConceptResult, ModelRun } from '@/types';
 import {
   FEEDBACK_LABEL,
@@ -82,7 +82,7 @@ function ConceptRow({
               <Chip>{FEEDBACK_LABEL[concept.feedback.feedback]}</Chip>
             )}
           </span>
-          <span className="text-caption text-ink-soft">
+          <span className="text-body text-ink-soft">
             {describeComparison(concept.comparison)}
           </span>
         </span>
@@ -97,7 +97,7 @@ function ConceptRow({
         {/* 좁은 화면에서는 둘째 줄로 내려간다. 휴대폰에서는 번호 칸까지 써서 카드 폭 전체로 */}
         <span className="col-span-3 col-start-1 sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
           {concept.mastery ? (
-            <MasteryMeter level={concept.mastery.level} fill />
+            <MasteryMeter level={concept.mastery.level} size="lg" fill />
           ) : (
             <span className="text-caption text-ink-muted">숙련도 계산 전</span>
           )}
@@ -153,7 +153,7 @@ function ConceptRow({
             {activity && (
               <p className="flex flex-wrap items-center gap-1.5 rounded-xl border border-ai-border bg-ai-soft px-4 py-3 text-body text-ai">
                 <AiBadge />
-                추천 공부 방법: {activity}
+                이렇게 공부해 보세요: {activity}
               </p>
             )}
             <ConceptJudgments concept={concept} models={models} />
@@ -189,9 +189,18 @@ function ConceptList({
   return (
     <Panel
       title="공부할 순서대로 본 개념"
-      description="순서는 정해진 규칙으로 정해요: 더 공부하겠다고 고른 개념이 먼저예요. 숙련도가 나온 개념은 보완 필요, 보통 순이고 강점은 맨 뒤예요. 숙련도가 아직 근거 부족이면 모델 판단(이해 부족, 부분 이해, 의견이 갈린 개념, 근거 부족, 이해) 순으로 놓아요. 'GPT 판단'처럼 모델 이름이 붙은 칸은 모델마다의 판단이고, 숙련도는 퀴즈와 대화 판단을 규칙으로 계산한 단계예요. 줄을 누르면 근거가 펼쳐져요."
+      description="줄을 누르면 그렇게 판단한 근거가 펼쳐져요."
       layoutReason={layoutReason}
     >
+      <Disclosure label="순서는 어떻게 정하나요?" printOpen className="mb-4">
+        <p className="text-caption leading-relaxed text-ink-soft">
+          더 공부하겠다고 고른 개념이 먼저예요. 숙련도가 나온 개념은 보완 필요,
+          보통 순이고 강점은 맨 뒤예요. 숙련도가 아직 근거 부족이면 AI 판단(이해
+          부족, 부분 이해, 의견이 갈린 개념, 근거 부족, 이해) 순으로 놓아요.
+          'GPT 판단'처럼 이름이 붙은 칸은 AI마다의 판단이고, 숙련도는 퀴즈와
+          대화 판단을 정해진 규칙으로 계산한 단계예요.
+        </p>
+      </Disclosure>
       {concepts.length === 0 ? (
         <p className="text-body text-ink-soft">
           이 과목 키워드로 판단한 개념이 없어요.

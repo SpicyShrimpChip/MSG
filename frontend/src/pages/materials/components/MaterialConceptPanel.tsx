@@ -226,8 +226,8 @@ function ConceptCard({
                   checked={confirmed}
                   onChange={setConfirmed}
                 >
-                  이 자료의 본문 발췌(최대 12,000자)를 외부 생성형 AI로 보내는
-                  것을 확인했어요. 본인이 이용 권한이 있는 자료예요.
+                  이 자료의 본문 일부(12,000자까지)를 외부 AI로 보내는 것을
+                  확인했어요. 본인이 이용 권한이 있는 자료예요.
                 </Checkbox>
               )}
               <ErrorText error={mutation.error} />
@@ -270,7 +270,7 @@ function ConceptCard({
   );
 }
 
-// 자료에서 뽑은 핵심 개념 + 개념별 자세한 설명 + 뽑기. 뽑기·설명은 자료 본문 발췌를 외부 AI로 보내므로
+// 자료에서 뽑은 핵심 개념 + 개념별 자세한 설명 + 뽑기. 뽑기·설명은 자료 본문 일부를 외부 AI로 보내므로
 // 운영 설정·AI 퀴즈 처리 동의·이번 요청의 확인이 모두 있어야 한다. 개념은 이름과 근거 문장이 자료 본문에 실제로 있는 것만 서버가 저장한다
 function MaterialConceptPanel({
   materialId,
@@ -357,11 +357,11 @@ function MaterialConceptPanel({
         title={concepts.length === 0 ? '핵심 개념 뽑기' : '핵심 개념 다시 뽑기'}
         notice={
           <>
-            자료 본문 앞부분(최대 12,000자, PDF는 100쪽까지)을 외부 생성형 AI로
-            보내 개념 후보를 받아요. 이메일·전화번호 같은 개인정보로 보이는
-            부분은 가리고 보내요. 이름·주소·학번처럼 형식으로 찾을 수 없는
-            정보는 가리지 못하니 자료에서 직접 지워 주세요. 다시 뽑으면 지금
-            개념과 자세한 설명은 새 결과로 바뀌어요.
+            자료 본문 앞부분(최대 12,000자, PDF는 100쪽까지)을 외부 AI로 보내
+            개념 후보를 받아요. 이메일·전화번호 같은 개인정보로 보이는 부분은
+            가리고 보내요. 이름·주소·학번처럼 형식으로 찾을 수 없는 정보는
+            가리지 못하니 자료에서 직접 지워 주세요. 다시 뽑으면 지금 개념과
+            자세한 설명은 새 결과로 바뀌어요.
           </>
         }
         blockedReason={blockedReason}
@@ -369,8 +369,8 @@ function MaterialConceptPanel({
         onConfirmedChange={setConfirmed}
         confirmLabel={
           <>
-            이 자료의 본문 발췌를 외부 생성형 AI로 보내는 것을 확인했어요.
-            본인이 이용 권한이 있는 자료예요.
+            이 자료의 본문 일부를 외부 AI로 보내는 것을 확인했어요. 본인이 이용
+            권한이 있는 자료예요.
           </>
         }
         error={mutation.error}

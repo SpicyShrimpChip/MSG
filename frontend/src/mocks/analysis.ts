@@ -442,7 +442,8 @@ const RUN: AnalysisRun = {
   ],
   // 목업에서만 동적 배치 예시를 보여 준다 (백엔드는 아직 배치를 주지 않는다)
   layout: {
-    aiSummary: '이해 부족과 의견이 갈린 개념이 있어 그 개념부터 펼쳐 두었어요.',
+    aiSummary:
+      '전체 상태를 먼저 보여 주고, 이해 부족과 의견이 갈린 개념을 목록 맨 앞에 두었어요.',
     basis: {
       notUnderstoodCount: 1,
       disagreementCount: 1,
@@ -450,16 +451,16 @@ const RUN: AnalysisRun = {
     },
     items: [
       {
-        component: 'concepts',
+        component: 'summary',
         order: 1,
         size: 'wide',
-        aiReason: '이해 부족·의견이 갈린 개념부터 펼쳐 보게',
+        aiReason: '개념 단계와 평가 결과를 먼저 한눈에 보게',
       },
       {
-        component: 'summary',
+        component: 'concepts',
         order: 2,
         size: 'wide',
-        aiReason: '전체 개념 단계와 평가 결과를 이어서 보게',
+        aiReason: '이해 부족·의견이 갈린 개념부터 살펴보게',
       },
       {
         component: 'models',

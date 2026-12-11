@@ -76,12 +76,12 @@ export const VERIFICATION_LABEL: Record<VerificationStatus, string> = {
 };
 
 export const BEHAVIOR_LABEL: Record<LearningBehavior, string> = {
-  confusion_expressed: '이해 부족 표현',
-  re_explanation_request: '재설명 요청',
-  deepening_question: '심화 질문',
-  incorrect_explanation: '잘못된 자기 설명',
-  correct_explanation: '정확한 자기 설명',
-  application: '새 상황에 적용',
+  confusion_expressed: '헷갈린다고 함',
+  re_explanation_request: '다시 설명해 달라고 함',
+  deepening_question: '더 깊이 물어봄',
+  incorrect_explanation: '스스로 한 설명이 틀림',
+  correct_explanation: '스스로 한 설명이 맞음',
+  application: '다른 상황에 써 봄',
   no_signal: '판단 근거 없음',
 };
 

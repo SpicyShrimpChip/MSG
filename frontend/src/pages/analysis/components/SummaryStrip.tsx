@@ -63,7 +63,7 @@ const OPINIONS: {
   icon: LucideIcon;
 }[] = [
   { key: 'unanimous', label: '모두 같음', icon: Equal },
-  { key: 'majority', label: '다수가 같음', icon: Users },
+  { key: 'majority', label: '대부분 같음', icon: Users },
   { key: 'disagreement', label: '의견이 갈림', icon: ArrowLeftRight },
 ];
 
@@ -220,9 +220,6 @@ function ProgressTile({ courseId }: { courseId: number }) {
         </span>
       </p>
       <ScoreBar value={progress.percent} />
-      <p className="text-caption text-ink-soft">
-        학습 완료 {progress.percent}%
-      </p>
     </Tile>
   );
 }
@@ -242,7 +239,20 @@ function SummaryStrip({ run, layoutReason }: SummaryStripProps) {
       layoutReason={layoutReason}
     >
       <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-x-6">
+        {/* 칸마다 큰 숫자 하나 + 한 줄. 숙련도는 바로 할 일(보완 필요)을, 모델 의견은 차별점(의견이 갈림)을 크게 둔다 */}
         <Tile label={`개념별 숙련도 · ${overview.total}개`}>
+          <p
+            className={cn(
+              'inline-flex items-center gap-1.5 text-2xl font-semibold',
+              overview.mastery.needs_work > 0
+                ? 'text-weakness'
+                : 'text-heading',
+            )}
+          >
+            <CircleAlert size={22} aria-hidden="true" />
+            {MASTERY_LABEL.needs_work} {overview.mastery.needs_work}
+            <span className="text-lg">개</span>
+          </p>
           <div
             className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
             aria-hidden="true"
@@ -257,55 +267,52 @@ function SummaryStrip({ run, layoutReason }: SummaryStripProps) {
               ),
             )}
           </div>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
-            {STAGES.map((stage) => {
-              const Icon = stage.icon;
-              return (
-                <li
-                  key={stage.level}
-                  className="flex items-center justify-between gap-1 text-caption"
-                >
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 font-semibold',
-                      stage.text,
-                    )}
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-caption">
+            {STAGES.filter((stage) => stage.level !== 'needs_work').map(
+              (stage) => {
+                const Icon = stage.icon;
+                return (
+                  <li
+                    key={stage.level}
+                    className={cn('inline-flex items-center gap-1', stage.text)}
                   >
                     <Icon size={14} aria-hidden="true" />
                     {MASTERY_LABEL[stage.level]}
-                  </span>
-                  <span className="font-semibold text-heading">
-                    {overview.mastery[stage.level]}
-                  </span>
-                </li>
-              );
-            })}
+                    <span className="font-semibold text-heading">
+                      {overview.mastery[stage.level]}
+                    </span>
+                  </li>
+                );
+              },
+            )}
           </ul>
         </Tile>
 
         <Tile label="모델들의 의견">
-          <ul className="flex flex-col gap-1.5">
-            {OPINIONS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li
-                  key={item.key}
-                  className="flex items-center justify-between gap-2 text-body"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-heading">
-                    <Icon
-                      size={16}
-                      aria-hidden="true"
-                      className="text-primary"
-                    />
+          <p className="inline-flex items-center gap-1.5 text-2xl font-semibold text-heading">
+            <ArrowLeftRight
+              size={22}
+              aria-hidden="true"
+              className="text-primary"
+            />
+            의견이 갈림 {overview.comparison.disagreement}
+            <span className="text-lg">개</span>
+          </p>
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-ink-soft">
+            {OPINIONS.filter((item) => item.key !== 'disagreement').map(
+              (item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.key} className="inline-flex items-center gap-1">
+                    <Icon size={14} aria-hidden="true" />
                     {item.label}
-                  </span>
-                  <span className="font-semibold text-heading">
-                    {overview.comparison[item.key]}개
-                  </span>
-                </li>
-              );
-            })}
+                    <span className="font-semibold text-heading">
+                      {overview.comparison[item.key]}
+                    </span>
+                  </li>
+                );
+              },
+            )}
           </ul>
           {overview.comparison.singleModel > 0 && (
             <p className="text-caption text-ink-muted">

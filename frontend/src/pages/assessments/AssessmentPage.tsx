@@ -274,7 +274,7 @@ function MaterialAssessment({
             </Checkbox>
             {useContent && (
               <Checkbox checked={contentConsent} onChange={setContentConsent}>
-                이 자료의 본문을 문제를 만들기 위해 외부 생성형 AI로 보내는 것을
+                이 자료의 본문을 문제를 만들기 위해 외부 AI로 보내는 것을
                 확인했어요. 본인이 이용 권한이 있는 자료예요.
                 <span className="block text-caption text-ink-soft">
                   이메일·전화번호 같은 개인정보로 보이는 부분은 가리고 보내요.
