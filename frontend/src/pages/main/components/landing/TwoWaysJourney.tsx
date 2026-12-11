@@ -47,7 +47,7 @@ function TwoWaysJourney() {
           </li>
           <li>
             <small>마무리</small>
-            <b>사전·사후평가</b>
+            <b>사후평가</b>
           </li>
         </ul>
       </div>
