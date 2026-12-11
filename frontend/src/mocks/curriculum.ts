@@ -270,7 +270,7 @@ export async function mockGetCurriculum(courseId: number): Promise<Curriculum> {
               concept: '대동법',
               stage: 'review',
               reasons: [
-                '퀴즈에서 채점이 끝난 6문제의 득점은 2/6점(33%)이에요.',
+                '퀴즈 6문제에서 6점 중 2점을 받았어요.',
                 '득점률이 보완 기준(60%)보다 낮아요.',
                 '대화 분석에서 세 모델 모두 이해 부족으로 봤어요.',
               ],

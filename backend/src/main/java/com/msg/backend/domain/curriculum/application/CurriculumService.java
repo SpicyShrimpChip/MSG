@@ -122,8 +122,8 @@ public class CurriculumService {
 				|| agreed.getStatus() == UnderstandingStatus.PARTIAL);
 
 		if (hasQuiz) {
-			reasons.add("퀴즈에서 채점이 끝난 " + stat.gradedCount() + "문제의 득점은 " + stat.score() + "/" + stat.maxScore()
-					+ "점(" + Math.round(rate * 100) + "%)이에요.");
+			// 홈 "오늘 할 일"·커리큘럼 "왜 먼저 공부하나요?"에 그대로 보이는 문장이라 쉬운 말로 쓴다
+			reasons.add("퀴즈 " + stat.gradedCount() + "문제에서 " + stat.maxScore() + "점 중 " + stat.score() + "점을 받았어요.");
 		}
 		if (unsettled) {
 			reasons.add("채점을 기다리거나 확인이 필요한 답이 " + (stat.pendingCount() + stat.reviewCount())
