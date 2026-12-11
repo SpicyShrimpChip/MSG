@@ -9,12 +9,33 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button, Card, FileDropZone, Notice } from '@/components';
+import { useMockData } from '@/store';
 import {
   formatDateTime,
   type ClaudeManifest,
   type MergedImport,
 } from '@/utils';
 import { readExportFilesOffThread } from '@/utils/conversation/worker/client';
+
+// 체험용 예시 대화 파일 (public/sample, 지어낸 대화). 내보내기 파일이 없는 체험 사용자가 같은 흐름을 따라가게
+// ChatGPT 형식(색채학 기초)과 Claude 형식(한국사)을 한꺼번에 올린 것처럼 읽는다. 로그인 사용자에게는 보여 주지 않는다
+// (가짜 대화가 실제 분석에 섞이지 않게)
+const SAMPLE_FILES = [
+  'chatgpt-conversations.json',
+  'claude-conversations.json',
+];
+
+async function loadSampleFiles(): Promise<File[]> {
+  return Promise.all(
+    SAMPLE_FILES.map(async (name) => {
+      const response = await fetch(`${import.meta.env.BASE_URL}sample/${name}`);
+      if (!response.ok) throw new Error(`예시 파일을 받지 못했어요: ${name}`);
+      return new File([await response.blob()], `예시-${name}`, {
+        type: 'application/json',
+      });
+    }),
+  );
+}
 
 // 서비스별 내보내기 도움말 (ExportHelpPage)
 const EXPORT_HELP_LINKS = [
@@ -116,6 +137,7 @@ function ManifestBody({
 }
 
 function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
+  const mockData = useMockData();
   const [reading, setReading] = useState(false);
   // 파일별 오류(형식이 다름 등)는 결과에 담겨 오고, 이건 읽기 자체가 멈춘 경우(브라우저가 파일을 못 엶·메모리 부족 등)다
   const [readFailed, setReadFailed] = useState(false);
@@ -126,6 +148,19 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
     setReadFailed(false);
     try {
       onLoaded(await readExportFilesOffThread(files));
+    } catch {
+      setReadFailed(true);
+    } finally {
+      setReading(false);
+    }
+  };
+
+  // 예시 파일도 올린 파일과 같은 길(브라우저 안 읽기)로 처리한다
+  const handleSample = async () => {
+    setReading(true);
+    setReadFailed(false);
+    try {
+      onLoaded(await readExportFilesOffThread(await loadSampleFiles()));
     } catch {
       setReadFailed(true);
     } finally {
@@ -166,6 +201,22 @@ function FileStep({ imported, onLoaded, onNext }: FileStepProps) {
         description="ChatGPT, Claude, Gemini에서 받은 zip을 압축 풀지 않고 올려도 돼요. 여러 개면 한꺼번에 골라 주세요."
         onFiles={(files) => void handleFiles(files)}
       />
+
+      {mockData && (
+        <div className="-mt-2 flex flex-col items-start gap-1.5 rounded-xl border border-line p-4">
+          <p className="text-body text-ink-soft">
+            내보내기 파일이 없으면 지어낸 예시 대화(ChatGPT 4개·Claude 2개)로 해
+            볼 수 있어요.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => void handleSample()}
+            disabled={reading}
+          >
+            예시 대화로 해 보기
+          </Button>
+        </div>
+      )}
 
       <div className="-mt-2 flex flex-col gap-1 text-body text-ink-soft">
         <p>내보내기 신청과 파일 받기는 PC 브라우저에서 하는 게 쉬워요.</p>

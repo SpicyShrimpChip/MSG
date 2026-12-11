@@ -1,0 +1,130 @@
+[
+  {
+    "uuid": "sample-claude-1",
+    "name": "조선 후기 세금 제도 정리",
+    "created_at": "2026-10-03T19:20:00+09:00",
+    "updated_at": "2026-10-03T19:20:00+09:00",
+    "chat_messages": [
+      {
+        "uuid": "sample-claude-1-m0",
+        "sender": "human",
+        "created_at": "2026-10-03T19:20:00+09:00",
+        "text": "조선 후기에 세금 제도가 어떻게 바뀌었어?",
+        "content": [
+          {
+            "type": "text",
+            "text": "조선 후기에 세금 제도가 어떻게 바뀌었어?"
+          }
+        ],
+        "files": [],
+        "attachments": []
+      },
+      {
+        "uuid": "sample-claude-1-m1",
+        "sender": "assistant",
+        "created_at": "2026-10-03T19:20:00+09:00",
+        "text": "크게 세 가지예요. 땅에 매기는 세금(전세)은 영정법, 특산물로 내던 공납은 대동법, 군대 대신 내던 군포는 균역법으로 바뀌었어요.",
+        "content": [
+          {
+            "type": "text",
+            "text": "크게 세 가지예요. 땅에 매기는 세금(전세)은 영정법, 특산물로 내던 공납은 대동법, 군대 대신 내던 군포는 균역법으로 바뀌었어요."
+          }
+        ],
+        "files": [],
+        "attachments": []
+      },
+      {
+        "uuid": "sample-claude-1-m2",
+        "sender": "human",
+        "created_at": "2026-10-03T19:20:00+09:00",
+        "text": "대동법은 뭘 바꾼 거야?",
+        "content": [
+          {
+            "type": "text",
+            "text": "대동법은 뭘 바꾼 거야?"
+          }
+        ],
+        "files": [],
+        "attachments": []
+      },
+      {
+        "uuid": "sample-claude-1-m3",
+        "sender": "assistant",
+        "created_at": "2026-10-03T19:20:00+09:00",
+        "text": "집집마다 특산물로 내던 공납을 땅 넓이에 따라 쌀 등으로 내게 바꾼 제도예요. 광해군 때 경기도부터 시작했어요.",
+        "content": [
+          {
+            "type": "text",
+            "text": "집집마다 특산물로 내던 공납을 땅 넓이에 따라 쌀 등으로 내게 바꾼 제도예요. 광해군 때 경기도부터 시작했어요."
+          }
+        ],
+        "files": [],
+        "attachments": []
+      },
+      {
+        "uuid": "sample-claude-1-m4",
+        "sender": "human",
+        "created_at": "2026-10-03T19:20:00+09:00",
+        "text": "그럼 균역법은?",
+        "content": [
+          {
+            "type": "text",
+            "text": "그럼 균역법은?"
+          }
+        ],
+        "files": [],
+        "attachments": []
+      },
+      {
+        "uuid": "sample-claude-1-m5",
+        "sender": "assistant",
+        "created_at": "2026-10-03T19:20:00+09:00",
+        "text": "영조 때 군포를 2필에서 1필로 줄인 제도예요. 모자란 몫은 결작과 어염세 등으로 채웠어요.",
+        "content": [
+          {
+            "type": "text",
+            "text": "영조 때 군포를 2필에서 1필로 줄인 제도예요. 모자란 몫은 결작과 어염세 등으로 채웠어요."
+          }
+        ],
+        "files": [],
+        "attachments": []
+      }
+    ]
+  },
+  {
+    "uuid": "sample-claude-2",
+    "name": "저녁 메뉴 추천",
+    "created_at": "2026-10-06T18:10:00+09:00",
+    "updated_at": "2026-10-06T18:10:00+09:00",
+    "chat_messages": [
+      {
+        "uuid": "sample-claude-2-m0",
+        "sender": "human",
+        "created_at": "2026-10-06T18:10:00+09:00",
+        "text": "오늘 저녁 뭐 먹을지 추천해 줘. 간단한 거로",
+        "content": [
+          {
+            "type": "text",
+            "text": "오늘 저녁 뭐 먹을지 추천해 줘. 간단한 거로"
+          }
+        ],
+        "files": [],
+        "attachments": []
+      },
+      {
+        "uuid": "sample-claude-2-m1",
+        "sender": "assistant",
+        "created_at": "2026-10-06T18:10:00+09:00",
+        "text": "김치볶음밥이나 계란말이처럼 금방 만드는 메뉴는 어때요? 냉장고에 있는 재료를 알려 주시면 더 맞춰 볼게요.",
+        "content": [
+          {
+            "type": "text",
+            "text": "김치볶음밥이나 계란말이처럼 금방 만드는 메뉴는 어때요? 냉장고에 있는 재료를 알려 주시면 더 맞춰 볼게요."
+          }
+        ],
+        "files": [],
+        "attachments": []
+      }
+    ]
+  }
+]

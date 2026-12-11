@@ -1,0 +1,358 @@
+[
+  {
+    "id": "sample-gpt-1",
+    "conversation_id": "sample-gpt-1",
+    "title": "빛과 색 복습",
+    "create_time": 1790943000.0,
+    "update_time": 1790943240.0,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "message": null,
+        "parent": null,
+        "children": ["sample-gpt-1-m0"]
+      },
+      "sample-gpt-1-m0": {
+        "id": "sample-gpt-1-m0",
+        "parent": "root",
+        "children": ["sample-gpt-1-m1"],
+        "message": {
+          "id": "sample-gpt-1-m0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1790943000.0,
+          "content": {
+            "content_type": "text",
+            "parts": ["화면 색은 어떻게 만들어져?"]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-1-m1": {
+        "id": "sample-gpt-1-m1",
+        "parent": "sample-gpt-1-m0",
+        "children": ["sample-gpt-1-m2"],
+        "message": {
+          "id": "sample-gpt-1-m1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1790943040.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "화면은 빛의 삼원색인 빨강·초록·파랑 빛 세 가지를 섞어서 색을 만들어요. 셋을 다 켜면 흰색이 돼요."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-1-m2": {
+        "id": "sample-gpt-1-m2",
+        "parent": "sample-gpt-1-m1",
+        "children": ["sample-gpt-1-m3"],
+        "message": {
+          "id": "sample-gpt-1-m2",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1790943080.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "그럼 빨강 빛이랑 초록 빛을 섞으면 갈색이야? 물감이랑 뭐가 달라?"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-1-m3": {
+        "id": "sample-gpt-1-m3",
+        "parent": "sample-gpt-1-m2",
+        "children": ["sample-gpt-1-m4"],
+        "message": {
+          "id": "sample-gpt-1-m3",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1790943120.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "빛은 섞을수록 밝아져서 빨강과 초록 빛을 섞으면 노랑이 돼요. 섞을수록 어두워지는 건 물감이에요. 물감과 인쇄 잉크는 색의 삼원색인 청록·자홍·노랑을 섞어요."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-1-m4": {
+        "id": "sample-gpt-1-m4",
+        "parent": "sample-gpt-1-m3",
+        "children": ["sample-gpt-1-m5"],
+        "message": {
+          "id": "sample-gpt-1-m4",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1790943160.0,
+          "content": {
+            "content_type": "text",
+            "parts": ["그럼 프린터 잉크는 왜 색이 달라?"]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-1-m5": {
+        "id": "sample-gpt-1-m5",
+        "parent": "sample-gpt-1-m4",
+        "children": [],
+        "message": {
+          "id": "sample-gpt-1-m5",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1790943200.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "프린터는 종이에 잉크를 얹어서, 빛이 아니라 색의 삼원색으로 색을 만들어요. 세 잉크를 섞어도 진한 검정이 잘 안 나와서 검정 잉크를 따로 써요."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    },
+    "current_node": "sample-gpt-1-m5"
+  },
+  {
+    "id": "sample-gpt-2",
+    "conversation_id": "sample-gpt-2",
+    "title": "보색이랑 색온도 정리",
+    "create_time": 1791199800.0,
+    "update_time": 1791200040.0,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "message": null,
+        "parent": null,
+        "children": ["sample-gpt-2-m0"]
+      },
+      "sample-gpt-2-m0": {
+        "id": "sample-gpt-2-m0",
+        "parent": "root",
+        "children": ["sample-gpt-2-m1"],
+        "message": {
+          "id": "sample-gpt-2-m0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1791199800.0,
+          "content": {
+            "content_type": "text",
+            "parts": ["보색이 정확히 뭐야?"]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-2-m1": {
+        "id": "sample-gpt-2-m1",
+        "parent": "sample-gpt-2-m0",
+        "children": ["sample-gpt-2-m2"],
+        "message": {
+          "id": "sample-gpt-2-m1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1791199840.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "색 동그라미에서 서로 마주 보는 두 색이 보색이에요. 빛에서는 빨강과 청록, 초록과 자홍, 파랑과 노랑이 보색이에요. 나란히 두면 서로 더 또렷해 보여요."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-2-m2": {
+        "id": "sample-gpt-2-m2",
+        "parent": "sample-gpt-2-m1",
+        "children": ["sample-gpt-2-m3"],
+        "message": {
+          "id": "sample-gpt-2-m2",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1791199880.0,
+          "content": {
+            "content_type": "text",
+            "parts": ["색온도는 숫자가 클수록 따뜻한 색이지?"]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-2-m3": {
+        "id": "sample-gpt-2-m3",
+        "parent": "sample-gpt-2-m2",
+        "children": ["sample-gpt-2-m4"],
+        "message": {
+          "id": "sample-gpt-2-m3",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1791199920.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "반대예요. 색온도는 조명의 색을 숫자(K)로 나타낸 건데, 숫자가 낮으면 주황빛, 높으면 푸른빛이에요. 따뜻한 색이라는 이름과 숫자는 반대로 가요."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-2-m4": {
+        "id": "sample-gpt-2-m4",
+        "parent": "sample-gpt-2-m3",
+        "children": ["sample-gpt-2-m5"],
+        "message": {
+          "id": "sample-gpt-2-m4",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1791199960.0,
+          "content": {
+            "content_type": "text",
+            "parts": ["아 그럼 촛불은 숫자가 낮은 거구나"]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-2-m5": {
+        "id": "sample-gpt-2-m5",
+        "parent": "sample-gpt-2-m4",
+        "children": [],
+        "message": {
+          "id": "sample-gpt-2-m5",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1791200000.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "맞아요. 촛불은 약 1,900K로 주황빛이고, 한낮 햇빛은 5,500K 안팎이에요."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    },
+    "current_node": "sample-gpt-2-m5"
+  },
+  {
+    "id": "sample-gpt-3",
+    "conversation_id": "sample-gpt-3",
+    "title": "무채색 과제 제출 문의",
+    "create_time": 1791432300.0,
+    "update_time": 1791432380.0,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "message": null,
+        "parent": null,
+        "children": ["sample-gpt-3-m0"]
+      },
+      "sample-gpt-3-m0": {
+        "id": "sample-gpt-3-m0",
+        "parent": "root",
+        "children": ["sample-gpt-3-m1"],
+        "message": {
+          "id": "sample-gpt-3-m0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1791432300.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "무채색 과제를 조교님 메일 color.ta@example.com 으로 보내라는데, 내 번호 010-2345-6789도 같이 적어야 해?"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-3-m1": {
+        "id": "sample-gpt-3-m1",
+        "parent": "sample-gpt-3-m0",
+        "children": [],
+        "message": {
+          "id": "sample-gpt-3-m1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1791432340.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "과제 안내에 연락처를 적으라고 되어 있다면 적고, 없다면 이름과 학번만 적어도 충분해요. 과제 내용인 무채색은 흰색·회색·검정처럼 색기가 없고 밝기만 다른 색이에요."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    },
+    "current_node": "sample-gpt-3-m1"
+  },
+  {
+    "id": "sample-gpt-4",
+    "conversation_id": "sample-gpt-4",
+    "title": "주말 여행 계획",
+    "create_time": 1791639600.0,
+    "update_time": 1791639680.0,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "message": null,
+        "parent": null,
+        "children": ["sample-gpt-4-m0"]
+      },
+      "sample-gpt-4-m0": {
+        "id": "sample-gpt-4-m0",
+        "parent": "root",
+        "children": ["sample-gpt-4-m1"],
+        "message": {
+          "id": "sample-gpt-4-m0",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1791639600.0,
+          "content": {
+            "content_type": "text",
+            "parts": ["토요일에 부산 당일치기로 갈까 하는데 어디 가면 좋을까?"]
+          },
+          "metadata": {}
+        }
+      },
+      "sample-gpt-4-m1": {
+        "id": "sample-gpt-4-m1",
+        "parent": "sample-gpt-4-m0",
+        "children": [],
+        "message": {
+          "id": "sample-gpt-4-m1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1791639640.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "해운대 바닷가를 걷고, 오후에는 감천문화마을에 들르는 코스가 무난해요. 기차 시간을 먼저 정하면 일정 짜기가 쉬워요."
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    },
+    "current_node": "sample-gpt-4-m1"
+  }
+]
