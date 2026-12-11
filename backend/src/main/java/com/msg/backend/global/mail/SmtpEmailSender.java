@@ -51,11 +51,16 @@ public class SmtpEmailSender implements EmailSender {
 		}
 		try {
 			MimeMessage mime = sender.createMimeMessage();
-			MimeMessageHelper helper = new MimeMessageHelper(mime, false, StandardCharsets.UTF_8.name());
+			boolean hasHtml = message.html() != null;
+			MimeMessageHelper helper = new MimeMessageHelper(mime, hasHtml, StandardCharsets.UTF_8.name());
 			helper.setFrom(properties.from(), properties.fromName());
 			helper.setTo(message.to());
 			helper.setSubject(message.subject());
-			helper.setText(message.text(), false);
+			if (hasHtml) {
+				helper.setText(message.text(), message.html());
+			} else {
+				helper.setText(message.text(), false);
+			}
 			sender.send(mime);
 		} catch (MailException | MessagingException | UnsupportedEncodingException e) {
 			// 예외 메시지에 받는 주소가 들어 있을 수 있어 종류만 남긴다
