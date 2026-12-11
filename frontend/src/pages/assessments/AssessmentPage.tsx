@@ -197,6 +197,7 @@ function MaterialAssessment({
             materialId={material.id}
             fileName={material.fileName}
             courseId={material.courseId}
+            inAssessment
           />
         </AsyncBoundary>
       </section>
@@ -265,10 +266,10 @@ function MaterialAssessment({
                 if (!checked) setContentConsent(false);
               }}
             >
-              자료 본문(앞부분 12,000자까지)으로 문제 만들기
+              자료 본문으로 문제 만들기
               <span className="block text-caption text-ink-soft">
                 {readable
-                  ? 'TXT·MD·PPTX와 글이 들어 있는 PDF(100쪽까지)를 읽어요. 스캔한 PDF는 읽지 못해요. 체크하지 않으면 개념 목록으로만 만들어요.'
+                  ? '긴 자료는 앞부분(12,000자까지)만 써요. 체크하지 않으면 개념 목록으로만 만들어요. 스캔한 PDF는 읽지 못해요.'
                   : '이 형식은 본문을 읽지 못해요. 개념 목록으로만 만들어요.'}
               </span>
             </Checkbox>
@@ -287,7 +288,7 @@ function MaterialAssessment({
         )}
 
         <Notice icon={Lock} size="caption" iconClassName="text-primary">
-          외부 AI로는 과목 이름·개념{useContent ? '·자료 본문 발췌' : ''}만
+          외부 AI로는 과목 이름·개념{useContent ? '·자료 본문 일부' : ''}만
           보내요(사후평가는 겹치지 않게 사전평가 문제 글도 보내요). 가져온
           대화는 보내지 않아요.{' '}
           {ai.available && ai.generation
