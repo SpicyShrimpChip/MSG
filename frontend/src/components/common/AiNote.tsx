@@ -11,7 +11,7 @@ interface AiNoteProps {
 // 보라 바탕 상자를 겹겹이 쌓으면 화면이 시끄러워져서(특히 다크 모드) 바탕은 칠하지 않는다
 function AiNote({ title, children }: AiNoteProps) {
   return (
-    <div className="flex flex-col gap-1.5 border-l-2 border-ai/50 py-1 pl-4">
+    <div className="flex break-inside-avoid flex-col gap-1.5 border-l-2 border-ai/50 py-1 pl-4">
       <div className="flex items-center gap-2">
         <AiBadge />
         <p className="text-body font-semibold text-ai">{title}</p>
