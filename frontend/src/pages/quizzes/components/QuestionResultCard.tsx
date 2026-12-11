@@ -171,15 +171,22 @@ function QuestionResultCard({
             </dd>
           </>
         )}
-        <dt className="text-ink-muted">채점</dt>
-        <dd className="text-ink-soft">
-          {mockData ? demoMethodLabel(item) : METHOD_LABEL[item.gradingMethod]}
-          {item.gradingMethod === 'ai' &&
-            item.aiCalledCount > 0 &&
-            (item.aiJudgedCount === 1
-              ? ' · AI 하나만 채점했어요'
-              : ` · 모델 ${item.aiCalledCount}개 중 ${item.aiJudgedCount}개가 판단`)}
-        </dd>
+        {/* 채점 방법은 AI가 판단한 서술형처럼 결과를 다르게 읽어야 할 때만 보인다(정답 비교는 줄만 늘린다) */}
+        {item.gradingMethod === 'ai' && (
+          <>
+            <dt className="text-ink-muted">채점</dt>
+            <dd className="text-ink-soft">
+              {mockData
+                ? demoMethodLabel(item)
+                : METHOD_LABEL[item.gradingMethod]}
+              {!mockData &&
+                item.aiCalledCount > 0 &&
+                (item.aiJudgedCount === 1
+                  ? ' · AI 하나만 채점했어요'
+                  : ` · 모델 ${item.aiCalledCount}개 중 ${item.aiJudgedCount}개가 판단`)}
+            </dd>
+          </>
+        )}
       </dl>
 
       {item.gradingMessage && (
