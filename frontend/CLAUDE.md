@@ -4,7 +4,7 @@
 
 ## 스택
 
-버전은 루트 `CLAUDE.md`. React Router는 `createBrowserRouter` 배열 라우팅, TanStack Query는 서버 상태, Zustand는 클라이언트 UI 상태만, zod는 LLM 출력 검증, Motion은 `motion` 패키지. 예제·자료가 이전 버전 기준인 경우가 많으니 주의:
+버전은 루트 `CLAUDE.md`. React Router는 `createBrowserRouter` 배열 라우팅, TanStack Query는 서버 상태, Zustand는 클라이언트 UI 상태만, zod는 LLM 출력 검증(크기가 작은 `zod/mini`, 규칙은 `.check()`로), Motion은 `motion` 패키지. 예제·자료가 이전 버전 기준인 경우가 많으니 주의:
 
 - **Tailwind 4:** `tailwind.config.js`를 만들지 않는다. 테마 색상·폰트는 CSS `@theme`에 정의하고 Vite 플러그인(`@tailwindcss/vite`)으로 연결한다.
 - **React 19:** `forwardRef` 없이 `ref`를 일반 prop으로 받는다. `propTypes`·`defaultProps`는 쓰지 않는다.

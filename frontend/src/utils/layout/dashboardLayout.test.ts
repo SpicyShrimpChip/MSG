@@ -76,6 +76,32 @@ describe('parseDashboardLayout', () => {
     expect(layout).toBe(DEFAULT_LAYOUT);
   });
 
+  it('이유·요약은 앞뒤 공백을 지운 뒤 길이를 보고 지운 값을 쓴다', () => {
+    const layout = parseDashboardLayout({
+      ...valid,
+      aiSummary: `  ${'요'.repeat(120)}  `,
+      items: [{ ...valid.items[0], aiReason: ` ${'가'.repeat(80)} ` }],
+    });
+    expect(layout.explanation?.aiSummary).toBe('요'.repeat(120));
+    expect(layout.items[0].aiReason).toBe('가'.repeat(80));
+  });
+
+  it.each([0, 4, 1.5])('순서 번호 %s → 기본 배치', (order) => {
+    expect(
+      parseDashboardLayout({
+        ...valid,
+        items: [{ ...valid.items[0], order }],
+      }),
+    ).toBe(DEFAULT_LAYOUT);
+  });
+
+  it('영역이 하나도 없거나 요약이 너무 길면 기본 배치', () => {
+    expect(parseDashboardLayout({ ...valid, items: [] })).toBe(DEFAULT_LAYOUT);
+    expect(
+      parseDashboardLayout({ ...valid, aiSummary: '요'.repeat(121) }),
+    ).toBe(DEFAULT_LAYOUT);
+  });
+
   it('근거 숫자가 음수거나 형식이 다르면 기본 배치', () => {
     expect(
       parseDashboardLayout({
