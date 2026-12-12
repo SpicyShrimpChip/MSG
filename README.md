@@ -266,3 +266,7 @@ npm run dev   # http://localhost:5173
 ```
 
 백엔드·DB까지 띄우는 순서와 막힐 때 대처는 [`docs/setup.md`](docs/setup.md)에 있습니다.
+
+## 저작권
+
+이 저장소의 코드와 문서는 팀 SSC에게 저작권이 있습니다. 사용한 오픈소스의 라이선스는 [`docs/credits.md`](docs/credits.md)에 있습니다.
