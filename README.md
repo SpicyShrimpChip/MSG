@@ -77,10 +77,13 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 
 ## 이렇게 공부합니다
 
-<div align="center">
+<p align="center">
   <a href="https://youtu.be/Hz03rFemHbA"><img src="https://img.youtube.com/vi/Hz03rFemHbA/maxresdefault.jpg" alt="MSG 시연 영상 (YouTube에서 보기)" width="70%"></a>
-  <br><sub>▶ 시연 영상 보기 (YouTube): 대화를 가져와 진단하고, 맞춤학습으로 다시 공부하는 흐름</sub>
-</div>
+  <br>
+  <a href="https://youtu.be/Hz03rFemHbA"><img src="https://img.shields.io/badge/YouTube-%EC%8B%9C%EC%97%B0%20%EC%98%81%EC%83%81%20%EB%B3%B4%EA%B8%B0-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube에서 시연 영상 보기"></a>
+  <br>
+  <sub>대화를 가져와 진단하고, 맞춤학습으로 다시 공부하는 흐름</sub>
+</p>
 
 상단바 메뉴도 이 순서대로 학습자료 → 학습분석 → 맞춤학습으로 놓여 있습니다. 퀴즈로 확인한 결과는 숙련도 계산에 다시 들어갑니다.
 
