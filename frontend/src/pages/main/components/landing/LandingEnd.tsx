@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DemoStartButton } from '@/components';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import DemoStartButton from '@/components/common/DemoStartButton';
 
 // 11. 마지막 구역: 같은 종이가 가지런한 한 더미로 쌓여 있다(첫 화면의 흩어짐 → 정리).
 // 더미는 화면 아래로 잘려 나가게 놓고, 화면 모드에 맞는 그림 한 장만 CSS 배경으로 불러온다.

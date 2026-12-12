@@ -1,7 +1,10 @@
 import { Outlet } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
-import { EmptyState, LoadingFallback, SubPage } from '@/components';
-import { useMe } from '@/hooks';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import EmptyState from '@/components/common/EmptyState';
+import LoadingFallback from '@/components/common/LoadingFallback';
+import SubPage from '@/components/common/SubPage';
+import { useMe } from '@/hooks/useMe';
 import { MOCK_OPEN_ACCESS, useMockData } from '@/store';
 
 // 관리자 화면을 감싸는 가드. 반드시 RequireAuth 안에 둔다 (로그인 확인은 거기서 한다).

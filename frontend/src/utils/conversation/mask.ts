@@ -1,6 +1,9 @@
 import { coreMaskTexts, loadConversationCore } from './core';
-import { oneLine } from './shared';
+import { escapeRegExp, oneLine } from './shared';
 import type { ParsedConversation } from './types';
+
+// escapeRegExp는 shared.ts로 옮겼다. 이 파일에서 가져오던 곳(@/utils 묶음 포함)이 그대로 쓰도록 다시 내보낸다
+export { escapeRegExp };
 
 export type MaskKind =
   | 'secret'
@@ -44,11 +47,6 @@ export interface MaskMatch {
 export interface MaskResult {
   text: string;
   matches: MaskMatch[];
-}
-
-// 글자를 정규식에 그대로 넣을 수 있게 특수 문자를 이스케이프한다 (가린 표시·키워드 칠하기용. 가리기 자체는 러스트 WASM이 한다)
-export function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 // 가리는 규칙(이메일·전화번호·주민번호·카드번호·키·IP, 이름·직접 추가한 단어)은 러스트 WebAssembly에 있다

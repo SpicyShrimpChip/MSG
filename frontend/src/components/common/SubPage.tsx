@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/utils';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import { cn } from '@/utils/cn';
 
 // 폼·글 위주 화면의 본문 폭. 제목과 본문을 이 폭으로 함께 가운데에 둔다(넓은 창에서 왼쪽으로 쏠리지 않게)
 // 화면 안쪽에는 따로 폭 제한을 두지 않는다(이 값 하나로 맞춘다)

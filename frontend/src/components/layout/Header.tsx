@@ -11,22 +11,23 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Menu, Search, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { logout } from '@/api';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import { logout } from '@/api/auth.api';
 import {
   HEADER_HIDE_TRANSITION,
   HEADER_SHOW_SPRING,
   MOTION_DURATION,
 } from '@/constants';
-import { useMe } from '@/hooks';
+import { useMe } from '@/hooks/useMe';
 import { useAuthStore, useDemoStore } from '@/store';
-import { cn } from '@/utils';
+import { cn } from '@/utils/cn';
 import Gnb from './Gnb';
 import FeedbackButton from './FeedbackButton';
 import MobileMenu, { MOBILE_MENU_ID } from './MobileMenu';
 import ThemeToggle from './ThemeToggle';
 import { usePhone } from './usePhone';
 import { useHideOnScroll, useScrolledFromTop } from './useHideOnScroll';
-import { LogoMark } from '../common';
+import LogoMark from '../common/LogoMark';
 import { FIELD_CLASS } from '../common/fieldClass';
 
 // 숨을 때 위로 빼는 거리(px). 상단바(넓은 화면 80, 휴대폰 57, 중간 폭에서 두 줄로 접혀도)가 화면 밖으로 다 나가게 넉넉히 둔다.

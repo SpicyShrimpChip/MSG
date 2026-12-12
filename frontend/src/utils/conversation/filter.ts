@@ -1,6 +1,5 @@
 import { normalizeKeyword } from '../keywords';
-import { escapeRegExp } from './mask';
-import { lowerCasedTextOf } from './shared';
+import { escapeRegExp, lowerCasedTextOf } from './shared';
 import type { ParsedConversation } from './types';
 
 // 학습 키워드를 찾는 규칙 (백엔드 global/common/TermMatch와 같다. 한쪽을 고치면 다른 쪽도 같이 고친다.
