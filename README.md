@@ -99,24 +99,17 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 <b>학습분석: 공부할 순서대로 본 개념</b><br>
 줄마다 규칙으로 계산한 숙련도와 세 모델의 판단을 나란히 보여 줍니다. 칸 모양이 다르면 의견이 갈린 것입니다.
 
-<p align="center">
-  <img src="docs/images/screen-dashboard.png" alt="학습분석의 공부할 순서대로 본 개념 목록: 빛의 삼원색·색의 삼원색·무채색·보색·색온도 다섯 개념마다 규칙으로 계산한 숙련도(보완 필요, 보통, 강점, 근거 부족)와 GPT·Claude·Gemini 판단 칸, 몇 개 모델이 같은 판단을 했는지" width="75%">
-</p>
+<img src="docs/images/screen-dashboard-crop.png" alt="학습분석의 개념 목록: 빛의 삼원색·색의 삼원색·무채색·보색·색온도 다섯 개념마다 규칙으로 계산한 숙련도(보완 필요, 보통, 강점, 근거 부족)와 GPT·Claude·Gemini 판단 칸, 몇 개 모델이 같은 판단을 했는지" width="100%">
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>개념 펼치기: 숙련도 근거</b><br>
-      계산에 쓴 기록과 퀴즈로 확인한 결과를 보여 줍니다.<br>
-      <img src="docs/images/screen-concept-detail.png" alt="빛의 삼원색 줄을 펼친 모습: 세 모델 판단, AI 판단과 퀴즈 결과 비교의 검증 완료, 규칙으로 계산한 숙련도 보완 필요와 이전 기록 대비 변화, 이 단계를 계산한 퀴즈·대화 기록" width="100%">
-    </td>
-    <td width="50%" valign="top">
-      <b>가린 내용 확인</b><br>
-      보내기 전에 가린 모습을 직접 확인합니다.<br>
-      <img src="docs/images/screen-import-mask.png" alt="AI 대화 가져오기 3단계 가린 내용 확인: 이메일 1개와 전화번호 1개를 가렸다는 요약, 가린 곳 목록, [이메일]·[전화번호]로 바뀐 대화 미리 보기" width="75%">
-    </td>
-  </tr>
-</table>
+<b>개념 펼치기: 숙련도 근거</b><br>
+단계를 AI가 아니라 규칙으로 계산했다는 것과, 계산에 쓴 퀴즈·대화 기록을 보여 줍니다.
+
+<img src="docs/images/screen-concept-detail-crop.png" alt="빛의 삼원색 줄을 펼친 숙련도: 규칙으로 계산한 보완 필요, 11/1보다 한 단계 내려감, 이 단계를 계산한 기록으로 퀴즈 채점 6문제(평균 득점률 33%)와 AI 대화 2개(모델 판단 이해 부족)" width="100%">
+
+<b>가린 내용 확인</b><br>
+보내기 전에 가린 곳을 직접 확인합니다. 가린 뒤에도 대화의 뜻은 그대로 남습니다.
+
+<img src="docs/images/screen-import-mask-crop.png" alt="AI 대화 가져오기의 가린 내용 확인: 가린 곳 2개 목록, 원래 글자는 이 화면에서만 보인다는 안내, [이메일]·[전화번호]로 바뀐 질문과 그대로 이어지는 ChatGPT 답" width="100%">
 
 > [!NOTE]
 > 화면의 과목, 대화, 판단 결과는 팀이 직접 쓴 예시 데이터입니다. 연락처도 가짜입니다.
