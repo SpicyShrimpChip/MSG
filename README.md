@@ -122,7 +122,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
   <tr>
     <td width="50%" valign="top">
       <b>개념 펼치기: 숙련도 근거</b><br>
-      단계와 계산에 쓴 기록, 퀴즈로 확인한 AI 판단을 보여 줍니다.<br>
+      계산에 쓴 기록과 퀴즈로 확인한 결과를 보여 줍니다.<br>
       <img src="docs/images/screen-concept-detail.png" alt="빛의 삼원색 줄을 펼친 모습: 세 모델 판단, AI 판단과 퀴즈 결과 비교의 검증 완료, 규칙으로 계산한 숙련도 보완 필요와 이전 기록 대비 변화, 이 단계를 계산한 퀴즈·대화 기록" width="100%">
     </td>
     <td width="50%" valign="top">
