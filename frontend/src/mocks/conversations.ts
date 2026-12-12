@@ -7,7 +7,7 @@ import { mockDelay } from './delay';
 export async function mockImportConversations(
   input: ConversationImport,
 ): Promise<ConversationImportResult> {
-  // 가리기 규칙은 러스트 WebAssembly에 있다. 목업 묶음은 모든 화면이 받으므로 가리기 코드는 여기서 필요할 때만 불러온다
+  // 가리기 규칙은 러스트 WebAssembly에 있다. 목업 묶음에 가리기 코드가 섞이지 않게 여기서 필요할 때만 불러온다
   // (가져오기 화면이 이미 불러왔으면 그대로 쓴다)
   const [{ loadConversationCore }, { maskText }] = await Promise.all([
     import('@/utils/conversation/core'),
