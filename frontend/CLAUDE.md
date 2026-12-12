@@ -50,7 +50,7 @@ npm run build    # 타입 체크 + 빌드
 - 환경변수 `VITE_API_BASE_URL`(기본 `/api`)·`VITE_USE_MOCK`. 팀 공유 값은 `.env.development`(커밋), 내 PC 값은 `.env.development.local`(커밋 안 됨).
 - 요청 경로는 항상 `/api/...`(Vite 프록시·Vercel rewrite가 백엔드로 넘긴다, 10절). 그래서 백엔드 컨트롤러 경로도 `/api`로 시작한다.
 - 배포는 Vercel(`frontend/vercel.json`). 운영 주소는 `production` 브랜치만 배포하고 main 머지·PR은 미리보기다(미리보기도 운영 백엔드에 붙는다). 운영 주소·빌드 설정·환경변수·내보내기는 `docs/deploy.md`.
-- **목업 판단은 `store/useDemoStore.ts` 한 곳**(4절). API 함수는 `if (isMockData()) return mockX()`, 화면은 컴포넌트 맨 위 `const mockData = useMockData()`. 예시: `api/notices.api.ts`.
+- **목업 판단은 `store/useDemoStore.ts` 한 곳**(4절). API 함수는 `if (isMockData()) return import('@/mocks').then((m) => m.mockX())`(목업을 첫 화면 묶음에 넣지 않게 부를 때만 불러온다), 화면은 컴포넌트 맨 위 `const mockData = useMockData()`. 예시: `api/notices.api.ts`.
 - 새 화면에 필요한 API(제안)는 `docs/frontend-requests.md`에 추가하고, 목업도 같은 모양으로 만든다.
 - 공통 응답 `{ success, message, data }`(`ApiResponse<T>`). API 함수는 `api/request.ts`의 `request<T>()`로 부른다(성공하면 `data`만, 실패하면 화면 문구를 담은 `ApiError`).
 

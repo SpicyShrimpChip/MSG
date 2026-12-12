@@ -5,11 +5,8 @@ import type {
   Quiz,
   QuizAiStatus,
 } from '@/types';
-import {
-  mockCreateAssessment,
-  mockGetAssessmentComparison,
-  mockGetQuizAiStatus,
-} from '@/mocks';
+// 목업 데이터(@/mocks)는 파일 맨 위에서 가져오지 않고 체험·목업 모드에서 부를 때만 import()로 불러온다
+// (실제 사용자의 첫 화면 묶음에 넣지 않게)
 // 스토어 배럴(화면 모드 등 window 사용)까지 불러오지 않도록 파일을 직접 가져온다
 import { isMockData } from '@/store/useDemoStore';
 import { AI_REQUEST_TIMEOUT_MS, request } from './request';
@@ -39,7 +36,8 @@ export const quizAiStatusQuery = () =>
 
 // 사전·사후평가 만들기 (백엔드 11/3, Swagger `사전·사후평가`). 퀴즈 만들기와 같은 시간 예산(100초)
 export function createAssessment(input: AssessmentCreateInput): Promise<Quiz> {
-  if (isMockData()) return mockCreateAssessment(input);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockCreateAssessment(input));
   return request<Quiz>({
     method: 'POST',
     url: '/assessments',
@@ -53,7 +51,8 @@ export function getAssessmentComparison(target: {
   courseId?: number;
   materialId?: number;
 }): Promise<AssessmentComparison> {
-  if (isMockData()) return mockGetAssessmentComparison(target);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGetAssessmentComparison(target));
   return request<AssessmentComparison>({
     method: 'GET',
     url: '/assessments/comparison',
@@ -62,7 +61,8 @@ export function getAssessmentComparison(target: {
 }
 
 export function getQuizAiStatus(): Promise<QuizAiStatus> {
-  if (isMockData()) return mockGetQuizAiStatus();
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGetQuizAiStatus());
   return request<QuizAiStatus>({
     method: 'GET',
     url: '/assessments/ai-status',

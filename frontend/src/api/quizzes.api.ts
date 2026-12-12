@@ -7,15 +7,8 @@ import type {
   QuizResult,
   QuizSummary,
 } from '@/types';
-import {
-  mockCreateQuiz,
-  mockGetGenerationStatus,
-  mockGetLatestQuizResult,
-  mockGetQuiz,
-  mockGetQuizzes,
-  mockRegradeQuiz,
-  mockSubmitQuiz,
-} from '@/mocks';
+// 목업 데이터(@/mocks)는 파일 맨 위에서 가져오지 않고 체험·목업 모드에서 부를 때만 import()로 불러온다
+// (실제 사용자의 첫 화면 묶음에 넣지 않게)
 // 스토어 배럴(화면 모드 등 window 사용)까지 불러오지 않도록 파일을 직접 가져온다
 import { isMockData } from '@/store/useDemoStore';
 import { AI_REQUEST_TIMEOUT_MS, request } from './request';
@@ -40,18 +33,19 @@ export const quizResultQuery = (id: number) =>
 
 // 백엔드 구현됨 (11/2 풀기·채점, 11/3 만들기·주관식·서술형, Swagger `퀴즈`, docs/frontend-requests.md "퀴즈")
 export function getQuizzes(): Promise<QuizSummary[]> {
-  if (isMockData()) return mockGetQuizzes();
+  if (isMockData()) return import('@/mocks').then((m) => m.mockGetQuizzes());
   return request<QuizSummary[]>({ method: 'GET', url: '/quizzes' });
 }
 
 export function getQuiz(id: number): Promise<Quiz> {
-  if (isMockData()) return mockGetQuiz(id);
+  if (isMockData()) return import('@/mocks').then((m) => m.mockGetQuiz(id));
   return request<Quiz>({ method: 'GET', url: `/quizzes/${id}` });
 }
 
 // AI로 퀴즈 만들기. 서버는 전체 100초(app.quiz.generation-deadline) 안에서만 모델을 기다리므로 그보다 조금 길게 기다린다
 export function createQuiz(input: QuizCreateInput): Promise<Quiz> {
-  if (isMockData()) return mockCreateQuiz(input);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockCreateQuiz(input));
   return request<Quiz>({
     method: 'POST',
     url: '/quizzes',
@@ -64,7 +58,8 @@ export function createQuiz(input: QuizCreateInput): Promise<Quiz> {
 export function getGenerationStatus(
   requestKey: string,
 ): Promise<QuizGenerationStatus> {
-  if (isMockData()) return mockGetGenerationStatus(requestKey);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGetGenerationStatus(requestKey));
   return request<QuizGenerationStatus>({
     method: 'GET',
     url: `/quizzes/generations/${encodeURIComponent(requestKey)}`,
@@ -76,7 +71,8 @@ export function submitQuiz(
   id: number,
   answers: QuizAnswer[],
 ): Promise<QuizResult> {
-  if (isMockData()) return mockSubmitQuiz(id, answers);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockSubmitQuiz(id, answers));
   return request<QuizResult>({
     method: 'POST',
     url: `/quizzes/${id}/submissions`,
@@ -90,7 +86,7 @@ export function regradeQuiz(
   id: number,
   submissionId: number,
 ): Promise<QuizResult> {
-  if (isMockData()) return mockRegradeQuiz(id);
+  if (isMockData()) return import('@/mocks').then((m) => m.mockRegradeQuiz(id));
   return request<QuizResult>({
     method: 'POST',
     url: `/quizzes/${id}/submissions/${submissionId}/grading`,
@@ -100,7 +96,8 @@ export function regradeQuiz(
 
 // 아직 안 풀었으면 null
 export function getLatestQuizResult(id: number): Promise<QuizResult | null> {
-  if (isMockData()) return mockGetLatestQuizResult(id);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGetLatestQuizResult(id));
   return request<QuizResult | null>({
     method: 'GET',
     url: `/quizzes/${id}/submissions/latest`,

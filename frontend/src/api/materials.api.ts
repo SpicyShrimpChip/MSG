@@ -11,17 +11,8 @@ import type {
   StudySummaryInput,
   StudySummaryPurpose,
 } from '@/types';
-import {
-  mockCreateConceptStudyNote,
-  mockDeleteMaterial,
-  mockExtractMaterialConcepts,
-  mockGetMaterial,
-  mockGetMaterialConcepts,
-  mockGenerateStudySummary,
-  mockGetMaterials,
-  mockGetStudySummary,
-  mockUploadMaterial,
-} from '@/mocks';
+// 목업 데이터(@/mocks)는 파일 맨 위에서 가져오지 않고 체험·목업 모드에서 부를 때만 import()로 불러온다
+// (실제 사용자의 첫 화면 묶음에 넣지 않게)
 // 스토어 배럴(화면 모드 등 window 사용)까지 불러오지 않도록 파일을 직접 가져온다
 import { isMockData } from '@/store/useDemoStore';
 import { AI_REQUEST_TIMEOUT_MS, request } from './request';
@@ -53,7 +44,8 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 
 // 확정: Swagger `학습자료`
 export function uploadMaterial(input: MaterialUploadInput): Promise<Material> {
-  if (isMockData()) return mockUploadMaterial(input);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockUploadMaterial(input));
   const body = new FormData();
   body.append('courseId', String(input.courseId));
   body.append('title', input.title);
@@ -71,23 +63,25 @@ export function uploadMaterial(input: MaterialUploadInput): Promise<Material> {
 }
 
 export function getMaterials(): Promise<MaterialSummary[]> {
-  if (isMockData()) return mockGetMaterials();
+  if (isMockData()) return import('@/mocks').then((m) => m.mockGetMaterials());
   return request<MaterialSummary[]>({ method: 'GET', url: '/materials' });
 }
 
 export function getMaterial(id: number): Promise<MaterialDetail> {
-  if (isMockData()) return mockGetMaterial(id);
+  if (isMockData()) return import('@/mocks').then((m) => m.mockGetMaterial(id));
   return request<MaterialDetail>({ method: 'GET', url: `/materials/${id}` });
 }
 
 export function deleteMaterial(id: number): Promise<void> {
-  if (isMockData()) return mockDeleteMaterial(id);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockDeleteMaterial(id));
   return request<void>({ method: 'DELETE', url: `/materials/${id}` });
 }
 
 // 자료에서 뽑아 근거를 확인한 핵심 개념 (안 뽑았으면 빈 목록)
 export function getMaterialConcepts(id: number): Promise<MaterialConcept[]> {
-  if (isMockData()) return mockGetMaterialConcepts(id);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGetMaterialConcepts(id));
   return request<MaterialConcept[]>({
     method: 'GET',
     url: `/materials/${id}/concepts`,
@@ -99,7 +93,8 @@ export function extractMaterialConcepts(
   id: number,
   input: ConceptExtractInput,
 ): Promise<MaterialConcept[]> {
-  if (isMockData()) return mockExtractMaterialConcepts(id);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockExtractMaterialConcepts(id));
   return request<MaterialConcept[]>({
     method: 'POST',
     url: `/materials/${id}/concepts`,
@@ -113,7 +108,10 @@ export function createConceptStudyNote(
   id: number,
   input: ConceptStudyNoteInput,
 ): Promise<MaterialConcept> {
-  if (isMockData()) return mockCreateConceptStudyNote(id, input);
+  if (isMockData())
+    return import('@/mocks').then((m) =>
+      m.mockCreateConceptStudyNote(id, input),
+    );
   return request<MaterialConcept>({
     method: 'POST',
     url: `/materials/${id}/concepts/study-notes`,
@@ -127,7 +125,8 @@ export function getStudySummary(
   id: number,
   purpose: StudySummaryPurpose,
 ): Promise<StudySummary> {
-  if (isMockData()) return mockGetStudySummary(id, purpose);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGetStudySummary(id, purpose));
   return request<StudySummary>({
     method: 'GET',
     url: `/materials/${id}/summary`,
@@ -141,7 +140,8 @@ export function generateStudySummary(
   id: number,
   input: StudySummaryInput,
 ): Promise<StudySummary> {
-  if (isMockData()) return mockGenerateStudySummary(id, input);
+  if (isMockData())
+    return import('@/mocks').then((m) => m.mockGenerateStudySummary(id, input));
   return request<StudySummary>({
     method: 'POST',
     url: `/materials/${id}/summary`,
