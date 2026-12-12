@@ -99,7 +99,9 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 <b>학습분석: 공부할 순서대로 본 개념</b><br>
 줄마다 규칙으로 계산한 숙련도와 세 모델의 판단을 나란히 보여 줍니다. 칸 모양이 다르면 의견이 갈린 것입니다.
 
-<img src="docs/images/screen-dashboard.png" alt="학습분석의 공부할 순서대로 본 개념 목록: 빛의 삼원색·색의 삼원색·무채색·보색·색온도 다섯 개념마다 규칙으로 계산한 숙련도(보완 필요, 보통, 강점, 근거 부족)와 GPT·Claude·Gemini 판단 칸, 몇 개 모델이 같은 판단을 했는지" width="100%">
+<p align="center">
+  <img src="docs/images/screen-dashboard.png" alt="학습분석의 공부할 순서대로 본 개념 목록: 빛의 삼원색·색의 삼원색·무채색·보색·색온도 다섯 개념마다 규칙으로 계산한 숙련도(보완 필요, 보통, 강점, 근거 부족)와 GPT·Claude·Gemini 판단 칸, 몇 개 모델이 같은 판단을 했는지" width="75%">
+</p>
 
 <table>
   <tr>
@@ -111,7 +113,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
     <td width="50%" valign="top">
       <b>가린 내용 확인</b><br>
       보내기 전에 가린 모습을 직접 확인합니다.<br>
-      <img src="docs/images/screen-import-mask.png" alt="AI 대화 가져오기 3단계 가린 내용 확인: 이메일 1개와 전화번호 1개를 가렸다는 요약, 가린 곳 목록, [이메일]·[전화번호]로 바뀐 대화 미리 보기" width="100%">
+      <img src="docs/images/screen-import-mask.png" alt="AI 대화 가져오기 3단계 가린 내용 확인: 이메일 1개와 전화번호 1개를 가렸다는 요약, 가린 곳 목록, [이메일]·[전화번호]로 바뀐 대화 미리 보기" width="75%">
     </td>
   </tr>
 </table>
