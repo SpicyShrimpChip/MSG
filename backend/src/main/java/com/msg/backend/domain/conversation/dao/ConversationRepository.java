@@ -31,6 +31,11 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
 			+ " and c.receivedPartCount >= c.partCount order by c.id")
 	List<Conversation> findAnalyzableInCourse(Long userId, Long courseId);
 
+	// 대화 제목만 (분석 근거에 붙인다). ids가 비면 부르지 않는다
+	@Query("select new com.msg.backend.domain.conversation.dao.ConversationTitle(c.id, c.title) from Conversation c"
+			+ " where c.id in :ids")
+	List<ConversationTitle> findTitlesByIdIn(Collection<Long> ids);
+
 	// 조각·메시지는 conversation 외래 키(ON DELETE CASCADE)로 DB가 함께 지운다
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from Conversation c where c.userId = :userId")
