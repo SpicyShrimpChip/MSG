@@ -2,7 +2,8 @@ import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as m from 'motion/react-m';
 import { MENU, MOTION_TRANSITION } from '@/constants';
-import { cn } from '@/utils';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import { cn } from '@/utils/cn';
 import { focusMainContent } from './mainContent';
 import MenuItemLabel from './MenuItemLabel';
 import { currentMenuPath } from './menuActive';

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { LoadingFallback } from '@/components';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import LoadingFallback from '@/components/common/LoadingFallback';
 import { useAuthStore, useDemoStore } from '@/store';
 import MainPage from './MainPage';
 

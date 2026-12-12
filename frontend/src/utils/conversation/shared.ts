@@ -7,6 +7,12 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// 글자를 정규식에 그대로 넣을 수 있게 특수 문자를 이스케이프한다 (가린 표시·키워드 칠하기용. 가리기 자체는 러스트 WASM이 한다).
+// 키워드 찾기(filter.ts)가 가리기 파일(mask.ts → WASM)을 끌고 오지 않도록 여기 둔다
+export function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // 줄바꿈·여러 칸 공백을 한 칸으로 (앞뒤 글 한 줄 미리보기용)
 export const oneLine = (text: string) => text.replace(/\s+/g, ' ');
 
