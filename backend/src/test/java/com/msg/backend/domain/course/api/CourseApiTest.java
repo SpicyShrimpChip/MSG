@@ -15,12 +15,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.msg.backend.domain.auth.dao.RefreshTokenRepository;
 import com.msg.backend.domain.user.dao.UserRepository;
 import com.msg.backend.support.IntegrationTest;
+import com.msg.backend.support.SqlCounter;
 import com.msg.backend.support.TestApi;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,8 @@ class CourseApiTest {
 	private RefreshTokenRepository refreshTokenRepository;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	@Autowired
+	private SqlCounter sqlCounter;
 
 	private String token;
 	private String otherToken;
@@ -98,6 +102,20 @@ class CourseApiTest {
 				.andExpect(jsonPath("$.data.name").value("운영 체제"))
 				.andExpect(jsonPath("$.data.semester").value("2026-2"))
 				.andExpect(jsonPath("$.data.keywords", contains("프로세스", "스케줄링", "Paging")));
+	}
+
+	// 키워드처럼 id를 DB가 만들지 않는 행은 JDBC 묶음(hibernate.jdbc.batch_size)으로 한 번에 보낸다
+	@Test
+	void 키워드_20개를_묶어서_저장하고_순서는_그대로다() throws Exception {
+		List<String> keywords = IntStream.rangeClosed(1, 20).mapToObj(i -> "개념" + i).toList();
+
+		List<String> sql = sqlCounter.record(() -> create(token, "운영체제", "2026-2", keywords)
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.data.keywords", contains(keywords.toArray()))));
+
+		assertThat(sql).filteredOn(statement -> statement.startsWith("insert into course_keyword")).hasSize(1);
+		assertThat(jdbcTemplate.queryForList("select keyword from course_keyword order by sort_order", String.class))
+				.isEqualTo(keywords);
 	}
 
 	@Test

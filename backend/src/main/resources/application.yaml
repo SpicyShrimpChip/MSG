@@ -25,6 +25,12 @@ spring:
       hibernate:
         # 지연 로딩 컬렉션(문항 보기·개념 등)을 문항마다 따로 읽지 않고 IN 쿼리로 묶어 읽는다 (N+1 방지)
         default_batch_fetch_size: 100
+        # 같은 표에 여러 행을 쓰면 JDBC 묶음으로 한 번에 보낸다 (과목 키워드·문항 보기처럼 id를 DB가 만들지 않는 행, UPDATE·DELETE).
+        # id를 DB가 만드는(IDENTITY) 엔티티의 INSERT는 묶이지 않는다. 순서 정렬은 같은 표의 문장이 이어지게 해 묶음을 키운다
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
 
   # db/seed: 로컬 확인용 샘플 데이터 (운영 프로필에서는 빠진다)
   # db/vector(pgvector 확장)는 H2에 없어서 PostgreSQL을 쓰는 local·prod 프로필에서만 추가한다

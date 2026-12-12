@@ -37,7 +37,7 @@
 
 ## 3. 마이그레이션 이력과 테스트 실행
 
-- 지금 마이그레이션: `V1__init_schema.sql`·`V2__material_request_key.sql`·`V3__social_account.sql`(카카오 로그인)·`V4__user_ai_call_daily.sql`(사용자별 하루 AI 호출 몫)·`V5__evidence_based_learning.sql`(인지 수준·자료 근거·요약본·학습 행동)·`V6__anonymous_usage_stats.sql`(익명 AI 호출 통계·화면의 요청 실패)·`V7__email_code.sql`(이메일 인증 코드)·`V8__user_email_verified.sql`(이메일 확인 시각, 카카오·구글이 연결된 회원은 채움)·`V9__course_exam_date.sql`(과목의 다음 시험 날짜).
+- 지금 마이그레이션: `V1__init_schema.sql`·`V2__material_request_key.sql`·`V3__social_account.sql`(카카오 로그인)·`V4__user_ai_call_daily.sql`(사용자별 하루 AI 호출 몫)·`V5__evidence_based_learning.sql`(인지 수준·자료 근거·요약본·학습 행동)·`V6__anonymous_usage_stats.sql`(익명 AI 호출 통계·화면의 요청 실패)·`V7__email_code.sql`(이메일 인증 코드)·`V8__user_email_verified.sql`(이메일 확인 시각, 카카오·구글이 연결된 회원은 채움)·`V9__course_exam_date.sql`(과목의 다음 시험 날짜)·`V10__foreign_key_indexes.sql`(외래 키·자료 개념 조회 색인).
 - 운영 DB를 처음 만들기 전 V1~V16을 V1 하나로 합쳤다(두 번째 합치기, 합치기 전 스키마와 `pg_dump --schema-only`로 같은 것을 확인). 코드 주석의 "V6 퀴즈"·"V11" 같은 표기는 합치기 전 버전 이력이다.
 - 테스트는 JVM 여러 개로 나눠 돈다: H2 `test`는 자동(CPU 절반, 최대 4개), `pgTest`는 `msgTestDbShards`(내 PC `~/.gradle/gradle.properties`, 또는 `TEST_DB_SHARDS`)를 주면 JVM마다 `msg_1_test`~`msg_N_test`를 쓴다(`TestDatabaseShard`, DB는 `db/create-test-db-shards.sh`). 주지 않으면 `msg_test` 하나. CI(4 vCPU)는 나누지 않는다(4·2·1개로 재 봤지만 실행마다 편차가 더 커서 이득을 확인하지 못함).
 
