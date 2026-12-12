@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import { FeedbackLink } from '@/components/common';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import FeedbackLink from '@/components/common/FeedbackLink';
 import { FEEDBACK_URL } from '@/constants';
-import { cn } from '@/utils';
+import { cn } from '@/utils/cn';
 
 // 소스 저장소(공개 레포). 체험 링크로 들어온 사람이 코드·PR 기록으로 바로 갈 수 있게 둔다
 const REPOSITORY_URL = 'https://github.com/SpicyShrimpChip/MSG';

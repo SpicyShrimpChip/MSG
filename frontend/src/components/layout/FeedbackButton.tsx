@@ -1,6 +1,7 @@
 import { MessageSquareText } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { FeedbackLink } from '@/components/common';
+// 첫 화면에 실리는 파일이라 묶음(index.ts) 대신 파일을 직접 가져온다 (묶음을 거치면 다른 화면 코드까지 첫 화면에 실린다)
+import FeedbackLink from '@/components/common/FeedbackLink';
 
 // 테스트 기간에만 여는 창구라 눈에 띄게 둔다. 어디서나 같은 이름("의견·오류 보내기")을 쓴다.
 // variant="floating"은 넓은 화면(lg 이상) 오른쪽 아래에 늘 떠 있는 단추(왜 있는지 "사용자 테스트 중이에요"를 위에 한 줄 더).
