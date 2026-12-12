@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// 크기가 작은 zod/mini를 쓴다 (규칙은 .check()로 붙이고, 뜻은 일반 zod의 같은 이름 메서드와 같다)
+import * as z from 'zod/mini';
 import {
   DASHBOARD_COMPONENT_IDS,
   type DashboardLayout,
@@ -9,35 +10,39 @@ import {
 const LAYOUT_REASON_MAX_LENGTH = 80;
 const LAYOUT_SUMMARY_MAX_LENGTH = 120;
 
-const count = z.number().int().nonnegative();
+const count = z.int().check(z.nonnegative());
+
+// 앞뒤 공백을 지운 뒤 길이를 본다
+const trimmedText = (maxLength: number) =>
+  z.string().check(z.trim(), z.minLength(1), z.maxLength(maxLength));
 
 const layoutItemSchema = z.object({
   component: z.enum(DASHBOARD_COMPONENT_IDS),
-  order: z.number().int().min(1).max(DASHBOARD_COMPONENT_IDS.length),
+  order: z.int().check(z.gte(1), z.lte(DASHBOARD_COMPONENT_IDS.length)),
   size: z.enum(['wide', 'normal']),
-  aiReason: z.string().trim().min(1).max(LAYOUT_REASON_MAX_LENGTH),
+  aiReason: trimmedText(LAYOUT_REASON_MAX_LENGTH),
 });
 
 const layoutSchema = z.object({
-  aiSummary: z.string().trim().min(1).max(LAYOUT_SUMMARY_MAX_LENGTH),
+  aiSummary: trimmedText(LAYOUT_SUMMARY_MAX_LENGTH),
   basis: z.object({
     notUnderstoodCount: count,
     disagreementCount: count,
     conversationCount: count,
   }),
-  items: z
-    .array(layoutItemSchema)
-    .min(1)
-    .max(DASHBOARD_COMPONENT_IDS.length)
-    .refine(
+  items: z.array(layoutItemSchema).check(
+    z.minLength(1),
+    z.maxLength(DASHBOARD_COMPONENT_IDS.length),
+    z.refine(
       (items) =>
         new Set(items.map((item) => item.component)).size === items.length,
       '같은 영역이 두 번 나왔어요',
-    )
-    .refine(
+    ),
+    z.refine(
       (items) => new Set(items.map((item) => item.order)).size === items.length,
       '순서 번호가 겹쳐요',
     ),
+  ),
 });
 
 // 검증 실패·배치 없음일 때 쓰는 기본 배치 (이유 없음)
