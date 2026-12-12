@@ -10,7 +10,7 @@ import {
   type MaskedSpot,
   type ParsedConversation,
 } from '@/utils';
-import ConversationView from './ConversationView';
+import ConversationView from './LazyConversationView';
 import { MARK_CLASS } from './marks';
 import type { useMaskedConversations } from './useMaskedConversations';
 import WordList from './WordList';

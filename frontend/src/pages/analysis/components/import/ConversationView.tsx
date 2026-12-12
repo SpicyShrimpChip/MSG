@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -52,6 +59,26 @@ function PlainText({ text, pattern }: { text: string; pattern: MarkPattern }) {
   );
   return <>{parts}</>;
 }
+
+// AI 답변 마크다운. 글과 칠할 단어(pattern)가 그대로면 다시 해석하지 않는다
+// (이전·다음 이동, 가린 곳 고르기, 대화 고르기 체크처럼 바깥 화면이 다시 그려질 때마다 모든 답변을 다시 해석하지 않게)
+const AssistantMarkdown = memo(function AssistantMarkdown({
+  text,
+  pattern,
+}: {
+  text: string;
+  pattern: MarkPattern;
+}) {
+  return (
+    <Markdown
+      remarkPlugins={[remarkGfm, [remarkMarks, { pattern }]]}
+      components={MARKDOWN_COMPONENTS}
+      skipHtml
+    >
+      {text}
+    </Markdown>
+  );
+});
 
 interface FocusTarget {
   index: number;
@@ -251,13 +278,7 @@ function ConversationView({
                   {message.role === 'user' ? (
                     <PlainText text={message.text} pattern={pattern} />
                   ) : (
-                    <Markdown
-                      remarkPlugins={[remarkGfm, [remarkMarks, { pattern }]]}
-                      components={MARKDOWN_COMPONENTS}
-                      skipHtml
-                    >
-                      {message.text}
-                    </Markdown>
+                    <AssistantMarkdown text={message.text} pattern={pattern} />
                   )}
                 </div>
               </li>
