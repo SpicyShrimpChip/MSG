@@ -113,33 +113,34 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 
 ## 주요 화면
 
-<img src="docs/images/screen-dashboard.png" alt="학습분석의 공부할 순서대로 본 개념 목록: 빛의 삼원색·색의 삼원색·무채색·보색·색온도 다섯 개념마다 규칙으로 계산한 숙련도(보완 필요, 보통, 강점, 근거 부족)와 GPT·Claude·Gemini 판단 칸, 몇 개 모델이 같은 판단을 했는지" width="100%"><br>
 <b>학습분석: 공부할 순서대로 본 개념</b><br>
 줄마다 규칙으로 계산한 숙련도와 세 모델의 판단을 나란히 보여 줍니다. 칸 모양이 다르면 의견이 갈린 것입니다.
+
+<img src="docs/images/screen-dashboard.png" alt="학습분석의 공부할 순서대로 본 개념 목록: 빛의 삼원색·색의 삼원색·무채색·보색·색온도 다섯 개념마다 규칙으로 계산한 숙련도(보완 필요, 보통, 강점, 근거 부족)와 GPT·Claude·Gemini 판단 칸, 몇 개 모델이 같은 판단을 했는지" width="100%">
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/screen-concept-detail.png" alt="빛의 삼원색 줄을 펼친 모습: 세 모델 판단, AI 판단과 퀴즈 결과 비교의 검증 완료, 규칙으로 계산한 숙련도 보완 필요와 이전 기록 대비 변화, 이 단계를 계산한 퀴즈·대화 기록" width="100%"><br>
       <b>개념 펼치기: 숙련도 근거</b><br>
-      숫자 점수 대신 단계와 계산에 쓴 기록을 보여 주고, AI 판단이 퀴즈 결과와 같은 방향일 때만 '검증 완료'로 표시합니다.
+      단계와 계산에 쓴 기록, 퀴즈로 확인한 AI 판단을 보여 줍니다.<br>
+      <img src="docs/images/screen-concept-detail.png" alt="빛의 삼원색 줄을 펼친 모습: 세 모델 판단, AI 판단과 퀴즈 결과 비교의 검증 완료, 규칙으로 계산한 숙련도 보완 필요와 이전 기록 대비 변화, 이 단계를 계산한 퀴즈·대화 기록" width="100%">
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/screen-import-select.png" alt="AI 대화 가져오기 2단계 공부한 대화 고르기: 예시 대화를 과목 키워드로 색채학 기초 3개, 한국사 1개로 나누고 키워드가 없는 대화 2개는 따로 둔 목록" width="100%"><br>
       <b>공부한 대화 고르기</b><br>
-      내 과목 키워드가 든 대화만 과목별로 나누고, 나머지는 보내지 않습니다.
+      내 과목 키워드가 든 대화만 골라 과목별로 나눕니다.<br>
+      <img src="docs/images/screen-import-select.png" alt="AI 대화 가져오기 2단계 공부한 대화 고르기: 예시 대화를 과목 키워드로 색채학 기초 3개, 한국사 1개로 나누고 키워드가 없는 대화 2개는 따로 둔 목록" width="100%">
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/screen-import-mask.png" alt="AI 대화 가져오기 3단계 가린 내용 확인: 이메일 1개와 전화번호 1개를 가렸다는 요약, 가린 곳 목록, [이메일]·[전화번호]로 바뀐 대화 미리 보기" width="100%"><br>
       <b>가린 내용 확인</b><br>
-      가린 모습을 보내기 전에 직접 확인합니다. 원래 글자는 이 화면에서만 보입니다.
+      보내기 전에 가린 모습을 직접 확인합니다.<br>
+      <img src="docs/images/screen-import-mask.png" alt="AI 대화 가져오기 3단계 가린 내용 확인: 이메일 1개와 전화번호 1개를 가렸다는 요약, 가린 곳 목록, [이메일]·[전화번호]로 바뀐 대화 미리 보기" width="100%">
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/screen-quiz-result.png" alt="퀴즈 결과: 3문제 중 2문제 맞힘, 다음에 할 일로 틀린 개념 다시 풀기, 문제별 내 답과 정답, 관련 개념, AI 해설과 출제 목표, 원문과 일치한 자료 근거" width="100%"><br>
       <b>퀴즈 결과</b><br>
-      문제마다 관련 개념, AI 해설, 자료 원문 근거를 붙이고, 결과는 숙련도 계산에 다시 들어갑니다.
+      문제마다 AI 해설과 자료 원문 근거를 붙입니다.<br>
+      <img src="docs/images/screen-quiz-result.png" alt="퀴즈 결과: 3문제 중 2문제 맞힘, 다음에 할 일로 틀린 개념 다시 풀기, 문제별 내 답과 정답, 관련 개념, AI 해설과 출제 목표, 원문과 일치한 자료 근거" width="100%">
     </td>
   </tr>
 </table>
