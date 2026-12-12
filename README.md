@@ -162,12 +162,14 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 
 <img src="docs/images/architecture.svg" alt="전체 구조. 내 브라우저가 Web Worker와 Rust WASM으로 대화 파일을 읽고 고르고 가린 뒤 고른 대화만 Vercel로 보낸다. Vercel은 화면을 배포하고 /api 요청을 AWS EC2 서버로 넘긴다. 서버는 Spring Boot, PostgreSQL, Caddy, Docker Compose로 돌고 같은 요청을 GPT, Claude, Gemini에 따로 보내 서로 모르게 판단하게 한다." width="100%">
 
-- **브라우저:** 대화 파일은 Web Worker 안에서 Rust WebAssembly로 읽고 가립니다. 3GB가 넘는 zip도 통째로 메모리에 올리지 않습니다.
-- **서버:** Spring Boot가 세 모델에 같은 요청을 따로 보내고, 숙련도·채점·공부 순서는 코드가 규칙으로 계산합니다.
-- **비용:** 서비스 전체·사용자별 하루 AI 호출 수와 기능별 횟수에 한도를 둡니다. 한도에 걸린 모델은 빼고 나머지 모델로 결과를 내고, 채점을 못 하면 틀린 답 대신 "채점 대기"로 둡니다. Claude는 프롬프트 캐싱으로 고정 지시문의 요금을 줄입니다.
-- **배포:** Vercel이 `/api`를 EC2(Docker Compose: Caddy·백엔드·PostgreSQL 16)로 넘깁니다. `main`은 미리보기에만 나가고, 운영은 사람이 정해 `production` 브랜치로만 내보냅니다([`docs/deploy.md`](docs/deploy.md)).
-- **운영 기록:** DB는 매일 백업해 7일 보관하고 디스크 스냅샷도 12시간마다 남깁니다. 누구의 것인지 알 수 없는 AI 호출 통계와 화면 오류 기록은 90일 뒤 지웁니다.
-- **CI:** PR마다 프론트 테스트 431개와 백엔드 테스트 755개(12/11 기준)가 돌고, 백엔드는 H2와 실제 PostgreSQL 두 환경에서 같은 테스트를 돌립니다.
+| 항목 | 내용 |
+| --- | --- |
+| 브라우저 | Web Worker 안의 Rust WebAssembly로 대화 파일을 읽고 가림. 3GB 넘는 zip도 나눠 읽음 |
+| 서버 | 세 모델에 같은 요청을 따로 보내고, 숙련도·채점·공부 순서는 코드가 계산 |
+| AI 비용 | 하루 호출 한도, 한도에 걸린 모델은 빼고 결과를 냄, 채점을 못 하면 "채점 대기", Claude 프롬프트 캐싱 |
+| 배포 | `main`은 미리보기, 운영은 사람이 정해 `production` 브랜치로만 ([`docs/deploy.md`](docs/deploy.md)) |
+| 백업·기록 | DB 매일 백업 7일 보관, 디스크 스냅샷 12시간마다, AI 호출 통계·화면 오류 기록은 90일 뒤 삭제 |
+| 테스트 | PR마다 프론트 431개·백엔드 755개(12/11 기준), 백엔드는 H2와 PostgreSQL에서 두 번 |
 
 ## 코드 읽기
 
