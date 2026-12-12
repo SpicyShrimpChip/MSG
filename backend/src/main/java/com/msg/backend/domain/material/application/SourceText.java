@@ -40,6 +40,8 @@ public final class SourceText {
 	// 공백을 지운 글에서 찾는 위치 표시
 	private static final Pattern COMPACT_MARKER = Pattern.compile("\\[(p\\.(\\d+)|슬라이드(\\d+)|문단(\\d+))]");
 	private static final Pattern TOKEN_SPLIT = Pattern.compile("[\\s\\p{Punct}·“”‘’「」『』()（）]+");
+	private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+	private static final Pattern PARAGRAPH_BREAK = Pattern.compile("\\n\\s*\\n");
 
 	/** 위치 표시가 붙은 글(render·select 결과)에서 index 앞의 마지막 위치("p. 3"). 앞에 위치 표시가 없으면 null */
 	public static String locationBefore(String text, int index) {
@@ -95,7 +97,7 @@ public final class SourceText {
 		if (marks.isEmpty()) {
 			// 위치 표시가 없는 글: 빈 줄로 나눈 문단마다 번호를 붙인다
 			int number = 0;
-			for (String paragraph : text.split("\\n\\s*\\n")) {
+			for (String paragraph : PARAGRAPH_BREAK.split(text)) {
 				if (!paragraph.isBlank()) {
 					number++;
 					sections.add(new Section(sections.size(), "문단 " + number, paragraph.strip()));
@@ -127,8 +129,11 @@ public final class SourceText {
 
 	/** 개념(용어) 중 본문 어디에도 나오지 않는 것 (공백·대소문자 무시) */
 	public List<String> missingTerms(List<String> terms) {
-		String all = String.join("\n", sections.stream().map(Section::text).toList());
-		return terms.stream().filter(term -> term != null && !term.isBlank() && occurrences(all, term) == 0).toList();
+		// 본문 전체를 소문자·공백 지운 글로 바꾸는 일은 용어마다 하지 않고 한 번만 한다
+		Haystack all = new Haystack(String.join("\n", sections.stream().map(Section::text).toList()));
+		return terms.stream()
+				.filter(term -> term != null && !term.isBlank() && Term.of(term).count(all) == 0)
+				.toList();
 	}
 
 	/** 위치 표시를 붙인 전체 글의 길이 */
@@ -140,12 +145,17 @@ public final class SourceText {
 	public Selection select(List<String> focusTerms, int maxChars) {
 		List<String> terms = focusTerms == null ? List.of()
 				: focusTerms.stream().filter(term -> term != null && !term.isBlank()).toList();
+		// 용어마다 세는 규칙(영문 정규식·공백 지운 글)은 한 번만 만들고, 부분마다 소문자·공백 지운 글도 한 번만 만든다
+		List<Term> counters = terms.stream().map(Term::of).toList();
 		int[] scores = new int[sections.size()];
 		boolean any = false;
 		for (Section section : sections) {
 			int score = 0;
-			for (String term : terms) {
-				score += occurrences(section.text(), term);
+			if (!counters.isEmpty()) {
+				Haystack haystack = new Haystack(section.text());
+				for (Term counter : counters) {
+					score += counter.count(haystack);
+				}
 			}
 			scores[section.index()] = score;
 			any |= score > 0;
@@ -239,9 +249,10 @@ public final class SourceText {
 		if (tokens.size() >= PARTIAL_MIN_TOKENS) {
 			Section best = null;
 			double bestRate = 0;
+			List<String> compactTokens = tokens.stream().map(SourceText::compact).toList();
 			for (Section section : parsed.sections()) {
 				String body = compact(section.text());
-				long hit = tokens.stream().filter(token -> body.contains(compact(token))).count();
+				long hit = compactTokens.stream().filter(body::contains).count();
 				double rate = (double) hit / tokens.size();
 				if (rate > bestRate) {
 					bestRate = rate;
@@ -266,33 +277,77 @@ public final class SourceText {
 
 	/** 공백·대소문자 차이를 무시하고 비교하기 위해 공백을 모두 지운다 (검색 SearchService도 쓴다) */
 	public static String compact(String text) {
-		return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+		return WHITESPACE.matcher(text.toLowerCase(Locale.ROOT)).replaceAll("");
 	}
 
 	// 영문·숫자로만 된 용어(RSA, VLAN, TCP/IP)는 낱말 경계에서만 센다("hours and"의 "rsa"를 세지 않게, 판단·경계는 TermMatch).
 	// 한글이 든 용어는 조사가 붙으므로 공백을 지운 글에서 부분 문자열로 센다
 	static int occurrences(String text, String term) {
-		String trimmed = term.strip();
-		if (trimmed.isEmpty() || text == null) {
+		if (text == null) {
 			return 0;
 		}
-		if (TermMatch.isLatin(trimmed)) {
-			Matcher matcher = TermMatch.latinCountPattern(trimmed).matcher(text.toLowerCase(Locale.ROOT));
+		return Term.of(term).count(new Haystack(text));
+	}
+
+	// 용어 하나를 세는 규칙. 영문 용어는 낱말 경계 정규식(latin), 그 밖은 공백을 지운 소문자 용어(needle). 빈 용어는 둘 다 null
+	private record Term(Pattern latin, String needle) {
+
+		static Term of(String term) {
+			String trimmed = term.strip();
+			if (trimmed.isEmpty()) {
+				return new Term(null, null);
+			}
+			return TermMatch.isLatin(trimmed) ? new Term(TermMatch.latinCountPattern(trimmed), null)
+					: new Term(null, compact(trimmed));
+		}
+
+		int count(Haystack haystack) {
+			if (latin != null) {
+				Matcher matcher = latin.matcher(haystack.lower());
+				int count = 0;
+				while (matcher.find()) {
+					count++;
+				}
+				return count;
+			}
+			if (needle == null) {
+				return 0;
+			}
+			String compacted = haystack.compacted();
 			int count = 0;
-			while (matcher.find()) {
+			int from = 0;
+			while ((from = compacted.indexOf(needle, from)) >= 0) {
 				count++;
+				from += needle.length();
 			}
 			return count;
 		}
-		String haystack = compact(text);
-		String needle = compact(trimmed);
-		int count = 0;
-		int from = 0;
-		while ((from = haystack.indexOf(needle, from)) >= 0) {
-			count++;
-			from += needle.length();
+	}
+
+	// 용어를 셀 글. 소문자 글(영문 용어용)과 공백까지 지운 글(그 밖 용어용)은 처음 쓸 때 한 번만 만든다
+	private static final class Haystack {
+
+		private final String text;
+		private String lower;
+		private String compacted;
+
+		Haystack(String text) {
+			this.text = text;
 		}
-		return count;
+
+		String lower() {
+			if (lower == null) {
+				lower = text.toLowerCase(Locale.ROOT);
+			}
+			return lower;
+		}
+
+		String compacted() {
+			if (compacted == null) {
+				compacted = WHITESPACE.matcher(lower()).replaceAll("");
+			}
+			return compacted;
+		}
 	}
 
 	private static Set<String> tokens(String text) {

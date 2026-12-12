@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +63,8 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MaterialService {
+
+	private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
 	static final String STORE_FAILED_MESSAGE = "파일을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
@@ -262,7 +265,7 @@ public class MaterialService {
 
 	// 앞뒤 공백을 지우고 안쪽 공백은 한 칸으로 줄인다 (프론트 MaterialUploadPage와 같은 정리)
 	private static String title(String raw) {
-		String title = raw == null ? "" : raw.strip().replaceAll("\\s+", " ");
+		String title = raw == null ? "" : WHITESPACE.matcher(raw.strip()).replaceAll(" ");
 		if (title.isEmpty()) {
 			throw new BusinessException(HttpStatus.BAD_REQUEST, "자료 제목을 입력해 주세요.");
 		}

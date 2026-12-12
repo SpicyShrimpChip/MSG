@@ -47,6 +47,26 @@ class SourceTextTest {
 		assertThat(SourceText.parse(PDF).missingTerms(List.of("VLAN", "방화벽"))).containsExactly("방화벽");
 	}
 
+	// 고르기는 용어마다 세는 규칙과 부분마다 비교용 글을 한 번만 만든다. 영문·한글 용어가 섞여도 부분별 점수가
+	// occurrences를 하나씩 더한 값과 같은 순서로 골라야 한다
+	@Test
+	void 영문과_한글_용어가_섞여도_많이_나오는_부분부터_고른다() {
+		String text = "[p. 1]\nRSA 한 번, 공개키 암호 한 번\n\n[p. 2]\nrsa RSA TCP / IP 공개키암호 공개키 암호\n\n"
+				+ "[p. 3]\nOffice hours, ship IP 표 없음\n\n[p. 4]\nTCP/IP 와 VLAN";
+		List<String> terms = List.of(" RSA ", "공개키 암호", "TCP/IP", "VLAN", "  ");
+		SourceText source = SourceText.parse(text);
+		int[] expected = source.sections().stream()
+				.mapToInt(section -> terms.stream().mapToInt(term -> SourceText.occurrences(section.text(), term)).sum())
+				.toArray();
+		assertThat(expected).containsExactly(2, 4, 0, 2);
+
+		// 예산이 두 부분만 들어가면 점수 4(p. 2) 다음 점수 2 중 앞선 p. 1을 고르고 원래 순서로 돌려준다
+		int twoSections = source.sections().get(0).render().length() + source.sections().get(1).render().length() + 4;
+		assertThat(source.select(terms, twoSections).locations()).containsExactly("p. 1", "p. 2");
+		assertThat(source.select(terms, 12_000).locations()).containsExactly("p. 1", "p. 2", "p. 4");
+		assertThat(source.missingTerms(List.of("rsa", "VLAN", "공개키암호", "방화벽", "OSPF"))).containsExactly("방화벽", "OSPF");
+	}
+
 	@Test
 	void 인용을_원문에서_확인하고_위치는_서버가_찾는다() {
 		String sent = SourceText.parse(PDF).select(List.of("공개키", "VLAN"), 12_000).text();

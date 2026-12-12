@@ -25,6 +25,7 @@ final class EvidenceExcerpt {
 	private static final Pattern BOLD_UNDERSCORE = Pattern.compile("(?<!\\w)__(?=\\S)(.+?)(?<=\\S)__(?!\\w)");
 	private static final Pattern INLINE_CODE = Pattern.compile("`([^`\\n]+)`");
 	private static final Pattern SPACES = Pattern.compile("\\s+");
+	private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
 	private EvidenceExcerpt() {
 	}
@@ -48,7 +49,7 @@ final class EvidenceExcerpt {
 
 	private static String plain(String text) {
 		StringBuilder lines = new StringBuilder();
-		for (String line : text.split("\\R", -1)) {
+		for (String line : LINE_BREAK.split(text, -1)) {
 			if (FENCE.matcher(line).matches() || RULE.matcher(line).matches()) {
 				continue;
 			}
