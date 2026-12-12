@@ -219,7 +219,7 @@ CLAUDE.md                 AI와 사람이 함께 지키는 프로젝트 규칙
 
 | 항목 | 방법 |
 | --- | --- |
-| 로그인 | 비밀번호는 BCrypt, 로그인 유지 토큰은 쓸 때마다 바꾸고 재사용을 감지, HttpOnly·SameSite=Strict 쿠키, 로그인 시도 제한 |
+| 로그인 | 비밀번호는 BCrypt, 로그인 유지 토큰은 쓸 때마다 바꾸고 재사용을 감지, HttpOnly·SameSite=Strict 쿠키, 로그인 시도 제한, 가입은 Cloudflare Turnstile로 자동 가입 막기 |
 | 권한 | 관리자 API는 관리자만, 모든 기능은 본인 데이터만 조회 |
 | 서버 | HTTPS(TLS 1.2 이상)만, API 문서(Swagger) 끔, Vercel을 거친 요청만 받음, 앱과 테이블 변경용 DB 계정 분리 |
 | 화면·비밀값 | CSP로 허용한 스크립트만 실행, 비밀값은 환경변수로만 |
