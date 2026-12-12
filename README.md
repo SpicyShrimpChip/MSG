@@ -32,11 +32,6 @@
 > 2. **학습자료 › AI 대화 가져오기 › 예시 대화로 해 보기**: 브라우저 안에서 개인정보 가리기
 > 3. **맞춤학습**: 사전평가 → 개념 공부 → 확인 퀴즈 → 사후평가
 
-<div align="center">
-  <a href="https://youtu.be/Hz03rFemHbA"><img src="https://img.youtube.com/vi/Hz03rFemHbA/maxresdefault.jpg" alt="MSG 시연 영상 (YouTube에서 보기)" width="70%"></a>
-  <br><sub>▶ 시연 영상 보기 (YouTube): 대화를 가져와 진단하고, 맞춤학습으로 다시 공부하는 흐름</sub>
-</div>
-
 **서비스** [지키는 약속](#지키는-약속) · [왜 만드나요](#왜-만드나요) · [비슷한 서비스와 다른 점](#비슷한-서비스와-다른-점) · [이렇게 공부합니다](#이렇게-공부합니다) · [주요 화면](#주요-화면) · [사용자 테스트 결과](#사용자-테스트-결과) · [지금 되는 것과 한계](#지금-되는-것과-한계) · [확장 계획](#확장-계획)<br>
 **개발** [전체 구조](#전체-구조) · [코드 읽기](#코드-읽기) · [폴더 구조](#폴더-구조) · [보안과 개인정보](#보안과-개인정보) · [AI와 함께 개발한 방법](#ai와-함께-개발한-방법) · [팀과 협업](#팀과-협업) · [로컬 실행](#로컬-실행)
 
@@ -81,6 +76,11 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 다른 서비스 기능은 각 회사의 공식 안내를 보고 적었습니다([ChatGPT 학습 모드](https://help.openai.com/en/articles/11780217-chatgpt-study-mode-faq), [ChatGPT 메모리](https://help.openai.com/en/articles/8590148-memory-in-chatgpt), [Claude 프로젝트](https://support.claude.com/en/articles/9517075-what-are-projects), [Gemini 가이드 학습](https://blog.google/products-and-platforms/products/education/guided-learning/)).
 
 ## 이렇게 공부합니다
+
+<div align="center">
+  <a href="https://youtu.be/Hz03rFemHbA"><img src="https://img.youtube.com/vi/Hz03rFemHbA/maxresdefault.jpg" alt="MSG 시연 영상 (YouTube에서 보기)" width="70%"></a>
+  <br><sub>▶ 시연 영상 보기 (YouTube): 대화를 가져와 진단하고, 맞춤학습으로 다시 공부하는 흐름</sub>
+</div>
 
 상단바 메뉴도 이 순서대로 학습자료 → 학습분석 → 맞춤학습으로 놓여 있습니다. 퀴즈로 확인한 결과는 숙련도 계산에 다시 들어갑니다.
 
