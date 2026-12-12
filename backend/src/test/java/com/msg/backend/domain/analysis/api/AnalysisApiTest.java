@@ -26,6 +26,7 @@ import com.msg.backend.global.llm.LlmRequest;
 import com.msg.backend.global.llm.LlmResponse;
 import com.msg.backend.support.FakeLlmClients;
 import com.msg.backend.support.IntegrationTest;
+import com.msg.backend.support.SqlCounter;
 import com.msg.backend.support.TestApi;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
@@ -82,6 +83,8 @@ class AnalysisApiTest {
 	private AnalysisQueryService queryService;
 	@Autowired
 	private MasteryHistoryService masteryHistoryService;
+	@Autowired
+	private SqlCounter sqlCounter;
 
 	private String token;
 	private long courseId;
@@ -221,6 +224,39 @@ class AnalysisApiTest {
 				.isEqualTo(geminiAnswer);
 		// 보낸 메시지: 키워드가 든 0~3번과 그 앞뒤(4번)까지 5개. 5·6번은 보내지 않는다
 		assertThat(jdbcTemplate.queryForObject("select message_count from analysis_run", Integer.class)).isEqualTo(5);
+	}
+
+	// 화면이 3초마다 부르는 runs/latest가 모델 답변 원본(raw_output, 최대 6만 자)과 메시지 본문 전체(최대 2만 자)를 읽지 않는다.
+	// 근거 발췌는 본문 앞부분(401자)으로 만들어도 전체로 만든 것과 같아야 한다: 400자 경계에 이모지가 걸린 긴 메시지로 확인한다
+	@Test
+	void 최근_분석은_답변_원본과_메시지_본문_전체를_읽지_않고_발췌는_그대로다() throws Exception {
+		// "[교착 상태](x…x) " 389자 뒤에 이모지: 399번째 글자가 이모지의 앞 반쪽이라 400자에서 자르면 반으로 갈린다
+		String longMessage = "[교착 상태](" + "x".repeat(379) + ") " + "😀".repeat(60) + " 끝";
+		importConversation(token, courseId, "c-long", "긴 메시지", List.of("user:" + longMessage));
+		long longId = jdbcTemplate.queryForObject("select id from conversation_message where content = ?", Long.class,
+				longMessage);
+		for (LlmProvider provider : LlmProvider.values()) {
+			models.get(provider).answer(answer(
+					concept("교착 상태", "understood", evidence(longId, "user_explanation"), evidence(m.get(0),
+							"user_explanation"))));
+		}
+		analyzed(token, courseId).andExpect(status().isOk());
+
+		List<String> sql = sqlCounter.record(() -> latest(token, courseId)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.run.concepts[?(@.concept == '교착 상태')].judgments[0].evidence[0].excerpt")
+						.value(contains("교착 상태 " + "😀".repeat(5) + "…")))
+				.andExpect(jsonPath("$.data.run.concepts[?(@.concept == '교착 상태')].judgments[0].evidence[0].conversationTitle")
+						.value(contains("긴 메시지")))
+				.andExpect(jsonPath("$.data.run.concepts[?(@.concept == '교착 상태')].judgments[0].evidence[1].excerpt")
+						.value(contains("교착 상태 네 가지 조건은 상호 배제, 점유 대기, 비선점, 순환 대기 맞지?")))
+				.andExpect(jsonPath("$.data.run.concepts[?(@.concept == '교착 상태')].judgments[0].evidence[1].conversationTitle")
+						.value(contains("운영체제 질문"))));
+
+		assertThat(sql).noneMatch(statement -> statement.contains("raw_output"));
+		assertThat(sql).filteredOn(statement -> statement.contains("conversation_message"))
+				.isNotEmpty()
+				.allMatch(statement -> statement.toLowerCase().contains("substr"));
 	}
 
 	@Test
