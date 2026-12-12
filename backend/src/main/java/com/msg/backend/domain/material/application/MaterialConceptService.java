@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -56,6 +57,8 @@ import org.springframework.util.StringUtils;
 @Slf4j
 @Service
 public class MaterialConceptService {
+
+	private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
 	static final String SYSTEM = """
 			너는 대학생의 학습자료에서 핵심 개념을 고르는 조교다. materialExcerpt에 실제로 나오는 개념만 고른다.
@@ -318,7 +321,7 @@ public class MaterialConceptService {
 
 	// 개념 이름 확인용: 대소문자·공백 차이를 무시하고 비교한다 (인용 대조는 SourceText.locate)
 	static String normalize(String text) {
-		return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").strip();
+		return WHITESPACE.matcher(text.toLowerCase(Locale.ROOT)).replaceAll(" ").strip();
 	}
 
 	private List<MaterialConceptResponse> save(Long userId, Long materialId, List<Verified> verified,

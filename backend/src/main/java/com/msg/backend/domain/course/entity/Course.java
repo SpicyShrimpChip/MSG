@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -32,6 +33,7 @@ public class Course {
 	public static final int NAME_MAX_LENGTH = 40;
 	public static final int KEYWORD_MAX_COUNT = 20;
 	public static final int KEYWORD_MAX_LENGTH = 20;
+	private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -82,7 +84,7 @@ public class Course {
 
 	// 앞뒤 공백을 지우고 안쪽 공백은 한 칸으로 줄인다 (frontend/src/utils/keywords.ts normalizeKeyword)
 	public static String normalizeKeyword(String raw) {
-		return raw.strip().replaceAll("\\s+", " ");
+		return WHITESPACE.matcher(raw.strip()).replaceAll(" ");
 	}
 
 	// 대소문자만 다른 이름을 같은 이름으로 본다 (프론트 CourseForm의 중복 검사와 같은 기준)

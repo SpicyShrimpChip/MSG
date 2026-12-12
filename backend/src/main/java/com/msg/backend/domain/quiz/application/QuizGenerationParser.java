@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
@@ -53,6 +54,9 @@ class QuizGenerationParser {
 	static final int MIN_RUBRIC = 2;
 	static final int MAX_RUBRIC = 6;
 	static final int MAX_SUGGESTIONS = 6;
+	private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+	// 위치 비교에서 무시하는 글자 (대괄호·공백)
+	private static final Pattern LOCATION_NOISE = Pattern.compile("[\\[\\]\\s]");
 	// 출제를 보장하는 표현 (시험 대비 문제는 추정이다)
 	private static final List<String> GUARANTEE_PHRASES = List.of("반드시 출제", "반드시 나오", "반드시 나옵", "꼭 출제",
 			"꼭 나오", "꼭 나옵", "100% 출제", "출제 확정", "무조건 출제", "무조건 나오");
@@ -236,8 +240,8 @@ class QuizGenerationParser {
 
 	// "[p. 3]", "p.3", "P. 3"을 같은 위치로 본다
 	private static boolean sameLocation(String a, String b) {
-		return a.replaceAll("[\\[\\]\\s]", "").toLowerCase(Locale.ROOT)
-				.equals(b.replaceAll("[\\[\\]\\s]", "").toLowerCase(Locale.ROOT));
+		return LOCATION_NOISE.matcher(a).replaceAll("").toLowerCase(Locale.ROOT)
+				.equals(LOCATION_NOISE.matcher(b).replaceAll("").toLowerCase(Locale.ROOT));
 	}
 
 	private static List<QuizConcept> concepts(JsonNode node, Map<String, String> conceptByKey)
@@ -359,7 +363,7 @@ class QuizGenerationParser {
 			if (text == null) {
 				continue;
 			}
-			String compact = text.replaceAll("\\s+", " ");
+			String compact = WHITESPACE.matcher(text).replaceAll(" ");
 			for (String phrase : GUARANTEE_PHRASES) {
 				if (compact.contains(phrase)) {
 					throw new InvalidOutputException("출제를 보장하는 표현이 있다");

@@ -41,6 +41,9 @@ public class MaterialTextExtractor {
 	static final long MAX_TOTAL_BYTES = 20L * 1024 * 1024;
 	private static final Pattern SLIDE = Pattern.compile("^ppt/slides/slide(\\d+)\\.xml$");
 	private static final Pattern TEXT_RUN = Pattern.compile("<a:t>([^<]*)</a:t>|</a:p>");
+	private static final Pattern HORIZONTAL_SPACES = Pattern.compile("[ \\t]+");
+	private static final Pattern EXTRA_NEWLINES = Pattern.compile("\\n{3,}");
+	private static final Pattern PAGE_MARKER = Pattern.compile("\\[p\\. \\d+]");
 
 	private final FileStorage fileStorage;
 	private final MaterialContentProperties properties;
@@ -83,8 +86,9 @@ public class MaterialTextExtractor {
 			if (text == null) {
 				return Extracted.of(Status.ENCRYPTED);
 			}
-			text = text.replace("\r\n", "\n").replaceAll("[ \\t]+", " ").replaceAll("\\n{3,}", "\n\n").strip();
-			if (text.isEmpty() || (format == MaterialFileFormat.PDF && text.replaceAll("\\[p\\. \\d+]", "").isBlank())) {
+			text = EXTRA_NEWLINES.matcher(HORIZONTAL_SPACES.matcher(text.replace("\r\n", "\n")).replaceAll(" "))
+					.replaceAll("\n\n").strip();
+			if (text.isEmpty() || (format == MaterialFileFormat.PDF && PAGE_MARKER.matcher(text).replaceAll("").isBlank())) {
 				return new Extracted(format == MaterialFileFormat.PDF ? Status.NO_TEXT : Status.EMPTY, null, false,
 						pages[0], pages[1]);
 			}
