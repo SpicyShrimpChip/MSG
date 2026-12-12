@@ -184,7 +184,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 ```
 frontend/                 화면 (React, TypeScript)
   wasm/conversation-core/ 대화 파일 읽기·개인정보 가리기 (Rust → WebAssembly)
-backend/                  서버 (Spring Boot). domain/ 아래 기능별 폴더: analysis, quiz, curriculum, material …
+backend/                  서버 (Spring Boot). 기능별 폴더는 domain/ 아래 (analysis, quiz …)
 deploy/                   운영 서버 구성 (Docker Compose, Caddy, 백업·점검 스크립트)
 tools/                    개발 도구 (가짜 AI 서버, 시험 데이터, 운영 내보내기)
 docs/                     설치·배포·API 문서, 개발 교훈 위키(wiki/), 쓴 오픈소스 목록(credits.md)
