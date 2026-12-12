@@ -1,4 +1,10 @@
-import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ChevronDown, Info, Plus, Search, SearchX, X } from 'lucide-react';
 import {
   Button,
@@ -26,8 +32,9 @@ import {
   type SearchHit,
   type ParsedConversation,
 } from '@/utils';
-import ConversationView from './ConversationView';
+import { loadConversationView } from './conversationViewLoader';
 import CourseQuickForm from './CourseQuickForm';
+import ConversationView from './LazyConversationView';
 import { MARK_CLASS } from './marks';
 import { SOURCE_NAME } from './sourceName';
 
@@ -57,6 +64,11 @@ function SelectStep({
   onNext,
 }: SelectStepProps) {
   const { data: courses } = useCourses();
+  // "대화 보기"를 누르기 전에 대화 보기 코드(마크다운 해석기 포함)를 미리 받아 둔다.
+  // 실패하면 펼칠 때 다시 받고, 그때도 안 되면 오류 화면으로 알린다
+  useEffect(() => {
+    loadConversationView().catch(() => {});
+  }, []);
   const { assigned, unmatched } = useMemo(
     () => assignToCourses(conversations, courses),
     [conversations, courses],
