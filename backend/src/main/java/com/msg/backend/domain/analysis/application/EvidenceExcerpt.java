@@ -12,8 +12,8 @@ final class EvidenceExcerpt {
 
 	static final int MAX_LENGTH = 120;
 	static final String ELLIPSIS = "…";
-	// 마크다운을 걷으면 글이 줄어드니 보여 줄 길이보다 넉넉히 뗀다
-	private static final int HEAD_LENGTH = 400;
+	// 마크다운을 걷으면 글이 줄어드니 보여 줄 길이보다 넉넉히 뗀다. DB에서는 이보다 한 자 더(MessageHead.HEAD_LENGTH) 읽어 온다
+	static final int HEAD_LENGTH = 400;
 	// 단어 경계를 찾느라 이보다 많이 버리면 그냥 MAX_LENGTH에서 자른다
 	private static final int MAX_WORD_BACKTRACK = 20;
 

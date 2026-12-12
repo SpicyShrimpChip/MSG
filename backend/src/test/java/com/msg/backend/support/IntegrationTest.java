@@ -7,6 +7,8 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import org.hibernate.cfg.AvailableSettings;
+import org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -79,6 +81,17 @@ public @interface IntegrationTest {
 		@Primary
 		FakeLlmClients fakeLlmClients() {
 			return new FakeLlmClients();
+		}
+
+		// Hibernate가 만든 SQL을 센다 (조회 수·읽은 칸 회귀 테스트). 공용 설정이라 컨텍스트를 따로 띄우지 않는다
+		@Bean
+		SqlCounter sqlCounter() {
+			return new SqlCounter();
+		}
+
+		@Bean
+		HibernatePropertiesCustomizer sqlCounterCustomizer(SqlCounter sqlCounter) {
+			return properties -> properties.put(AvailableSettings.STATEMENT_INSPECTOR, sqlCounter);
 		}
 	}
 }

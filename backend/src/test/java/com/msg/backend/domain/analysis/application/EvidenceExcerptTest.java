@@ -3,6 +3,7 @@ package com.msg.backend.domain.analysis.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import com.msg.backend.domain.conversation.dao.MessageHead;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
@@ -49,6 +50,34 @@ class EvidenceExcerptTest {
 		String content = "가".repeat(EvidenceExcerpt.MAX_LENGTH - 1) + "😀" + "나".repeat(10);
 		String excerpt = EvidenceExcerpt.of(content);
 		assertThat(excerpt).isEqualTo("가".repeat(EvidenceExcerpt.MAX_LENGTH - 1) + EvidenceExcerpt.ELLIPSIS);
+	}
+
+	// 분석 결과 화면은 본문 전체 대신 DB에서 앞 MessageHead.HEAD_LENGTH자만 읽어 발췌한다. 400자 경계 근처에 이모지가 있어도,
+	// H2(UTF-16 단위로 자름)와 PostgreSQL(문자 단위로 자름) 어느 쪽으로 읽어도 본문 전체로 만든 발췌와 같아야 한다
+	@Test
+	void DB에서_읽은_앞부분으로_만들어도_본문_전체와_발췌가_같다() {
+		assertThat(MessageHead.HEAD_LENGTH).isGreaterThan(EvidenceExcerpt.HEAD_LENGTH);
+		for (int prefix = 380; prefix <= 405; prefix++) {
+			for (String tail : new String[] {"", "😀", "😀😀😀 끝", "😀".repeat(30), " 단어 " + "😀".repeat(5)}) {
+				for (String body : new String[] {"가".repeat(prefix), "[링크](" + "x".repeat(prefix - 8) + ") "}) {
+					String content = body + tail + "나".repeat(prefix % 3);
+					String expected = EvidenceExcerpt.of(content);
+					assertThat(EvidenceExcerpt.of(utf16Head(content))).as("H2 %d %s", prefix, tail).isEqualTo(expected);
+					assertThat(EvidenceExcerpt.of(codePointHead(content))).as("PG %d %s", prefix, tail)
+							.isEqualTo(expected);
+				}
+			}
+		}
+	}
+
+	private static String utf16Head(String content) {
+		return content.substring(0, Math.min(content.length(), MessageHead.HEAD_LENGTH));
+	}
+
+	private static String codePointHead(String content) {
+		int count = content.codePointCount(0, content.length());
+		return count <= MessageHead.HEAD_LENGTH ? content
+				: content.substring(0, content.offsetByCodePoints(0, MessageHead.HEAD_LENGTH));
 	}
 
 	@Test

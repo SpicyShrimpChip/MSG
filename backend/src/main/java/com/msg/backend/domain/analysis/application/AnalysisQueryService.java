@@ -6,10 +6,10 @@ import com.msg.backend.domain.analysis.dao.ConceptConsensusRepository;
 import com.msg.backend.domain.analysis.dao.ConceptFeedbackRepository;
 import com.msg.backend.domain.analysis.dao.ConceptJudgmentRepository;
 import com.msg.backend.domain.analysis.dao.JudgmentEvidenceRepository;
+import com.msg.backend.domain.analysis.dao.ModelResultSummary;
 import com.msg.backend.domain.analysis.dto.AnalysisRunResponse;
 import com.msg.backend.domain.analysis.dto.FeedbackResponse;
 import com.msg.backend.domain.analysis.dto.LatestAnalysisResponse;
-import com.msg.backend.domain.analysis.entity.AnalysisModelResult;
 import com.msg.backend.domain.analysis.entity.AnalysisRun;
 import com.msg.backend.domain.analysis.entity.AnalysisRunStatus;
 import com.msg.backend.domain.analysis.entity.ConceptConsensus;
@@ -22,8 +22,8 @@ import com.msg.backend.domain.analysis.entity.ModelResultStatus;
 import com.msg.backend.domain.analysis.entity.UnderstandingStatus;
 import com.msg.backend.domain.conversation.dao.ConversationMessageRepository;
 import com.msg.backend.domain.conversation.dao.ConversationRepository;
-import com.msg.backend.domain.conversation.entity.Conversation;
-import com.msg.backend.domain.conversation.entity.ConversationMessage;
+import com.msg.backend.domain.conversation.dao.ConversationTitle;
+import com.msg.backend.domain.conversation.dao.MessageHead;
 import com.msg.backend.domain.conversation.entity.MessageRole;
 import com.msg.backend.domain.course.dao.CourseRepository;
 import com.msg.backend.domain.course.entity.Course;
@@ -114,8 +114,8 @@ public class AnalysisQueryService {
 
 	// 모두 실패한 이유. 부른 모델의 이유가 모두 같으면 그 이유를 덧붙인다 (예: 모두 호출 한도 초과)
 	private String failedMessage(AnalysisRun run) {
-		List<AnalysisModelResult> called = modelResultRepository.findAllByRunId(run.getId()).stream()
-				.filter(result -> result.getStatus() != ModelResultStatus.NOT_CONFIGURED)
+		List<ModelResultSummary> called = modelResultRepository.findSummariesByRunId(run.getId()).stream()
+				.filter(result -> result.status() != ModelResultStatus.NOT_CONFIGURED)
 				.toList();
 		if (called.isEmpty()) {
 			return "분석 결과를 받지 못했어요.";
@@ -129,33 +129,39 @@ public class AnalysisQueryService {
 	// course: 분석한 과목 (run.getCourseId()). 없으면 null이고 퀴즈 결과를 붙이지 않는다
 	private AnalysisRunResponse toResponse(AnalysisRun run, Course course) {
 		// GPT → Claude → Gemini (LlmProvider 순서. DB는 글자 순으로 정렬하므로 여기서 다시 정렬한다)
-		List<AnalysisModelResult> results = modelResultRepository.findAllByRunId(run.getId()).stream()
-				.sorted(Comparator.comparing(AnalysisModelResult::getProvider))
+		// 화면에 쓰는 칸만 읽는다 (답변 원본 raw_output 제외)
+		List<ModelResultSummary> results = modelResultRepository.findSummariesByRunId(run.getId()).stream()
+				.sorted(Comparator.comparing(ModelResultSummary::provider))
 				.toList();
-		Map<Long, AnalysisModelResult> resultById = results.stream()
-				.collect(Collectors.toMap(AnalysisModelResult::getId, Function.identity()));
+		Map<Long, ModelResultSummary> resultById = results.stream()
+				.collect(Collectors.toMap(ModelResultSummary::id, Function.identity()));
 		List<ConceptJudgment> judgments = resultById.isEmpty() ? List.of()
 				: judgmentRepository.findAllByModelResultIdIn(resultById.keySet());
 		Map<Long, List<JudgmentEvidence>> evidenceByJudgment = (judgments.isEmpty() ? List.<JudgmentEvidence>of()
 				: evidenceRepository.findAllByJudgmentIdInOrderByIdAsc(
 						judgments.stream().map(ConceptJudgment::getId).toList()))
 				.stream().collect(Collectors.groupingBy(JudgmentEvidence::getJudgmentId));
-		Map<Long, ConversationMessage> messages = messageRepository.findAllById(evidenceByJudgment.values().stream()
-						.flatMap(List::stream).map(JudgmentEvidence::getMessageId).collect(Collectors.toSet()))
-				.stream().collect(Collectors.toMap(ConversationMessage::getId, Function.identity()));
-		Map<Long, Conversation> conversations = conversationRepository.findAllById(messages.values().stream()
-						.map(ConversationMessage::getConversationId).collect(Collectors.toSet()))
-				.stream().collect(Collectors.toMap(Conversation::getId, Function.identity()));
+		// 근거 메시지는 발췌에 쓰는 앞부분만, 대화는 제목만 읽는다 (본문 전체는 최대 2만 자)
+		Set<Long> messageIds = evidenceByJudgment.values().stream()
+				.flatMap(List::stream).map(JudgmentEvidence::getMessageId).collect(Collectors.toSet());
+		Map<Long, MessageHead> messages = (messageIds.isEmpty() ? List.<MessageHead>of()
+				: messageRepository.findHeadsByIdIn(messageIds))
+				.stream().collect(Collectors.toMap(MessageHead::id, Function.identity()));
+		Set<Long> conversationIds = messages.values().stream()
+				.map(MessageHead::conversationId).collect(Collectors.toSet());
+		Map<Long, String> conversations = (conversationIds.isEmpty() ? List.<ConversationTitle>of()
+				: conversationRepository.findTitlesByIdIn(conversationIds))
+				.stream().collect(Collectors.toMap(ConversationTitle::id, ConversationTitle::title));
 		List<ConceptFeedback> courseFeedback = feedbackRepository
 				.findAllByUserIdAndCourseIdOrderByIdAsc(run.getUserId(), run.getCourseId());
 		Map<String, ConceptFeedback> feedback = courseFeedback.stream()
 				.collect(Collectors.toMap(ConceptFeedback::getConceptKey, Function.identity()));
 
 		List<AnalysisRunResponse.ModelResult> models = results.stream()
-				.map(result -> new AnalysisRunResponse.ModelResult(result.getProvider().apiValue(), result.getModel(),
-						result.getStatus().apiValue(), message(result),
-						(int) judgments.stream().filter(j -> j.getModelResultId().equals(result.getId())).count(),
-						result.getDroppedEvidenceCount()))
+				.map(result -> new AnalysisRunResponse.ModelResult(result.provider().apiValue(), result.model(),
+						result.status().apiValue(), message(result),
+						(int) judgments.stream().filter(j -> j.getModelResultId().equals(result.id())).count(),
+						result.droppedEvidenceCount()))
 				.toList();
 
 		// 퀴즈 결과는 대화 분석과 따로 센 값이라 모델 판단을 바꾸지 않고 나란히 보여 준다. 추천 순서에는 숙련도를 거쳐서만 들어간다
@@ -187,7 +193,7 @@ public class AnalysisQueryService {
 					.filter(judgment -> judgment.getConceptKey().equals(item.getConceptKey()))
 					.toList();
 			List<AnalysisRunResponse.Judgment> modelJudgments = conceptJudgments.stream()
-					.sorted(Comparator.comparing(judgment -> resultById.get(judgment.getModelResultId()).getProvider()))
+					.sorted(Comparator.comparing(judgment -> resultById.get(judgment.getModelResultId()).provider()))
 					.map(judgment -> toJudgment(judgment, resultById.get(judgment.getModelResultId()),
 							evidenceByJudgment.getOrDefault(judgment.getId(), List.of()), messages, conversations))
 					.toList();
@@ -225,13 +231,13 @@ public class AnalysisQueryService {
 	// 숙련도의 대화 수: 개념 판단의 근거 중 사용자가 쓴 근거(EvidenceKind.writtenByUser)가 있는 대화 수.
 	// 응답 근거(toJudgment)와 같이 아직 남아 있는 메시지만 센다
 	private static int userConversationCount(List<ConceptJudgment> conceptJudgments,
-			Map<Long, List<JudgmentEvidence>> evidenceByJudgment, Map<Long, ConversationMessage> messages) {
+			Map<Long, List<JudgmentEvidence>> evidenceByJudgment, Map<Long, MessageHead> messages) {
 		return (int) conceptJudgments.stream()
 				.flatMap(judgment -> evidenceByJudgment.getOrDefault(judgment.getId(), List.of()).stream())
 				.filter(evidence -> evidence.getKind().writtenByUser())
 				.map(evidence -> messages.get(evidence.getMessageId()))
 				.filter(java.util.Objects::nonNull)
-				.map(ConversationMessage::getConversationId)
+				.map(MessageHead::conversationId)
 				.distinct().count();
 	}
 
@@ -248,22 +254,22 @@ public class AnalysisQueryService {
 				result.quizComparison(), result.recommendCheckQuiz());
 	}
 
-	private static AnalysisRunResponse.Judgment toJudgment(ConceptJudgment judgment, AnalysisModelResult result,
-			List<JudgmentEvidence> evidence, Map<Long, ConversationMessage> messages,
-			Map<Long, Conversation> conversations) {
-		return new AnalysisRunResponse.Judgment(result.getProvider().apiValue(), result.getModel(),
+	// conversations: 대화 id → 제목
+	private static AnalysisRunResponse.Judgment toJudgment(ConceptJudgment judgment, ModelResultSummary result,
+			List<JudgmentEvidence> evidence, Map<Long, MessageHead> messages, Map<Long, String> conversations) {
+		return new AnalysisRunResponse.Judgment(result.provider().apiValue(), result.model(),
 				judgment.getStatus().apiValue(), judgment.getReportedStatus().apiValue(), judgment.getAdjustedReason(),
 				judgment.getReason(), judgment.getNeedsCheck(), judgment.getRecommendedActivity(),
 				evidence.stream()
 						.filter(item -> messages.containsKey(item.getMessageId()))
 						.map(item -> {
-							ConversationMessage message = messages.get(item.getMessageId());
-							Conversation conversation = conversations.get(message.getConversationId());
-							return new AnalysisRunResponse.Evidence(message.getId(), message.getConversationId(),
-									conversation == null ? null : conversation.getTitle(),
-									message.getRole() == MessageRole.USER ? "user" : "assistant",
+							MessageHead message = messages.get(item.getMessageId());
+							return new AnalysisRunResponse.Evidence(message.id(), message.conversationId(),
+									conversations.get(message.conversationId()),
+									message.role() == MessageRole.USER ? "user" : "assistant",
 									item.getKind().apiValue(), item.getNote(),
-									EvidenceExcerpt.of(message.getContent()),
+									// 앞 401자로 만들어도 본문 전체로 만든 발췌와 같다 (MessageHead)
+									EvidenceExcerpt.of(message.head()),
 									item.getBehavior() == null ? null : item.getBehavior().apiValue());
 						})
 						.toList(),
@@ -306,19 +312,19 @@ public class AnalysisQueryService {
 		};
 	}
 
-	private static String message(AnalysisModelResult result) {
-		if (result.getStatus() == ModelResultStatus.SUCCEEDED) {
+	private static String message(ModelResultSummary result) {
+		if (result.status() == ModelResultStatus.SUCCEEDED) {
 			return null;
 		}
-		if (result.getStatus() == ModelResultStatus.NOT_CONFIGURED) {
+		if (result.status() == ModelResultStatus.NOT_CONFIGURED) {
 			return "이 모델은 연결되지 않아 부르지 않았어요.";
 		}
-		if (result.getStatus() == ModelResultStatus.INVALID_OUTPUT) {
+		if (result.status() == ModelResultStatus.INVALID_OUTPUT) {
 			return "약속한 형식으로 답하지 않아 결과에서 뺐어요.";
 		}
 		LlmException.Code code;
 		try {
-			code = LlmException.Code.valueOf(result.getErrorCode());
+			code = LlmException.Code.valueOf(result.errorCode());
 		} catch (RuntimeException e) {
 			return "결과를 받지 못했어요.";
 		}
