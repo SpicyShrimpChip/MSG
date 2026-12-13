@@ -245,7 +245,7 @@ CLAUDE.md                 AI와 사람이 함께 지키는 프로젝트 규칙
 | 자동 차단·경고 ([`.claude/hooks/`](.claude/hooks/)) | 이미 반영된 DB 마이그레이션을 고치려 하면 막고, "정확도 향상" 같은 단정 표현을 쓰면 경고합니다 |
 | 검토 담당 AI ([`.claude/agents/`](.claude/agents/)) | 개인정보 점검과 프론트·백엔드 API 형식 대조를 구현과 따로 맡깁니다. 읽기만 하고 고치지 않습니다 |
 | 작업 절차 스킬 ([`.claude/skills/`](.claude/skills/)) | 머지·운영 내보내기 전 점검, 개발 교훈 남기기를 정해진 순서로 합니다 |
-| 자동 검사 | CI의 테스트, ESLint, ArchUnit(백엔드 구조 규칙), WebAssembly 빌드, CSP 해시 확인을 통과해야 머지합니다 |
+| 자동 검사 | CI의 테스트, ESLint, ArchUnit(백엔드 구조 규칙), WebAssembly 빌드 결과 확인, CSP 해시 확인을 통과해야 머지합니다 |
 | 브라우저 점검 ([gstack](https://github.com/garrytan/gstack) `/qa-only`) | AI가 실제 브라우저로 화면을 눌러 보고 보고서만 남깁니다. 12/13에 체험 모드 전체 흐름과, 운영 주소에서 로그인한 뒤 자료 올리기 → 요약 → 퀴즈 → 채점까지 점검했습니다. 찾은 2건은 사용자 테스트용 의견 버튼과 관련된 것이라 버튼을 내려 정리했습니다 |
 | 개발 교훈 위키 ([`docs/wiki/`](docs/wiki/README.md)) | 에러와 시행착오 90여 건을 한 건씩 남기고, AI가 작업을 시작할 때 목차를 먼저 읽습니다 |
 
