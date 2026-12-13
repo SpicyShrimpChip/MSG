@@ -13,7 +13,7 @@
 </div>
 
 **MSG**(My Study Guide)는 학습 자료와 ChatGPT, Claude, Gemini에서 나눈 공부 대화를 분석해 개념별로 무엇을 알고 무엇이 부족한지 보여 주고,
-다음에 공부할 순서를 계속 다시 짜 주는 개인 맞춤형 학습 서비스입니다.
+다음에 공부할 순서를 계속 다시 짜 주는 개인 맞춤형 학습 서비스입니다. AI:ON 2026 본선 출품작입니다.
 
 <table>
   <tr><td><b>화면</b></td><td><img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19"> <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6"> <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8"> <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4"></td></tr>
@@ -130,7 +130,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 | 기능 | 내용 |
 | --- | --- |
 | **AI 대화 가져오기** 🟢 | ChatGPT·Claude·Gemini 파일 읽기, 공부한 대화 고르기, 개인정보 가리기, 서버 재검사 |
-| **회원, 내 과목** 🟢 | 이메일·카카오·Google 가입, AI 처리 동의(선택), 과목과 키워드, 탈퇴 |
+| **회원, 내 과목** 🟢 | 이메일 가입·인증, 카카오·Google 로그인, AI 처리 동의(선택), 과목과 키워드, 탈퇴 |
 | **학습 자료** 🟢 | TXT·MD·PPTX·PDF 올리기, 가린 본문으로 요약·핵심 개념, 인용은 원문과 대조 |
 | **퀴즈** 🟢 | 인지 수준(Bloom)별 만들기, 자료 원문 근거, 서버 채점(서술형은 모델 다수결) |
 | **학습분석** 🟢 | 세 모델 판단 비교, 오개념 후보, 확인 퀴즈로 판단 검증, 공부할 순서 |
@@ -144,7 +144,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 **한계**
 
 - 숙련도 규칙의 숫자(가중치·기준)는 근거 없는 초기값입니다. 테스트 응답이 19명이라 아직 조정하지 않았습니다.
-- 요약·퀴즈의 인용은 원문과 맞춰 보지만, AI가 쓴 설명이 틀리는 것을 모두 막지는 못합니다(테스트에서 2명이 "자주" 봤다고 답했습니다).
+- 요약·퀴즈의 인용은 원문과 맞춰 보지만, AI가 쓴 설명이 틀리는 것을 모두 막지는 못합니다(테스트에서 써 본 15명 중 2명이 "자주" 봤다고 답했습니다).
 - 제공사마다 월 사용 한도가 있어, 한도에 걸리면 퀴즈·요약은 다른 모델로 넘어가고 대화 분석은 나머지 모델로 보여 줍니다.
 - 학습분석 화면의 AI 배치(영역 순서를 JSON으로 받기)는 예시 배치로만 확인했습니다.
 - 보안 점검은 팀이 직접 했고, 외부 전문가의 모의 해킹은 받지 않았습니다.
@@ -243,6 +243,8 @@ CLAUDE.md                 AI와 사람이 함께 지키는 프로젝트 규칙
 함께 쓴 스킬·플러그인과 개발 도구는 [`docs/credits.md`](docs/credits.md)에 있습니다.
 
 ## 팀과 협업
+
+팀 SSC (2명)
 
 | 팀원 | 맡은 일 |
 | --- | --- |
