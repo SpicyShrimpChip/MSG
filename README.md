@@ -15,6 +15,8 @@
 **MSG**(My Study Guide)는 학습 자료와 ChatGPT, Claude, Gemini에서 나눈 공부 대화를 분석해 개념별로 무엇을 알고 무엇이 부족한지 보여 주고,
 다음에 공부할 순서를 계속 다시 짜 주는 개인 맞춤형 학습 서비스입니다. AI:ON 2026 본선 출품작입니다.
 
+팀이 받은 설문에서 49명 중 41명이 새 대화를 열 때마다 자기 수준을 AI에게 다시 설명했다고 답했고, 운영 주소로 한 사용자 테스트에서는 세 모델의 판단과 근거를 본 17명 모두 신뢰에 도움이 됐다고 답했습니다.
+
 <table>
   <tr><td><b>화면</b></td><td><img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19"> <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6"> <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8"> <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4"></td></tr>
   <tr><td><b>서버</b></td><td><img src="https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.5"> <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17"> <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16"> <img src="https://img.shields.io/badge/pgvector-PostgreSQL-336791?style=flat-square" alt="pgvector"></td></tr>
@@ -118,10 +120,12 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 
 운영 주소를 열어 두고 12/3~12/10에 19명에게 의견을 받았습니다. 응답자 중 직장인이 11명, 공학·IT 계열이 14명이라 대학생 전체로 일반화하기는 어렵습니다.
 
-- 세 모델 판단과 근거를 본 **17명 모두** "신뢰에 도움이 됐다"
-- 판단 화면을 본 **17명 중 12명** "개념별 판단이 대부분 내 생각과 맞았다"
-- 개인정보를 가리는 과정을 본 **16명 중 13명** "안심하고 보냈다"
-- **19명 중 12명** "시험·과제 준비에 꼭 다시 쓰겠다"
+| 물은 것 | 결과 |
+| --- | --- |
+| 세 모델 판단과 근거가 신뢰에 도움이 됐나 | 본 **17명 모두** "도움이 됐다" |
+| 개념별 판단이 내 생각과 맞았나 | 본 **17명 중 12명** "대부분 맞았다" |
+| 가리는 과정을 보고 안심하고 보냈나 | 본 **16명 중 13명** "안심됐다" |
+| 시험·과제 준비에 다시 쓰겠나 | **19명 중 12명** "꼭 쓰겠다" |
 
 받은 의견으로 단계 안내 홈과 **예시 대화로 해 보기**를 더했습니다. 문항별 결과와 고친 내용은 [설문 결과 (Notion)](https://heliotrope-danthus-56e.notion.site/4109aac9e8358156929deb92b357da18)에 있습니다.
 
