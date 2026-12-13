@@ -1,3 +1,21 @@
+// 빌드 도구(Spring Boot Gradle 플러그인)가 쓰는 라이브러리도 같은 이유로 고친 버전으로 올린다(서버 이미지에는 들어가지 않는다)
+buildscript {
+	repositories {
+		mavenCentral()
+		gradlePluginPortal()
+	}
+	dependencies {
+		constraints {
+			classpath 'org.apache.httpcomponents.client5:httpclient5:5.6.6'
+			classpath 'org.apache.httpcomponents.core5:httpcore5:5.4.4'
+			classpath 'org.apache.httpcomponents.core5:httpcore5-h2:5.4.4'
+			classpath 'com.fasterxml.jackson.core:jackson-databind:2.21.9'
+			classpath 'com.fasterxml.jackson.core:jackson-core:2.21.9'
+			classpath 'org.apache.commons:commons-lang3:3.18.0'
+		}
+	}
+}
+
 plugins {
 	id 'java'
 	// 팀 확정 버전은 Spring Boot 3.x (Initializr 기본값 4.x가 아님에 주의)
@@ -23,6 +41,14 @@ configurations {
 repositories {
 	mavenCentral()
 }
+
+// 보안 패치: Spring Boot 3.5.16이 정한 버전에 알려진 취약점이 있어 고친 버전으로 덮어쓴다(GitHub Dependabot 알림).
+// 레노봇은 직접 적지 않은 의존성을 올리지 못하므로, Spring Boot를 올릴 때 새 기본값이 이보다 높으면 이 줄을 지운다
+ext['tomcat.version'] = '10.1.63'
+ext['jackson-bom.version'] = '2.21.9'
+ext['postgresql.version'] = '42.7.15'
+ext['commons-lang3.version'] = '3.18.0'
+ext['log4j2.version'] = '2.25.6'
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
