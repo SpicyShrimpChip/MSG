@@ -8,7 +8,7 @@
 
 <div align="center">
 
-**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/Hz03rFemHbA)** · **[문서·발표자료 (Notion)](https://heliotrope-danthus-56e.notion.site/MSG-My-Study-Guide-40f9aac9e83581b096e2cd04f7a6de40)**
+**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/Hz03rFemHbA)** · **[프로젝트 문서 (Notion)](https://heliotrope-danthus-56e.notion.site/MSG-My-Study-Guide-40f9aac9e83581b096e2cd04f7a6de40)**
 
 </div>
 
@@ -150,6 +150,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 - 숙련도 규칙의 숫자(가중치·기준)는 근거 없는 초기값입니다. 테스트 응답이 19명이라 아직 조정하지 않았습니다.
 - 요약·퀴즈의 인용은 원문과 맞춰 보지만, AI가 쓴 설명이 틀리는 것을 모두 막지는 못합니다(테스트에서 써 본 15명 중 2명이 "자주" 봤다고 답했습니다).
 - 제공사마다 월 사용 한도가 있어, 한도에 걸리면 퀴즈·요약은 다른 모델로 넘어가고 대화 분석은 나머지 모델로 보여 줍니다.
+- 세 모델을 함께 쓰는 효과는 직접 만든 시험 대화 16개를 모델마다 3번씩 판단하게 해서만 확인했습니다. 다수 의견이 정답과 같은 경우(48번 중 46번)는 가장 잘한 모델 하나와 같았습니다. 다만 모델마다 틀리는 곳이 달라서, 한 모델만 틀린 곳은 다수 의견이 모두 바로잡았습니다. 시험 대화는 Claude로 만들어 Claude에 유리했을 수 있습니다. 실제 사용자 대화와 학습 효과(사전·사후평가 변화)로는 아직 재지 않았습니다.
 - 학습분석 화면의 AI 배치(영역 순서를 JSON으로 받기)는 예시 배치로만 확인했습니다.
 - 보안 점검은 팀이 직접 했고, 외부 전문가의 모의 해킹은 받지 않았습니다.
 
@@ -174,6 +175,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 | AI 비용 | 하루 호출 한도, 한도에 걸린 모델은 빼고 결과를 냄, 채점을 못 하면 "채점 대기", Claude 프롬프트 캐싱 |
 | 메일 | 가입 인증·비밀번호 재설정 코드는 Amazon SES(시드니)로 보냄, 하루 발송 수 제한 |
 | 배포 | `main`은 미리보기, 운영은 사람이 정해 `production` 브랜치로만 ([`docs/deploy.md`](docs/deploy.md)) |
+| 운영 감시 | UptimeRobot이 5분마다 공지 목록 API(Vercel → Caddy → 백엔드 → DB를 한 번에 지남)를 확인해 멈추면 팀 Discord로 알림 |
 | 백업·기록 | DB 매일 백업 7일 보관, 디스크 스냅샷 12시간마다, AI 호출 통계·화면 오류 기록은 90일 뒤 삭제 |
 | 테스트 | PR마다 프론트 431개·백엔드 755개(12/11 기준), 백엔드는 H2와 PostgreSQL에서 두 번 |
 
