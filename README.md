@@ -66,16 +66,16 @@
 
 ## 비슷한 서비스와 다른 점
 
-AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Claude 프로젝트, Gemini 가이드 학습)이 있습니다. MSG는 그 대화를 대신하지 않고, 이미 나눈 대화를 모아 개념별로 정리하는 쪽입니다.
+AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Claude 프로젝트, Gemini 가이드 학습)이 있고, 올린 자료로 공부하는 NotebookLM도 있습니다. MSG는 이 도구들을 대신하지 않고, 이미 나눈 대화를 모아 개념별로 정리하는 쪽입니다.
 
-| 비교 | AI 서비스의 학습 기능 | MSG |
+| 비교 | AI 서비스·NotebookLM의 학습 기능 | MSG |
 | --- | --- | --- |
 | 다루는 기록 | 그 서비스 안의 대화와 올린 자료 | ChatGPT·Claude·Gemini 대화를 한곳에 모으고, 학습 자료와 퀴즈 결과도 함께 |
-| 결과 | 대화 안에서 단계별 설명, 질문, 퀴즈 | 개념마다 숙련도 단계와 근거, 다음에 공부할 순서 |
+| 결과 | 단계별 설명, 질문, 퀴즈, 플래시카드 | 개념마다 숙련도 단계와 근거, 다음에 공부할 순서 |
 | 판단하는 모델 | 그 회사의 모델 | GPT·Claude·Gemini가 서로 모르게 판단하고, 의견이 엇갈린 개념을 표시 |
-| 숙련도 | 따로 계산하지 않음 | 퀴즈와 대화 판단을 정해진 규칙의 코드로 계산 |
+| 숙련도 | 개념별로 계산하지 않음(NotebookLM은 카드마다 맞음·틀림 표시를 저장) | 퀴즈와 대화 판단을 정해진 규칙의 코드로 계산 |
 
-다른 서비스 기능은 각 회사의 공식 안내를 보고 적었습니다([ChatGPT 학습 모드](https://help.openai.com/en/articles/11780217-chatgpt-study-mode-faq), [ChatGPT 메모리](https://help.openai.com/en/articles/8590148-memory-in-chatgpt), [Claude 프로젝트](https://support.claude.com/en/articles/9517075-what-are-projects), [Gemini 가이드 학습](https://blog.google/products-and-platforms/products/education/guided-learning/)).
+다른 서비스 기능은 각 회사의 공식 안내를 보고 적었습니다([ChatGPT 학습 모드](https://help.openai.com/en/articles/11780217-chatgpt-study-mode-faq), [ChatGPT 메모리](https://help.openai.com/en/articles/8590148-memory-in-chatgpt), [Claude 프로젝트](https://support.claude.com/en/articles/9517075-what-are-projects), [Gemini 가이드 학습](https://blog.google/products-and-platforms/products/education/guided-learning/), [NotebookLM 퀴즈·플래시카드](https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-app-quizzes-flashcards/), [NotebookLM 진도 저장](https://workspaceupdates.googleblog.com/2026/03/new-ways-to-customize-and-interact-with-your-content-in-NotebookLM.html)).
 
 ## 이렇게 공부합니다
 
