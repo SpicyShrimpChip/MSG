@@ -30,6 +30,7 @@
 | [superpowers](https://github.com/obra/superpowers) | 기능마다 브레인스토밍 → 계획 → 검증 순서로 진행 |
 | [graphify](https://github.com/Graphify-Labs/graphify) | 코드 관계 그래프로 수정할 때 영향 범위 확인 |
 | `/code-review`, `/security-review`, `/simplify` | Claude Code 기본 명령. 코드·보안·개인정보·API 형식·단순화·접근성을 나눠 맡긴 레포 전체 검토에 씀 |
+| [gstack](https://github.com/garrytan/gstack)의 `/qa-only` | 실제 브라우저로 체험 모드와 운영 주소의 흐름을 눌러 보고 보고서만 남기는 점검 |
 | claude-code-setup | 지금 쓰는 훅·스킬·검토 담당 AI를 정할 때 자동화 후보 찾기 |
 | frontend-design, ui-design-review, Design, unslop | 화면 검토, UX 문구·접근성 점검, 디자인 개편 |
 | brand-studio, [everything-claude-code](https://github.com/affaan-m/everything-claude-code)의 marketing-campaign | 배너·공유 이미지 문구의 방향 잡기 |
