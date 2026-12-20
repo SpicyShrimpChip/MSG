@@ -28,7 +28,7 @@ function DemoBanner() {
           end();
           // 보호된 화면에서 끝내면 가드가 먼저 로그인으로 보내 버리므로, 메인을 새로 불러온다
           // (체험 중 React Query에 담긴 예시 데이터도 함께 사라진다)
-          window.location.assign('/');
+          window.location.assign(import.meta.env.BASE_URL);
         }}
         className="ml-auto shrink-0 font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
       >

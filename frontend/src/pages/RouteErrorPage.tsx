@@ -69,7 +69,7 @@ export default function RouteErrorPage() {
         <Button
           size="lg"
           variant="secondary"
-          onClick={() => window.location.assign('/')}
+          onClick={() => window.location.assign(import.meta.env.BASE_URL)}
         >
           메인으로 가기
         </Button>
