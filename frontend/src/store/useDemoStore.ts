@@ -91,7 +91,7 @@ export const enterDemoFromUrl = () => {
     const url = new URL(window.location.href);
     if (url.searchParams.get('demo') !== '1') return;
     useDemoStore.getState().start();
-    window.history.replaceState(null, '', '/');
+    window.history.replaceState(null, '', import.meta.env.BASE_URL);
   } catch {
     // 주소를 읽을 수 없는 환경이면 평소처럼 시작한다
   }

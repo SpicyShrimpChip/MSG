@@ -1,0 +1,64 @@
+name: Pages (체험 사이트)
+
+# 대회가 끝난 뒤 백엔드 없이 예시 데이터로만 도는 체험 화면을 GitHub Pages에 올린다.
+# main에 frontend가 바뀌면 다시 올리고, 수동 실행도 된다.
+on:
+  push:
+    branches: ["main"]
+    paths: ["frontend/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Node.js 설정
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 패키지 설치
+        run: npm ci
+
+      # 백엔드가 없는 빌드(VITE_USE_MOCK=true). 주소는 https://<조직>.github.io/<레포>/ 라서 base를 레포 이름으로 맞춘다
+      - name: 빌드
+        env:
+          VITE_USE_MOCK: "true"
+        run: npx tsc -b && npx vite build --base="/${GITHUB_REPOSITORY#*/}/"
+
+      # 새로고침이나 직접 주소로 들어와도 404가 아니라 앱이 열리게 한다
+      - name: 새로고침 대비 404.html
+        run: cp dist/index.html dist/404.html
+
+      - name: Pages용 묶음 만들기
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 배포
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
