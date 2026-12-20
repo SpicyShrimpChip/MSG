@@ -8,7 +8,7 @@
 
 <div align="center">
 
-**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/Hz03rFemHbA)** · **[프로젝트 문서 (Notion)](https://heliotrope-danthus-56e.notion.site/MSG-My-Study-Guide-40f9aac9e83581b096e2cd04f7a6de40)**
+**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/Hz03rFemHbA)** · **[프로젝트 문서](docs/notion/project-report.md)**
 
 </div>
 
@@ -62,7 +62,7 @@
 - 새 대화를 열 때마다 "나는 이 과목을 이만큼 안다"는 배경 설명을 다시 해야 합니다.
 - 공부는 많이 했는데 **무엇을 알고 어디가 부족한지**는 스스로 알기 어렵습니다.
 
-팀이 받은 설문에서는 50명 중 46명이 주 1회 이상 AI로 공부한다고 답했습니다(응답자 50명 중 32명이 공학·IT 계열). 설문에서 찾은 문제를 기능으로 어떻게 이었는지는 [설문 결과 (Notion)](https://heliotrope-danthus-56e.notion.site/4109aac9e8358156929deb92b357da18)에 있습니다.
+팀이 받은 설문에서는 50명 중 46명이 주 1회 이상 AI로 공부한다고 답했습니다(응답자 50명 중 32명이 공학·IT 계열). 설문에서 찾은 문제를 기능으로 어떻게 이었는지는 [설문 결과](docs/notion/survey-results.md)에 있습니다.
 
 ## 비슷한 서비스와 다른 점
 
@@ -127,7 +127,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 | 가리는 과정을 보고 안심하고 보냈나 | 본 **16명 중 13명** "안심됐다" |
 | 시험·과제 준비에 다시 쓰겠나 | **19명 중 12명** "꼭 쓰겠다" |
 
-받은 의견으로 단계 안내 홈과 **예시 대화로 해 보기**를 더했습니다. 문항별 결과와 고친 내용은 [설문 결과 (Notion)](https://heliotrope-danthus-56e.notion.site/4109aac9e8358156929deb92b357da18)에 있습니다.
+받은 의견으로 단계 안내 홈과 **예시 대화로 해 보기**를 더했습니다. 문항별 결과와 고친 내용은 [설문 결과](docs/notion/survey-results.md)에 있습니다.
 
 ## 지금 되는 것과 한계
 
@@ -163,7 +163,7 @@ AI 서비스에도 공부를 돕는 기능(ChatGPT 학습 모드·메모리, Cla
 - **대상 넓히기:** 고등학생·입시·자격증 준비생으로 넓히고, 학교 튜터링에 먼저 적용합니다.
 - **사업화:** 학원 대상 B2B와 교내 창업 지원 제도를 검토합니다.
 
-비용 낮추기, AI 구조, 자료 기반 챗봇, 개인정보 가리기 같은 나머지 계획과 각 계획이 나온 멘토링 회차는 [프로젝트 문서 (Notion)](https://heliotrope-danthus-56e.notion.site/MSG-My-Study-Guide-40f9aac9e83581b096e2cd04f7a6de40)의 "대회 이후 계획"에 있습니다.
+비용 낮추기, AI 구조, 자료 기반 챗봇, 개인정보 가리기 같은 나머지 계획과 각 계획이 나온 멘토링 회차는 [프로젝트 문서](docs/notion/project-report.md)의 "대회 이후 계획"에 있습니다.
 
 ## 전체 구조
 
