@@ -6,13 +6,13 @@
 
 <img src="docs/images/banner.svg" alt="MSG(My Study Guide) 배너. 제목 '세 AI의 블라인드 판정'과 설명 '같은 공부 대화를 서로 모르게 읽습니다. AI 의견은 근거로 쓰고, 결론은 정해진 기준으로 냅니다.' 그림: 내가 AI에게 물어본 말 '주말에 몰아서 자면 평일에 못 잔 거 다 채워지는 거지?'를 GPT, Claude, Gemini가 따로 읽고 부분 이해, 이해 부족, 이해로 판정했고, 의견이 갈려 기준에 따라 퀴즈 결과로만 단계 보통을 정했다" width="100%">
 
-> **프로젝트 종료 안내:** 대회가 끝나 서비스(mystudyguide.dev)와 서버를 종료했습니다. 아래의 체험·서비스 링크, 운영 감시, 배포 설명은 운영 당시의 기록입니다. 소스 코드와 문서는 그대로 남겨 두었습니다.
+> **프로젝트 종료 안내:** 대회가 끝나 서비스(mystudyguide.dev)와 서버를 종료했습니다. 아래의 운영 감시, 배포 설명은 운영 당시의 기록입니다. 체험 화면은 예시 데이터로 계속 열어 볼 수 있습니다.
 >
-> **지금 열어 볼 수 있는 체험 화면(예시 데이터, 로그인·가입 없음):** [spicyshrimpchip.github.io/MSG](https://spicyshrimpchip.github.io/MSG/)
+> **저장소 이전 안내:** 문서와 커밋 기록의 개인정보를 정리해 새 저장소로 옮겼습니다. 이전 저장소의 PR은 [PR 목록](docs/pull-requests.md)에 있습니다.
 
 <div align="center">
 
-**[체험 바로 시작 (예시 데이터)](https://mystudyguide.dev/?demo=1)** · **[실제 서비스 (카카오·Google로 바로 가입)](https://mystudyguide.dev)** · **[시연 영상 (YouTube)](https://youtu.be/Hz03rFemHbA)** · **[프로젝트 문서](docs/notion/project-report.md)**
+**[체험 바로 시작 (예시 데이터)](https://spicyshrimpchip.github.io/MSG/)** · **[시연 영상 (YouTube)](https://youtu.be/Hz03rFemHbA)** · **[프로젝트 문서](docs/notion/project-report.md)**
 
 </div>
 

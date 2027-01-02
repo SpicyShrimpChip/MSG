@@ -45,7 +45,7 @@
 
 라이브러리 업데이트는 봇이 PR로 올리고, 합치는 것은 CI를 통과한 작은 업데이트만 자동으로 합니다. 설정은 레포의 [.github/renovate.json5](https://github.com/SpicyShrimpChip/MSG/blob/main/.github/renovate.json5)에 이유와 함께 적어 두었습니다.
 
-- **Renovate (12/3부터 켬, [#351](https://github.com/SpicyShrimpChip/MSG/pull/351)):** 1.0 이상 패키지의 마이너·패치 업데이트만 main의 필수 검사(프론트·백엔드 CI)를 통과하면 자동으로 합치고, 0.x 패키지·메이저 업데이트·주간 lockfile 갱신은 사람이 보고 합칩니다. 자동으로 합쳐져도 main까지라, 운영 주소는 사람이 production으로 내보낼 때만 바뀝니다. 켠 뒤 12/11까지 Renovate PR 5개를 합쳤습니다.
+- **Renovate (12/3부터 켬, [#351](../pull-requests.md#pr-351)):** 1.0 이상 패키지의 마이너·패치 업데이트만 main의 필수 검사(프론트·백엔드 CI)를 통과하면 자동으로 합치고, 0.x 패키지·메이저 업데이트·주간 lockfile 갱신은 사람이 보고 합칩니다. 자동으로 합쳐져도 main까지라, 운영 주소는 사람이 production으로 내보낼 때만 바뀝니다. 켠 뒤 12/11까지 Renovate PR 5개를 합쳤습니다.
 - **Dependabot (보안 알림):** GitHub Dependabot은 취약점 알림만 켜 두고, 보안 업데이트 PR도 Renovate가 일정·대기 없이 바로 만듭니다. 두 봇이 같은 PR을 겹쳐 올리지 않게 하고, Dependabot이 GitHub 기본 토큰으로 합치면 main의 CI가 돌지 않아, 서버에 올릴 백엔드 이미지가 만들어지지 않기 때문입니다. Renovate를 켜기 전에는 Dependabot이 올린 보안 업데이트 PR 3개를 합쳤습니다.
 
 ## 더 보기

@@ -35,7 +35,7 @@
 | --- | --- | --- |
 | A01 접근 통제 | 발견 없음, 테스트 빈 곳 있음 | 주소에 번호가 든 API 29개가 모두 로그인한 본인 것만 찾는 것을 확인했습니다. 다만 피드백 바꾸기·지우기, 커리큘럼, 분석 시작·조회, 다시 채점에는 다른 사람의 것을 요청했을 때 막는지 확인하는 자동 테스트가 없습니다 |
 | A02 잘못된 설정 | 확인한 범위에서 발견 없음 | 운영에서는 API 문서(Swagger)가 꺼져 있고 관리용 주소(actuator)가 없으며, 개발용 API는 만들어지지 않습니다. 운영 응답에서 보안 헤더(CSP, X-Frame-Options, nosniff, HSTS 2년)를 확인했습니다 |
-| A03 공급망(라이브러리) | 찾아서 고침 | GitHub 취약점 알림(Dependabot)이 프론트·러스트·GitHub Actions만 보고 백엔드 Java 라이브러리는 보지 않았고, Spring Boot·PDFBox 등이 패치 버전 여러 개만큼 밀려 있었습니다. → 패치 버전을 올리고([#418](https://github.com/SpicyShrimpChip/MSG/pull/418)), main에 합칠 때 백엔드 의존성 목록을 GitHub에 등록해 알림을 받게 했으며([#419](https://github.com/SpicyShrimpChip/MSG/pull/419)), 새로 보인 알림에 맞춰 Tomcat·Jackson·PostgreSQL 드라이버 등을 고친 버전으로 덮어썼습니다([#439](https://github.com/SpicyShrimpChip/MSG/pull/439)). 세 변경 모두 같은 날 운영에 반영했습니다. Spring Framework 알림 3건은 수정판이 아직 없고, 해당 기능을 코드에서 쓰지 않습니다 |
+| A03 공급망(라이브러리) | 찾아서 고침 | GitHub 취약점 알림(Dependabot)이 프론트·러스트·GitHub Actions만 보고 백엔드 Java 라이브러리는 보지 않았고, Spring Boot·PDFBox 등이 패치 버전 여러 개만큼 밀려 있었습니다. → 패치 버전을 올리고([#418](../pull-requests.md#pr-418)), main에 합칠 때 백엔드 의존성 목록을 GitHub에 등록해 알림을 받게 했으며([#419](../pull-requests.md#pr-419)), 새로 보인 알림에 맞춰 Tomcat·Jackson·PostgreSQL 드라이버 등을 고친 버전으로 덮어썼습니다([#439](../pull-requests.md#pr-439)). 세 변경 모두 같은 날 운영에 반영했습니다. Spring Framework 알림 3건은 수정판이 아직 없고, 해당 기능을 코드에서 쓰지 않습니다 |
 | A04 암호화 실패 | 확인한 범위에서 발견 없음 | 비밀번호는 BCrypt로 저장하고 72바이트를 넘으면 거절합니다. HTTPS로만 받고, 운영 JWT 키가 없으면 서버가 뜨지 않으며, 서버 디스크는 암호화돼 있습니다 |
 | A05 주입(Injection) | 확인한 범위에서 발견 없음 | SQL은 모두 JPA 매개변수라 이어 붙인 쿼리가 없고, 외부 명령 실행과 XML 파서가 없습니다. 업로드 저장 경로는 서버가 만든 이름이고 저장 폴더 밖으로 나가지 못합니다 |
 | A06 안전하지 않은 설계 | 확인한 범위에서 발견 없음 | AI 호출 한도(사용자별·서비스 전체·기능별), 업로드 용량 상한, 인증 메일 하루 5번을 확인했습니다. 서비스를 무료 AI처럼 쓰는 것은 본인 화면에서만 되고 하루 한도 안이라, 알고 받아들인 위험으로 두었습니다 |
