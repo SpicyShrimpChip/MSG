@@ -11,6 +11,7 @@ on:
     paths: ["backend/**", ".github/workflows/backend-ci.yml"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 # 같은 브랜치에서 새 실행이 시작되면 이전 실행 취소
 concurrency:
