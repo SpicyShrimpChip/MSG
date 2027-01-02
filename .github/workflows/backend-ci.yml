@@ -70,8 +70,9 @@ jobs:
   # jar는 build-and-test가 테스트한 것을 그대로 넣는다(Dockerfile의 prebuilt 대상). PR의 docker-build는 소스에서 만드는 기본 대상을 확인한다
   # push에서는 changes가 건너뛰어진다. 상태 조건(!cancelled())을 안 쓰면 GitHub이 "앞선 작업 전부 성공"을 붙여 이 job도 건너뛰므로
   # 두 테스트의 결과를 직접 본다
+  # 서비스를 종료해 지금은 이미지를 올리지 않는다(건너뜀). 다시 켜려면 레포 변수 PUBLISH_IMAGE를 true로 둔다
   docker-publish:
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.build-and-test.result == 'success' && needs.postgres-test.result == 'success' }}
+    if: ${{ !cancelled() && vars.PUBLISH_IMAGE == 'true' && github.event_name == 'push' && needs.build-and-test.result == 'success' && needs.postgres-test.result == 'success' }}
     runs-on: ubuntu-latest
     needs: [build-and-test, postgres-test]
     permissions:
