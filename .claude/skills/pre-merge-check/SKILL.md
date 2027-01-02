@@ -1,12 +1,12 @@
 ---
 name: pre-merge-check
-description: 큰 PR을 main에 머지하기 전이나 운영(production 브랜치)에 내보내기 전에 시연·제출을 깨지 않는지 확인한다. 사용자가 /pre-merge-check로 부를 때만 쓴다.
+description: 큰 PR을 main에 머지하기 전이나 운영(production 브랜치)에 내보내기 전에 서비스를 깨지 않는지 확인한다. 사용자가 /pre-merge-check로 부를 때만 쓴다.
 disable-model-invocation: true
 ---
 
 # 머지·내보내기 전 확인
 
-MSG 운영 주소는 `production` 브랜치를 main까지 빨리 감기할 때 바뀌고, 제출한 결과물이 그대로 사전평가와 본선 시연에 쓰인다(일정은 루트 `CLAUDE.md` "지금 단계", 내보내는 법은 `docs/deploy.md` "운영에 내보내기"). 대상은 인자로 받은 PR 번호, `release`면 production과 main 사이의 변경 전체, 없으면 지금 브랜치의 PR이다. 아래를 차례로 확인하고 항목마다 통과·확인 필요·문제로 표시한다. 머지·내보내기는 하지 않는다.
+MSG 운영 주소는 `production` 브랜치를 main까지 빨리 감기할 때 바뀐다(내보내는 법은 `docs/deploy.md` "운영에 내보내기"). 대상은 인자로 받은 PR 번호, `release`면 production과 main 사이의 변경 전체, 없으면 지금 브랜치의 PR이다. 아래를 차례로 확인하고 항목마다 통과·확인 필요·문제로 표시한다. 머지·내보내기는 하지 않는다.
 
 1. **한 PR에 한 기능:** `gh pr view`와 `gh pr diff --name-only`로 바뀐 파일을 보고, 서로 관계없는 변경이 섞였으면 알린다.
 2. **CI:** `gh pr checks`가 모두 통과했는지 본다.
