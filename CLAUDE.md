@@ -5,7 +5,7 @@
 학습 자료와 ChatGPT·Claude·Gemini 등 생성형 AI 대화 기록을 분석해 개념별 강점·약점을 진단하고,
 요약·퀴즈·커리큘럼·챗봇·대시보드로 학습 순서를 계속 다시 짜 주는 학습 서비스.
 서비스 이름은 **MSG(My Study Guide)**로 통일한다. 예전 이름 `ai-lms`·`AI LMS`는 새로 쓰지 않는다(공모전 주제 이름 "개인 맞춤형 AI LMS"로 적힌 옛 기록은 그대로 둔다).
-프론트가 백엔드에 바라는 API는 `docs/frontend-requests.md`. 처음 기획 배경(인수인계 문서·사용자 원문 발언)은 레포 밖 팀 노트에 보관했다.
+프론트가 백엔드에 바라는 API는 `docs/frontend-requests.md`.
 
 ## 사용자 유형 (서비스는 하나, 진입 경로만 다름)
 
@@ -17,7 +17,7 @@
 ```
 frontend/   React 19 + TypeScript + Vite → frontend/CLAUDE.md, 자세한 흐름 docs/frontend-guide.md
 backend/    Spring Boot + Java 17 + Gradle → backend/CLAUDE.md, 자세한 흐름 docs/backend-guide.md
-docs/       인수인계, 요구사항, API 명세, 설치(setup.md), 배포(deploy.md), 로고 원본(docs/brand/), 개발 교훈 위키(docs/wiki/), 대회 제출 문서 보관본(docs/notion/)
+docs/       요구사항, API 명세, 설치(setup.md), 배포(deploy.md), 로고 원본(docs/brand/), 개발 교훈 위키(docs/wiki/), 대회 제출 문서 보관본(docs/notion/)
 .github/    워크플로는 여기에만 둔다 (frontend-ci.yml, backend-ci.yml, paths 필터 사용)
 ```
 
